@@ -1,7 +1,8 @@
 """
 qpo_teoremas.py - Arms built on the five QPO results of ``docs/teoremas-qpo-2026-11-28.md``
-(``docs/superpowers/specs/2026-11-28-qpo-theorems-design.md``). Research only: no paper log, account or screen
-reads this. NumPy and SciPy only.
+(``docs/superpowers/specs/2026-11-28-qpo-theorems-design.md``). Research only, except ``com_pesos_renyi2``: the
+"Rényi-2" fictitious account's weights (``core.renyi2_fantasma``, DECISOES 398). No paper log or screen reads this.
+NumPy and SciPy only.
 
 - Theorem 2: for C = B B' + Psi (unit diagonal), log det C_S = sum_{i in S} log(1 - R_i^2) + log det(I + M_S).
   ``estrategia_campo_medio`` keeps the single-name term of the Fermiônica's F = 2 theta sum z + log det C_S at

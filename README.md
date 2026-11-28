@@ -983,3 +983,15 @@ Past results, before tax, no promise for the future. Details: `DECISOES.md` 236-
   threads, 0.84 at 8 (hyperthreading halves it). The same extraction takes 2 min 35 s locally against 1.3-2.2 s on the
   DeepSeek API - about **90x**. The model was deleted; the `llama.cpp` runtime stays in `D:\modelos` for future tests.
   This BIOS has no UMA frame buffer setting: the 2.1 GB reserved for the iGPU cannot be recovered.
+
+## Session notes (2026-11-28)
+
+- Research, none adopted (DECISOES 392-397; DSR union N 209): the Composite forced to cover every sector; five proved
+  results on the quantum-inspired selections (`docs/teoremas-qpo-2026-11-28.md`: the Fermiônica is a k-DPP's most
+  likely set, log det splits into a low-correlation tilt plus a factor term, the Rényi-2 entropy is a convex quadratic
+  program, the QUBO's alpha scale was off, the gate needs an IR of 0.40 against the Composite); the mean-field
+  Fermiônica, Rényi-2 weights, the corrected QUBO, return seasonality and follow-on stock offerings all fail.
+- New ghost account "Rényi-2" in the simulator from 30/11/2026: the Composite's 15 names at the weights of least Rényi-2
+  purity of their correlation, at most 20% a name and 30% a sector (`core/renyi2_fantasma.py`,
+  `core/qpo_teoremas.py`). The most even challenger read so far (P[> Composite] 0.90 / 0.70 / 0.84, DECISOES 393),
+  which failed the gate: followed forward next to the Composite, no claim before 252 sessions (DECISOES 398).

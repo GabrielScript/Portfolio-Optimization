@@ -903,6 +903,61 @@ def test_the_simulator_trades_the_fermionic_record_when_it_exists(app, monkeypat
     assert set(novas.loc[novas["carteira"] == "Fermiônica", "ticker"]) == set(papeis)
 
 
+def _renyi2(data: pd.Timestamp) -> pd.Series:
+    pesos = pd.Series(np.linspace(1.0, 2.0, 15), index=[f"P{i:02d}3.SA" for i in range(15)])
+    return pesos / pesos.sum()
+
+
+def test_the_renyi2_step_records_the_composites_record_in_force_and_commits_it_once(app):
+    # the user, 2026-11-28 (DECISOES 398): the record the simulator trades for the "Rényi-2" account
+    from core import renyi2_fantasma, top5
+    from scripts.manutencao import ARQUIVO_RENYI2, atualizar_renyi2, git_em
+    _registro_do_composto(app, "2026-10-27")
+    git = git_em(app)
+    assert atualizar_renyi2(app, git, _renyi2) == "Rényi-2: registro de 27/10/2026"
+    registro = top5.ler(app / ARQUIVO_RENYI2)
+    assert set(registro["data"]) == {renyi2_fantasma.INICIO} and len(registro) == 15
+    assert registro["peso"].sum() == pytest.approx(1.0) and registro["peso"].nunique() == 15
+    assert not git("status", "--porcelain", "--", str(ARQUIVO_RENYI2))
+    antes = git("rev-parse", "HEAD")
+    assert atualizar_renyi2(app, git, lambda data: pytest.fail("no new Composite record")) == "Rényi-2: em dia"
+    assert git("rev-parse", "HEAD") == antes
+
+
+def test_a_run_with_the_renyi2_step_records_it_before_the_simulator_trades(app):
+    from scripts.manutencao import executar, git_em
+    _checkout(app, 10)
+    _registro_do_composto(app, "2026-10-27")
+    vistos = []
+    resultado = executar(app, git_em(app), app / "daily.lock", datetime(2026, 11, 30, 22, 30), lambda: _saida(10),
+                         simular=lambda ordens: vistos.append((app / "simulador" / "renyi2.csv").exists()) or
+                         pd.DataFrame(), renyi2=_renyi2)
+    assert resultado.desfecho == "ok" and vistos == [True]
+    assert resultado.nota.index("Rényi-2: registro de 27/10/2026") < resultado.nota.index("simulador:")
+
+
+def test_the_simulator_trades_the_renyi2_record_when_it_exists(app, monkeypatch):
+    from core import renyi2_fantasma, top5
+    from scripts import manutencao as m
+    (app / "lago").mkdir()
+    (app / "paper-v3").mkdir()
+    papeis = [f"P{i:02d}3" for i in range(15)]
+    dias = pd.bdate_range("2026-11-27", periods=4)
+    pd.DataFrame({"date": dias, **dict.fromkeys(papeis, 10.0), "BOVA11": 100.0, "IVVB11": 100.0}).to_parquet(
+        app / m.ARQUIVO_CALENDARIO, index=False)
+    for nome in ("composto", "conservadora"):
+        pd.DataFrame({"data": "2026-10-27", "ticker": papeis, "peso": 1 / 15, "preco": 9.0}).to_csv(
+            app / "paper-v3" / f"{nome}.csv", index=False)
+    top5.acrescentar(app / m.ARQUIVO_RENYI2, top5.registros_devidos(
+        pd.read_csv(app / "paper-v3" / "composto.csv", parse_dates=["data"]), top5.vazio(), _renyi2,
+        renyi2_fantasma.INICIO))
+    monkeypatch.setattr("core.cdi_lago.daily_cdi", lambda _anos, _hoje: pd.Series(dtype=float))
+    from core.simulador import ler_ordens
+    novas = m.ordens_do_simulador(app, date(2026, 11, 30), ler_ordens(app / m.ARQUIVO_SIMULADOR))
+    assert set(novas.loc[novas["carteira"] == "Rényi-2", "data"]) == {renyi2_fantasma.INICIO}
+    assert set(novas.loc[novas["carteira"] == "Rényi-2", "ticker"]) == set(papeis)
+
+
 def test_a_run_updates_the_deep_options_account_right_after_the_first_one(app):
     from core.simulador_opcoes import COLUNAS, COLUNAS_MARCAS
     from scripts.manutencao import executar, git_em

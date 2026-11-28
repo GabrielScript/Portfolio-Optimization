@@ -66,6 +66,7 @@ ARQUIVO_TOP5 = Path("simulador/top5.csv")              # the Top-5 account's rec
 ARQUIVO_MISTA = Path("simulador/mista_12_3.csv")       # the 12/3 account's record (core.mista, DECISOES 299)
 ARQUIVO_FERMIONICA = Path("simulador/fermionica.csv")  # the Fermiônica account's record (core.fermionica_fantasma, 348)
 ARQUIVO_COMPOSTO_80_20 = Path("simulador/composto_80_20.csv")   # the Composto 80/20's record (core.composto_80_20)
+ARQUIVO_RENYI2 = Path("simulador/renyi2.csv")          # the Rényi-2 account's record (core.renyi2_fantasma, 398)
 ARQUIVO_SIMULADOR = Path("simulador/ordens.csv")        # the fictitious account's ledger
 ARQUIVO_OPCOES = Path("simulador/opcoes.csv")            # the fictitious options account's ledger (DECISOES 259)
 ARQUIVO_MARCAS_OPCOES = Path("simulador/opcoes_marcas.csv")   # its options' daily unit values
@@ -425,7 +426,7 @@ def ordens_do_simulador(raiz: Path, hoje: date, ordens: pd.DataFrame) -> pd.Data
                  "Conservadora": pd.read_csv(raiz / ARQUIVO_CONSERVADORA_V3, parse_dates=["data"])}
     for carteira, arquivo in (("DeepSeek", ARQUIVO_DEEPSEEK), ("Controle", ARQUIVO_CONTROLE), ("Top-5", ARQUIVO_TOP5),
                               ("12/3", ARQUIVO_MISTA), ("Fermiônica", ARQUIVO_FERMIONICA),
-                              ("Composto 80/20", ARQUIVO_COMPOSTO_80_20)):
+                              ("Composto 80/20", ARQUIVO_COMPOSTO_80_20), ("Rényi-2", ARQUIVO_RENYI2)):
         if (raiz / arquivo).exists():
             registros[carteira] = pd.read_csv(raiz / arquivo, parse_dates=["data"])
     papeis = sorted({*ordens["ticker"], *(papel for registro in registros.values() for papel in registro["ticker"])})
@@ -556,6 +557,23 @@ def atualizar_fermionica(raiz: Path, git: Git, pesos_do_dia: Callable[[pd.Timest
     return f"Fermiônica: registro de {base}"
 
 
+def atualizar_renyi2(raiz: Path, git: Git, pesos_do_dia: Callable[[pd.Timestamp], pd.Series]) -> str:
+    """Appends the Rényi-2 records due on the Composite's record (``core.top5.registros_devidos`` from
+    ``core.renyi2_fantasma.INICIO``; ``pesos_do_dia``: that module's ``pesos_do_dia``) and commits the file."""
+    from core import renyi2_fantasma, top5
+    if not (raiz / ARQUIVO_REGISTRO_V3).exists():
+        return "Rényi-2: sem o registro da Composite"
+    composto = pd.read_csv(raiz / ARQUIVO_REGISTRO_V3, parse_dates=["data"])
+    novas = top5.registros_devidos(composto, top5.ler(raiz / ARQUIVO_RENYI2), pesos_do_dia, renyi2_fantasma.INICIO)
+    if not novas.empty:
+        top5.acrescentar(raiz / ARQUIVO_RENYI2, novas)
+    if not pendentes(git, [ARQUIVO_RENYI2.as_posix()]):
+        return "Rényi-2: em dia"
+    base = f"{top5.ler(raiz / ARQUIVO_RENYI2)['base'].max():%d/%m/%Y}"
+    commitar(git, [ARQUIVO_RENYI2.as_posix()], f"data: registro da Rényi-2 de {base} (manutenção)")
+    return f"Rényi-2: registro de {base}"
+
+
 def atualizar_composto_80_20(raiz: Path, git: Git, hoje: pd.Timestamp) -> str:
     """Appends the Composto 80/20 records due on ``hoje`` (``core.composto_80_20.registros_devidos``: the registration
     day, each month's first day, each new Composite record) and commits the file."""
@@ -608,14 +626,16 @@ def executar(raiz: Path, git: Git, trava_do_lago: Path, agora: datetime, ler_lei
              mista: Callable[[pd.Timestamp], pd.Series] | None = None,
              opcoes_deep: Callable[[pd.DataFrame, pd.DataFrame], tuple[pd.DataFrame, pd.DataFrame]] | None = None,
              fermionica: Callable[[pd.Timestamp], pd.Series] | None = None,
-             composto_80_20: bool = False, conta_mt5: bool = False) -> Resultado:
+             composto_80_20: bool = False, conta_mt5: bool = False,
+             renyi2: Callable[[pd.Timestamp], pd.Series] | None = None) -> Resultado:
     """One run: the due readings, the liquidity snapshot and the push, each on its own (a failure in one does not
     stop the others); ``ler_leitura`` runs ``paper_v2.py --leitura`` and returns its output; ``pasta_do_log``: the
     lake's news log (None: the panel step does nothing); ``manchetes``: the arguments of ``atualizar_manchetes`` but
     the time (None: no headlines step); ``ler_leitura_v3`` runs ``paper_v3.py --leitura`` (None: no paper-v3 step);
     ``gerar_curvas`` runs ``scripts/curvas_ao_vivo.py`` (None: no live curves step); ``simular``: the account's orders
     due for its ledger (None: no simulator step); ``top5``: the Top-5 weights of a Composite record's close (None: no
-    Top-5 record step); ``mista`` / ``fermionica``: the same for the 12/3 and the Fermiônica accounts; ``opcoes`` /
+    Top-5 record step); ``mista`` / ``fermionica`` / ``renyi2``: the same for the 12/3, the Fermiônica and the Rényi-2
+    accounts; ``opcoes`` /
     ``opcoes_deep``: the two options accounts' due rows (None: no such step); ``composto_80_20``: the Composto 80/20
     record step (it needs only the Composite's record and the day); ``conta_mt5``: the MT5 demo book's publish step."""
     if trava_do_lago.exists():
@@ -646,6 +666,8 @@ def executar(raiz: Path, git: Git, trava_do_lago: Path, agora: datetime, ler_lei
         passos.append(("Fermiônica", lambda: atualizar_fermionica(raiz, git, fermionica)))
     if composto_80_20:                          # before the simulator, which trades its record
         passos.append(("Composto 80/20", lambda: atualizar_composto_80_20(raiz, git, pd.Timestamp(agora.date()))))
+    if renyi2 is not None:                      # before the simulator, which trades its record
+        passos.append(("Rényi-2", lambda: atualizar_renyi2(raiz, git, renyi2)))
     if simular is not None:
         passos.append(("simulador", lambda: atualizar_simulador(raiz, git, simular, alertar)))
     if opcoes is not None:
@@ -799,6 +821,11 @@ def _pesos_da_fermionica(data: pd.Timestamp) -> pd.Series:
     return fermionica_fantasma.pesos_do_dia(data)
 
 
+def _pesos_da_renyi2(data: pd.Timestamp) -> pd.Series:
+    from core import renyi2_fantasma
+    return renyi2_fantasma.pesos_do_dia(data)
+
+
 def main() -> int:
     agora = datetime.now()
     esperar(rotinas_antes_rodando, time.sleep)
@@ -813,7 +840,7 @@ def main() -> int:
                          opcoes_deep=lambda livro, marcas: opcoes_devidas(RAIZ, agora.date(), livro, marcas,
                                                                           _conta_deep()),
                          top5=_pesos_do_top5, mista=_pesos_da_mista, fermionica=_pesos_da_fermionica,
-                         composto_80_20=True, conta_mt5=True)
+                         composto_80_20=True, conta_mt5=True, renyi2=_pesos_da_renyi2)
     resultado = notificar(resultado, lambda titulo, corpo: avisar(RAIZ, titulo, corpo))
     anotar(PASTA_ESTADO, agora, resultado)
     print(f"{resultado.desfecho}: {resultado.nota}".strip())

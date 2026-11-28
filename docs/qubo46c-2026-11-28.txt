@@ -1,0 +1,106 @@
+DSR N 207 (with these 1 new rows); arms ['QUBO-46c', 'Top15-Cons-MaxSharpe']; data to 16/10/2026
+
+=== Phase 0: 09/02/2010 to 16/10/2026; anchor: Composite replay CAGR 21.79% (baseline 21.8%) ===
+                                 CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR  beta vs Comp  beta vs BOVA
+QUBO-46c                        0.214 0.179   0.642    0.904 -0.418   0.510          0.018      0.738      0.418          0.113      3.315 0.901         0.804         0.546
+Top15-Cons-MaxSharpe            0.191 0.173   0.549    0.767 -0.369   0.518          0.002      0.089      0.165          0.094      3.002 0.787         0.776         0.527
+Composite                       0.218 0.187   0.640    0.890 -0.415   0.525            NaN        NaN        NaN          0.118      4.308 0.978           NaN         0.652
+Conservadora (15, pesos iguais) 0.174 0.180   0.455    0.625 -0.407   0.428         -0.024     -1.308      0.022          0.080      3.242 0.841         0.879         0.644
+BOVA11                          0.072 0.234   0.010    0.014 -0.497   0.146         -0.119     -3.763      0.000            NaN        NaN   NaN         1.015           NaN
+Profile (turnover a year; eligible = names with the whole window per decision; shared = names in common with the Composite on its decision dates; extra cost = CAGR lost at 30 bps, approximate):
+                      turnover  refusals  decisions  eligible   held  held min  sectors held  sectors held min  sectors eligible  changed  shared  extra cost at 30 bps
+Composite                2.972     0.000     66.000   115.409 15.000    15.000         6.939             5.000             9.955    0.000  15.000                 0.006
+QUBO-46c                 3.267     0.000     66.000   115.409 15.000    15.000         7.227             5.000             9.955    0.985   8.758                 0.007
+Top15-Cons-MaxSharpe     3.561     0.000     66.000   115.409 15.000    15.000         6.955             5.000             9.955    0.924   8.909                 0.007
+Calendar years:
+      QUBO-46c  Top15-Cons-MaxSharpe  Composite  BOVA11   CDI
+2010     32.3%                 32.7%      23.2%    6.8%  8.7%
+2011      6.7%                  7.6%       2.6%  -18.3% 11.5%
+2012     38.7%                 36.7%      26.3%    6.6%  8.2%
+2013     -2.4%                 -6.9%      -1.3%  -15.8%  7.9%
+2014      0.8%                  3.2%       7.3%   -3.4% 10.6%
+2015      8.1%                  3.6%       6.4%  -13.2% 13.0%
+2016     25.7%                 25.4%      40.9%   38.2% 13.9%
+2017     38.7%                 43.3%      38.6%   26.8%  9.8%
+2018     13.1%                 12.1%      22.2%   14.6%  6.3%
+2019     77.6%                 42.9%      57.3%   31.5%  5.9%
+2020     35.4%                 25.0%      30.0%    3.1%  2.7%
+2021     24.8%                 22.1%      21.8%  -12.1%  4.3%
+2022     24.1%                 36.9%       4.4%    5.1% 12.3%
+2023      9.4%                 15.2%      36.2%   23.1% 13.0%
+2024     -3.7%                 -0.8%       5.5%  -10.1% 10.8%
+2025     24.3%                 25.4%      44.1%   34.7% 14.2%
+2026     20.0%                  5.8%      10.3%   28.0% 11.1%
+(phase 0 done in 174 s)
+
+=== Phase 21: 12/03/2010 to 16/10/2026; anchor: Composite replay CAGR 20.34% (baseline 20.3%) ===
+                                 CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR  beta vs Comp  beta vs BOVA
+QUBO-46c                        0.150 0.175   0.344    0.473 -0.428   0.351         -0.024     -1.029      0.032          0.061      1.968 0.290         0.783         0.539
+Top15-Cons-MaxSharpe            0.166 0.172   0.429    0.596 -0.380   0.438         -0.009     -0.401      0.095          0.075      2.482 0.405         0.769         0.523
+Composite                       0.203 0.187   0.577    0.800 -0.422   0.482            NaN        NaN        NaN          0.109      3.956 0.877           NaN         0.651
+Conservadora (15, pesos iguais) 0.164 0.180   0.406    0.560 -0.416   0.394         -0.022     -1.302      0.030          0.074      3.148 0.613         0.887         0.650
+BOVA11                          0.068 0.234  -0.007   -0.010 -0.497   0.137         -0.112     -3.488      0.001            NaN        NaN   NaN         1.021           NaN
+Profile (turnover a year; eligible = names with the whole window per decision; shared = names in common with the Composite on its decision dates; extra cost = CAGR lost at 30 bps, approximate):
+                      turnover  refusals  decisions  eligible   held  held min  sectors held  sectors held min  sectors eligible  changed  shared  extra cost at 30 bps
+Composite                3.102     0.000     66.000   116.030 15.000    15.000         7.000             5.000             9.955    0.000  15.000                 0.006
+QUBO-46c                 3.289     0.000     66.000   116.030 15.000    15.000         7.106             5.000             9.955    1.000   8.697                 0.007
+Top15-Cons-MaxSharpe     3.516     0.000     66.000   116.030 15.000    15.000         7.015             5.000             9.955    0.924   8.924                 0.007
+Calendar years:
+      QUBO-46c  Top15-Cons-MaxSharpe  Composite  BOVA11   CDI
+2010     30.0%                 28.1%      17.8%   -0.6%  7.9%
+2011     10.8%                 14.4%       6.2%  -18.3% 11.5%
+2012     38.6%                 40.9%      24.6%    6.6%  8.2%
+2013     -7.6%                 -4.7%       6.7%  -15.8%  7.9%
+2014      3.2%                  5.0%       1.7%   -3.4% 10.6%
+2015      6.8%                  2.1%       4.9%  -13.2% 13.0%
+2016     15.9%                 15.1%      36.3%   38.2% 13.9%
+2017     45.0%                 54.9%      50.8%   26.8%  9.8%
+2018     19.1%                 22.5%      23.6%   14.6%  6.3%
+2019     49.1%                 45.3%      50.2%   31.5%  5.9%
+2020     -4.2%                 -7.7%       6.0%    3.1%  2.7%
+2021     15.3%                 25.7%      26.4%  -12.1%  4.3%
+2022     12.7%                 10.0%      10.1%    5.1% 12.3%
+2023      2.3%                  6.5%      32.3%   23.1% 13.0%
+2024     -5.6%                 -6.5%       8.1%  -10.1% 10.8%
+2025     22.1%                 19.6%      24.7%   34.7% 14.2%
+2026     10.2%                 21.4%      15.8%   28.0% 11.1%
+(phase 21 done in 352 s)
+
+=== Phase 42: 13/04/2010 to 16/10/2026; anchor: Composite replay CAGR 19.22% (baseline 19.2%) ===
+                                 CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR  beta vs Comp  beta vs BOVA
+QUBO-46c                        0.163 0.176   0.406    0.558 -0.427   0.382         -0.004     -0.169      0.148          0.073      2.257 0.606         0.758         0.533
+Top15-Cons-MaxSharpe            0.173 0.172   0.462    0.638 -0.366   0.473          0.005      0.230      0.222          0.081      2.651 0.688         0.749         0.527
+Composite                       0.192 0.193   0.516    0.718 -0.428   0.449            NaN        NaN        NaN          0.101      3.602 0.933           NaN         0.671
+Conservadora (15, pesos iguais) 0.169 0.182   0.426    0.590 -0.395   0.428         -0.009     -0.547      0.119          0.079      3.244 0.843         0.875         0.656
+BOVA11                          0.067 0.234  -0.011   -0.015 -0.497   0.135         -0.101     -3.163      0.001            NaN        NaN   NaN         0.994           NaN
+Profile (turnover a year; eligible = names with the whole window per decision; shared = names in common with the Composite on its decision dates; extra cost = CAGR lost at 30 bps, approximate):
+                      turnover  refusals  decisions  eligible   held  held min  sectors held  sectors held min  sectors eligible  changed  shared  extra cost at 30 bps
+Composite                3.224     0.000     66.000   116.712 15.000    15.000         6.818             4.000             9.970    0.000  15.000                 0.006
+QUBO-46c                 3.445     0.000     66.000   116.712 15.000    15.000         7.045             5.000             9.970    1.000   8.818                 0.007
+Top15-Cons-MaxSharpe     3.383     0.000     66.000   116.712 15.000    15.000         6.955             5.000             9.970    0.939   9.227                 0.007
+Calendar years:
+      QUBO-46c  Top15-Cons-MaxSharpe  Composite  BOVA11   CDI
+2010     31.8%                 29.9%      19.4%   -2.5%  7.2%
+2011      6.0%                  7.7%       3.3%  -18.3% 11.5%
+2012     32.1%                 37.2%      25.6%    6.6%  8.2%
+2013     -7.0%                 -4.7%      -0.7%  -15.8%  7.9%
+2014      1.6%                  2.1%       4.6%   -3.4% 10.6%
+2015      4.5%                 -1.4%      -1.3%  -13.2% 13.0%
+2016      7.5%                 17.0%      27.1%   38.2% 13.9%
+2017     44.8%                 52.7%      45.6%   26.8%  9.8%
+2018     11.6%                 14.4%      13.1%   14.6%  6.3%
+2019     54.0%                 33.1%      51.7%   31.5%  5.9%
+2020      5.7%                 16.4%      19.0%    3.1%  2.7%
+2021     24.8%                 24.4%      29.7%  -12.1%  4.3%
+2022     22.2%                 14.3%      10.4%    5.1% 12.3%
+2023     13.5%                  9.6%      31.2%   23.1% 13.0%
+2024    -12.6%                 -6.4%       4.7%  -10.1% 10.8%
+2025     18.7%                 23.4%      33.4%   34.7% 14.2%
+2026     25.5%                 27.6%      10.8%   28.0% 11.1%
+(phase 42 done in 508 s)
+
+Curves saved: qubo46c-curvas-2026-11-28.parquet
+
+Gate per arm (P[> Composite] >= 0.95 and DSR >= 0.95 in every phase):
+  QUBO-46c: [(0.418, 0.901), (0.032, 0.29), (0.148, 0.606)] -> fails
+  Top15-Cons-MaxSharpe: [(0.165, 0.787), (0.095, 0.405), (0.222, 0.688)] -> fails

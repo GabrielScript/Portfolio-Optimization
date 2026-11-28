@@ -9,6 +9,9 @@ The one reading of three design choices of the Composite found in the code revie
     (``docs/superpowers/specs/2026-11-18-composite-two-per-sector-design.md``: 2 a sector; the uncapped arm re-read)
     ... scripts/composto_variantes_avaliar.py todos > docs/composto-todos-setores-2026-11-28.txt
     (``docs/superpowers/specs/2026-11-28-composite-every-sector-design.md``: every sector, 2 a sector at most)
+    ... scripts/composto_variantes_avaliar.py teoremas > docs/qpo-teoremas-2026-11-28.txt
+    ... scripts/composto_variantes_avaliar.py qubo46c > docs/qubo46c-2026-11-28.txt
+    (``docs/superpowers/specs/2026-11-28-qpo-theorems-design.md``: arms of docs/teoremas-qpo-2026-11-28.md)
 
 Per phase: the anchor (the Composite's replay is attempt 51's published curve), then the four arms next to the
 Composite, the Conservadora, BOVA11 and the CDI.
@@ -18,7 +21,7 @@ from __future__ import annotations
 
 import sys
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -27,15 +30,17 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from core import market_data  # noqa: E402
+from core import fermionica_fantasma, market_data  # noqa: E402
 from core.backtest import Congelamento, Estrategia, ResultadoBacktest, walk_forward_dinamico  # noqa: E402
 from core.composto import estrategia_por_nota  # noqa: E402
 from core.composto_variantes import neutral_composite_score  # noqa: E402
-from core.config import ConfigBacktest  # noqa: E402
+from core.config import ConfigBacktest, taxa_anual_para_aritmetica  # noqa: E402
 from core.crescimento_lucro import nota_de_crescimento  # noqa: E402
+from core.fermionica import com_pesos_eic  # noqa: E402
 from core.metrics import cagr, comparar_benchmark  # noqa: E402
+from core.qpo_teoremas import com_pesos_renyi2, estrategia_campo_medio  # noqa: E402
 from core.risco import LIMITES, Limites  # noqa: E402
-from core.sinais import NOMES, POR_SETOR, conservadora, estrategia_conservadora  # noqa: E402
+from core.sinais import NOMES, POR_SETOR, carteira_da_nota, conservadora, estrategia_conservadora  # noqa: E402
 from core.valor import NotaDoMes  # noqa: E402
 from core.views import nota_media_dos_escores  # noqa: E402
 from scripts import avaliar_conservadora, avaliar_robustez, avaliar_valor  # noqa: E402
@@ -53,11 +58,22 @@ CURVES_FILE = CURVAS_51.parent / "composto-variantes-curvas-2026-11-11.parquet"
 
 
 @dataclass(frozen=True)
+class Contexto:
+    """What an arm built by a function sees: the score, the sectors, the monthly panel, the daily CDI, the Selic."""
+    nota: NotaDoMes
+    setores: Mapping[str, str]
+    mensal: object
+    cdi: pd.Series
+    selic: float
+
+
+@dataclass(frozen=True)
 class Arm:
     cfg: ConfigBacktest
     neutral: bool = False
     por_setor: int = POR_SETOR
     cobrir_setores: bool = False
+    construir: Callable[[Contexto], Estrategia] | None = None     # None: the Composite's rule with the fields above
 
     @property
     def limites(self) -> Limites:
@@ -87,11 +103,50 @@ FAMILIES = {"variantes": (ARMS, CURVES_FILE),
             "setor2": (SECTOR2_ARMS, CURVAS_51.parent / "composto-2-por-setor-curvas-2026-11-18.parquet"),
             "todos": (EVERY_SECTOR_ARMS, CURVAS_51.parent / "composto-todos-setores-curvas-2026-11-28.parquet")}
 # re-read arms (347's uncapped, 387's 2-per-sector) are not new rows of the ledger
-NEW_ROWS = {"setor2": 1, "todos": 1}
-# DECISOES' running count (384, 387); main's ledger lacks unmerged branches
-RUNNING_N = {"setor2": 201, "todos": 202}
+
+
+# 2026-11-28 (docs/superpowers/specs/2026-11-28-qpo-theorems-design.md): arms of docs/teoremas-qpo-2026-11-28.md
+def _max_sharpe_46(ctx: Contexto, seletor) -> Estrategia:
+    """Attempt 46's post-processing: maximum Sharpe at the registration's Selic on the selected names."""
+    from core.qpo import CFG_MAX_SHARPE, selection_then_max_sharpe
+    cfg = replace(CFG_MAX_SHARPE, taxa_livre_risco=taxa_anual_para_aritmetica(ctx.selic))
+    return selection_then_max_sharpe(seletor, ctx.mensal.retornos, ctx.mensal.proventos, ctx.setores, cfg, ctx.cdi)
+
+
+def _qubo46c(ctx: Contexto) -> Estrategia:
+    """Attempt 46 with the alpha scaled by sqrt(12) (Theorem 4); core.qubo_universo needs PySCIPOpt."""
+    from core.qpo import IC_ANNUAL_SCALE, K, qubo_selector
+    from core.qubo_universo import FULL_UNIVERSE, SECTOR_CAP, anneal_solver
+    return _max_sharpe_46(ctx, qubo_selector(ctx.setores, FULL_UNIVERSE, K, anneal_solver(ctx.setores, SECTOR_CAP, {}),
+                                             {}, alpha_scale=IC_ANNUAL_SCALE))
+
+
+def _top15_max_sharpe(ctx: Contexto) -> Estrategia:
+    """QPO-2's control: the plain top 15 of the Conservadora under the caps, then attempt 46's post-processing."""
+    return _max_sharpe_46(ctx, lambda data, treino, score: list(carteira_da_nota(score, ctx.setores, NOMES,
+                                                                                 POR_SETOR).index))
+
+
+THEOREM_ARMS = {
+    "Fermiônica": Arm(CFG_BT, construir=lambda ctx: fermionica_fantasma.estrategia(ctx.nota, ctx.setores)),
+    "Campo-medio-15": Arm(CFG_BT, construir=lambda ctx: estrategia_campo_medio(ctx.nota, ctx.setores)),
+    "Composite-R2": Arm(CFG_BT, construir=lambda ctx: com_pesos_renyi2(estrategia_por_nota(ctx.nota, ctx.setores),
+                                                                       ctx.setores)),
+    "Campo-medio-15-R2": Arm(CFG_BT, construir=lambda ctx: com_pesos_renyi2(
+        estrategia_campo_medio(ctx.nota, ctx.setores), ctx.setores)),
+    "Composite-EIC": Arm(CFG_BT, construir=lambda ctx: com_pesos_eic(estrategia_por_nota(ctx.nota, ctx.setores),
+                                                                     ctx.setores))}
+QUBO_ARMS = {"QUBO-46c": Arm(CFG_BT, construir=_qubo46c), "Top15-Cons-MaxSharpe": Arm(CFG_BT, construir=_top15_max_sharpe)}
+FAMILIES["teoremas"] = (THEOREM_ARMS, CURVAS_51.parent / "qpo-teoremas-curvas-2026-11-28.parquet")
+FAMILIES["qubo46c"] = (QUBO_ARMS, CURVAS_51.parent / "qubo46c-curvas-2026-11-28.parquet")
+# the Fermiônica, Composite-EIC and Top15-Cons-MaxSharpe are re-reads or controls, not new rows of the ledger
+NEW_ROWS = {"setor2": 1, "todos": 1, "teoremas": 3, "qubo46c": 1}
+# DECISOES' running count (384, 387, 392, then run A); main's ledger lacks unmerged branches
+RUNNING_N = {"setor2": 201, "todos": 202, "teoremas": 203, "qubo46c": 206}
 # attempt 51's saved curve predates DECISOES 349 and 360: these families anchor on the replay's CAGR instead
-BASELINE_CAGR = {familia: {0: 0.218, 21: 0.203, 42: 0.192} for familia in ("setor2", "todos")}
+BASELINE_CAGR = {familia: {0: 0.218, 21: 0.203, 42: 0.192} for familia in ("setor2", "todos", "teoremas", "qubo46c")}
+# a second anchor: a re-read arm whose CAGR is known on today's code (DECISOES 382)
+SECOND_ANCHOR = {"teoremas": ("Fermiônica", {0: 0.231, 21: 0.203, 42: 0.206})}
 BASELINE_TOL = 0.0015                            # the baseline is quoted to 0.1 point
 
 
@@ -180,15 +235,28 @@ def main(argv: list[str]) -> int:
             ancora = f"Composite replay off by {desvio:.1e}"
         print(f"\n=== Phase {fase}: {indice[0]:%d/%m/%Y} to {indice[-1]:%d/%m/%Y}; anchor: {ancora} ===", flush=True)
 
-        curvas, perfis = {}, {COMPOSITE: profile(do_composite, do_composite, replay)}
+        curvas, perfis, registros = {}, {COMPOSITE: profile(do_composite, do_composite, replay)}, {}
+        contexto = Contexto(notas[False], dados.setores, mensal, cdi, selic.valor)
         for nome, arm in arms.items():
             registro: dict = {}
-            estrategia = estrategia_por_nota(notas[arm.neutral], dados.setores, por_setor=arm.por_setor,
-                                             limites=arm.limites, cobrir_setores=arm.cobrir_setores)
+            estrategia = (arm.construir(replace(contexto, nota=notas[arm.neutral])) if arm.construir is not None else
+                          estrategia_por_nota(notas[arm.neutral], dados.setores, por_setor=arm.por_setor,
+                                              limites=arm.limites, cobrir_setores=arm.cobrir_setores))
             braco = rodar(recording(estrategia, registro, dados.setores), nome, arm)
             if not braco.valores.index.equals(indice):
                 raise SystemExit(f"phase {fase}: {nome} does not share the Composite's dates")
-            curvas[nome], perfis[nome] = braco.valores, profile(registro, do_composite, braco)
+            curvas[nome], perfis[nome], registros[nome] = braco.valores, profile(registro, do_composite, braco), registro
+            segunda = SECOND_ANCHOR.get(familia)
+            if segunda is not None and segunda[0] == nome:
+                taxa = cagr(braco.valores)
+                if not abs(taxa - segunda[1][fase]) <= BASELINE_TOL:
+                    raise SystemExit(f"phase {fase}: second anchor failed, {nome}'s CAGR {taxa:.2%} is not "
+                                     f"{segunda[1][fase]:.1%}")
+                print(f"second anchor: {nome} CAGR {taxa:.2%} (known {segunda[1][fase]:.1%})", flush=True)
+        if {"Campo-medio-15", "Fermiônica"} <= registros.keys():
+            campo, fermi = registros["Campo-medio-15"], registros["Fermiônica"]
+            comuns = [len(campo[data][1] & fermi[data][1]) for data in campo if data in fermi]
+            print(f"Campo-medio-15 shares {np.mean(comuns):.2f} names with the Fermiônica on average", flush=True)
         curvas[COMPOSITE] = composite
         curvas[CONSERVADORA] = rodar(estrategia_conservadora(mensal.retornos, mensal.proventos, dados.setores),
                                      CONSERVADORA).valores

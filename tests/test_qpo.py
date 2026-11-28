@@ -184,3 +184,20 @@ def test_selection_scores_with_the_given_monthly_score_instead_of_the_conservado
     estrategia(_treino(0.01))
     instancia, _ = next(iter(registro.values()))
     assert instancia.tickers == tuple("HGFEDCB")
+
+
+def test_the_alpha_scale_multiplies_the_qubo_alphas_and_reaches_the_instance_and_the_selector():
+    # Theorem 4 (docs/teoremas-qpo-2026-11-28.md): a monthly IC on annual vol needs sqrt(12) under no decay
+    from core.qpo import IC_ANNUAL_SCALE
+    assert IC_ANNUAL_SCALE == pytest.approx(np.sqrt(12.0))
+    score = pd.Series({"A": 2.0, "B": 1.0, "C": 0.0})
+    cov = pd.DataFrame(np.diag([0.04, 0.09, 0.16]), index=list("ABC"), columns=list("ABC"))
+    assert qubo_alphas(score, cov, escala=3.0).values == pytest.approx(3.0 * qubo_alphas(score, cov).values)
+    treino, nota = _treino(0.01), _score()
+    base = qubo_instance(MES, treino, nota, SETORES_DOS_8, n=6, k=3)
+    escalada = qubo_instance(MES, treino, nota, SETORES_DOS_8, n=6, k=3, alpha_scale=IC_ANNUAL_SCALE)
+    assert escalada.alpha == pytest.approx(IC_ANNUAL_SCALE * base.alpha)
+    vistos = []
+    qubo_selector(SETORES_DOS_8, 6, 3, lambda instancia: vistos.append(instancia.alpha) or (0, 1, 2),
+                  alpha_scale=IC_ANNUAL_SCALE)(MES, treino, nota)
+    assert vistos[0] == pytest.approx(escalada.alpha)

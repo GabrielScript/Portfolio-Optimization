@@ -23,6 +23,9 @@ from core.sinais import conservadora
 from qpo_kaggle.qubo_math import approximation_ratio, energy, qubo_to_ising  # noqa: F401  (re-exported)
 
 IC0 = 0.059          # the Conservadora's 1998-2007 IC (DECISOES 76): before every OOS date
+# Theorem 4 (docs/teoremas-qpo-2026-11-28.md): a monthly IC on an annualized vol needs sqrt(12) if the IC holds every
+# month of the holding; attempts 46-50 and the app's comparison row used 1 (the default, kept so they reproduce)
+IC_ANNUAL_SCALE = float(np.sqrt(12.0))
 
 
 @dataclass(frozen=True)
@@ -94,12 +97,13 @@ def candidates(score: pd.Series, sectors: Mapping[str, str], n: int) -> list[str
     return escolhidos
 
 
-def qubo_alphas(score: pd.Series, cov: pd.DataFrame, ic: float = IC0) -> pd.Series:
-    """Grinold-Kahn alpha = IC x vol x z, z = the score's cross-sectional z-score (ddof 0); all ties -> zeros."""
+def qubo_alphas(score: pd.Series, cov: pd.DataFrame, ic: float = IC0, escala: float = 1.0) -> pd.Series:
+    """Grinold-Kahn alpha = ``escala`` x IC x vol x z, z = the score's cross-sectional z-score (ddof 0); all ties ->
+    zeros. ``escala`` = ``IC_ANNUAL_SCALE`` puts the monthly IC on the annual scale of ``cov`` (Theorem 4)."""
     desvio = score.std(ddof=0)
     z = (score - score.mean()) / desvio if desvio > 0 else score * 0.0
     vol = np.sqrt(np.diag(cov.loc[score.index, score.index].to_numpy()))
-    return ic * vol * z
+    return escala * ic * vol * z
 
 
 # --- strategy layer --------------------------------------------------------------------------------------------------
@@ -124,14 +128,14 @@ class QuboInstance:
 
 
 def qubo_instance(date: pd.Timestamp, treino: pd.DataFrame, score: pd.Series, sectors: Mapping[str, str], n: int,
-                  k: int = K, risk_aversion: float = RISK_AVERSION) -> QuboInstance | None:
+                  k: int = K, risk_aversion: float = RISK_AVERSION, alpha_scale: float = 1.0) -> QuboInstance | None:
     """The QUBO of the decision: top-n candidates, Ledoit-Wolf Sigma of the training window. None when there are no
     more than k candidates (nothing to choose: they all go in)."""
     nomes = candidates(score, sectors, n)
     if len(nomes) <= k:
         return None
     cov = estimar_momentos(treino[nomes], shrink_mu=False).cov
-    alpha = qubo_alphas(score[nomes], cov).to_numpy()
+    alpha = qubo_alphas(score[nomes], cov, escala=alpha_scale).to_numpy()
     return QuboInstance(date, tuple(nomes), build_qubo(alpha, cov.to_numpy(), k, risk_aversion), alpha,
                         cov.to_numpy(), k)
 
@@ -141,10 +145,11 @@ def exact_picks(instance: QuboInstance) -> tuple[int, ...]:
 
 
 def qubo_selector(sectors: Mapping[str, str], n: int, k: int, solve: Callable[[QuboInstance], tuple[int, ...]],
-                  record: dict | None = None) -> Selector:
-    """Selection by a QUBO solver; ``record`` (decision date -> (instance, picks)) keeps every QUBO for export."""
+                  record: dict | None = None, alpha_scale: float = 1.0) -> Selector:
+    """Selection by a QUBO solver; ``record`` (decision date -> (instance, picks)) keeps every QUBO for export;
+    ``alpha_scale`` as in ``qubo_alphas``."""
     def _select(date: pd.Timestamp, treino: pd.DataFrame, score: pd.Series) -> list[str]:
-        instancia = qubo_instance(date, treino, score, sectors, n, k)
+        instancia = qubo_instance(date, treino, score, sectors, n, k, alpha_scale=alpha_scale)
         if instancia is None:
             return candidates(score, sectors, n)
         picks = solve(instancia)

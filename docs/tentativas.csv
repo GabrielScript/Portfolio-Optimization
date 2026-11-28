@@ -120,3 +120,5 @@ data,script,configuracao
 2026-11-28,composto_variantes_avaliar.py,"Composite-R2: attempt 51 Composite's 15 names at the weights of least w'(C o C)w (largest Rényi-2 entropy of rho(w)), <=20% a name, <=30% a sector, house rules, every 63 sessions, 10 bps"
 2026-11-28,composto_variantes_avaliar.py,"Campo-medio-15-R2: Campo-medio-15's names at the Rényi-2 weights, house rules, every 63 sessions, 10 bps"
 2026-11-28,composto_variantes_avaliar.py,"QUBO-46c: attempt 46 (full-universe annealed QUBO on the Conservadora score, then maximum Sharpe) with the Grinold-Kahn alpha scaled by sqrt(12), house rules, every 63 sessions, 10 bps"
+2026-11-28,composto_variantes_avaliar.py,"QUBO-56c: attempt 56 (full-universe annealed QUBO on the Composite score, <=4 per sector, then maximum Sharpe) with the Grinold-Kahn alpha scaled by sqrt(12), house rules, every 63 sessions, 10 bps"
+2026-11-28,composto_variantes_avaliar.py,"QUBO-56c-EW: QUBO-56c's picks at equal weights, house rules, every 63 sessions, 10 bps"

@@ -11,6 +11,8 @@ The one reading of three design choices of the Composite found in the code revie
     (``docs/superpowers/specs/2026-11-28-composite-every-sector-design.md``: every sector, 2 a sector at most)
     ... scripts/composto_variantes_avaliar.py teoremas > docs/qpo-teoremas-2026-11-28.txt
     ... scripts/composto_variantes_avaliar.py qubo46c > docs/qubo46c-2026-11-28.txt
+    ... scripts/composto_variantes_avaliar.py qubo56c > docs/qubo56c-2026-11-28.txt
+    (``docs/superpowers/specs/2026-11-28-qubo56c-design.md``: attempt 56 with Theorem 4's alpha)
     (``docs/superpowers/specs/2026-11-28-qpo-theorems-design.md``: arms of docs/teoremas-qpo-2026-11-28.md)
 
 Per phase: the anchor (the Composite's replay is attempt 51's published curve), then the four arms next to the
@@ -106,11 +108,38 @@ FAMILIES = {"variantes": (ARMS, CURVES_FILE),
 
 
 # 2026-11-28 (docs/superpowers/specs/2026-11-28-qpo-theorems-design.md): arms of docs/teoremas-qpo-2026-11-28.md
-def _max_sharpe_46(ctx: Contexto, seletor) -> Estrategia:
-    """Attempt 46's post-processing: maximum Sharpe at the registration's Selic on the selected names."""
+def _max_sharpe_46(ctx: Contexto, seletor, nota: NotaDoMes | None = None) -> Estrategia:
+    """Attempt 46's post-processing: maximum Sharpe at the registration's Selic on the selected names; the score is
+    the Conservadora's unless ``nota`` is given (attempt 56: the Composite's)."""
     from core.qpo import CFG_MAX_SHARPE, selection_then_max_sharpe
     cfg = replace(CFG_MAX_SHARPE, taxa_livre_risco=taxa_anual_para_aritmetica(ctx.selic))
-    return selection_then_max_sharpe(seletor, ctx.mensal.retornos, ctx.mensal.proventos, ctx.setores, cfg, ctx.cdi)
+    return selection_then_max_sharpe(seletor, ctx.mensal.retornos, ctx.mensal.proventos, ctx.setores, cfg, ctx.cdi,
+                                     nota)
+
+
+def _seletor_56(ctx: Contexto, escala: float):
+    """Attempt 56's selection: the full-universe annealed QUBO with at most 4 picks a sector."""
+    from core.qpo import K, qubo_selector
+    from core.qubo_universo import FULL_UNIVERSE, SECTOR_CAP, anneal_solver
+    return qubo_selector(ctx.setores, FULL_UNIVERSE, K, anneal_solver(ctx.setores, SECTOR_CAP, {}), {},
+                         alpha_scale=escala)
+
+
+def _pesos_iguais(ctx: Contexto, seletor) -> Estrategia:
+    """The selector's picks of the Composite score at equal weights, house rules (the Composite's construction)."""
+    from core.backtest import CarteiraRecusada
+    from core.estimation import estimar_momentos
+    from core.risco import LIMITES, checar_carteira
+
+    def _estrategia(treino: pd.DataFrame) -> pd.Series:
+        mes = treino.index[-1].to_period("M").to_timestamp()
+        nomes = seletor(treino.index[-1], treino, ctx.nota(mes, list(treino.columns)).dropna())
+        pesos = pd.Series(1.0 / len(nomes), index=nomes)
+        violacoes = checar_carteira(pesos, ctx.setores, estimar_momentos(treino[nomes], shrink_mu=False).cov, LIMITES)
+        if violacoes:
+            raise CarteiraRecusada(violacoes)
+        return pesos
+    return _estrategia
 
 
 def _qubo46c(ctx: Contexto) -> Estrategia:
@@ -119,6 +148,11 @@ def _qubo46c(ctx: Contexto) -> Estrategia:
     from core.qubo_universo import FULL_UNIVERSE, SECTOR_CAP, anneal_solver
     return _max_sharpe_46(ctx, qubo_selector(ctx.setores, FULL_UNIVERSE, K, anneal_solver(ctx.setores, SECTOR_CAP, {}),
                                              {}, alpha_scale=IC_ANNUAL_SCALE))
+
+
+def _ic_scale() -> float:
+    from core.qpo import IC_ANNUAL_SCALE
+    return IC_ANNUAL_SCALE
 
 
 def _top15_max_sharpe(ctx: Contexto) -> Estrategia:
@@ -139,12 +173,18 @@ THEOREM_ARMS = {
 QUBO_ARMS = {"QUBO-46c": Arm(CFG_BT, construir=_qubo46c), "Top15-Cons-MaxSharpe": Arm(CFG_BT, construir=_top15_max_sharpe)}
 FAMILIES["teoremas"] = (THEOREM_ARMS, CURVAS_51.parent / "qpo-teoremas-curvas-2026-11-28.parquet")
 FAMILIES["qubo46c"] = (QUBO_ARMS, CURVAS_51.parent / "qubo46c-curvas-2026-11-28.parquet")
+# 2026-11-28 (docs/superpowers/specs/2026-11-28-qubo56c-design.md): attempt 56 with Theorem 4's alpha; QUBO-56 re-read
+QUBO56_ARMS = {
+    "QUBO-56": Arm(CFG_BT, construir=lambda ctx: _max_sharpe_46(ctx, _seletor_56(ctx, 1.0), ctx.nota)),
+    "QUBO-56c": Arm(CFG_BT, construir=lambda ctx: _max_sharpe_46(ctx, _seletor_56(ctx, _ic_scale()), ctx.nota)),
+    "QUBO-56c-EW": Arm(CFG_BT, construir=lambda ctx: _pesos_iguais(ctx, _seletor_56(ctx, _ic_scale())))}
+FAMILIES["qubo56c"] = (QUBO56_ARMS, CURVAS_51.parent / "qubo56c-curvas-2026-11-28.parquet")
 # the Fermiônica, Composite-EIC and Top15-Cons-MaxSharpe are re-reads or controls, not new rows of the ledger
-NEW_ROWS = {"setor2": 1, "todos": 1, "teoremas": 3, "qubo46c": 1}
+NEW_ROWS = {"setor2": 1, "todos": 1, "teoremas": 3, "qubo46c": 1, "qubo56c": 2}
 # DECISOES' running count (384, 387, 392, then run A); main's ledger lacks unmerged branches
-RUNNING_N = {"setor2": 201, "todos": 202, "teoremas": 203, "qubo46c": 206}
+RUNNING_N = {"setor2": 201, "todos": 202, "teoremas": 203, "qubo46c": 206, "qubo56c": 207}
 # attempt 51's saved curve predates DECISOES 349 and 360: these families anchor on the replay's CAGR instead
-BASELINE_CAGR = {familia: {0: 0.218, 21: 0.203, 42: 0.192} for familia in ("setor2", "todos", "teoremas", "qubo46c")}
+BASELINE_CAGR = {familia: {0: 0.218, 21: 0.203, 42: 0.192} for familia in ("setor2", "todos", "teoremas", "qubo46c", "qubo56c")}
 # a second anchor: a re-read arm whose CAGR is known on today's code (DECISOES 382)
 SECOND_ANCHOR = {"teoremas": ("Fermiônica", {0: 0.231, 21: 0.203, 42: 0.206})}
 BASELINE_TOL = 0.0015                            # the baseline is quoted to 0.1 point

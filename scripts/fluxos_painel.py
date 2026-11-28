@@ -15,10 +15,10 @@ import time
 from pathlib import Path
 
 import pandas as pd
+import pyarrow.parquet as pq
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from core.fluxos import carteiras_de_acoes, painel_de_fluxos  # noqa: E402
-from core.melhores_ideias import publico_a_partir  # noqa: E402
+from core.fluxos import agregar_em_lotes, painel_de_fluxos  # noqa: E402
 from scripts.avaliar_robustez import conferir_hashes  # noqa: E402
 from scripts.cda_painel import (  # noqa: E402
     CORTE,
@@ -43,26 +43,35 @@ def main() -> int:
     sha256 = conferir_export(EXPORTS, ESPERADOS) | conferir_hashes(PASTA_CAPS, ["market_caps.parquet"]) \
         | conferir_hashes(FOLDER, ["universe_monthly.parquet"])
     print(f"Files (sha256): {sha256}")
-    posicoes = pd.read_parquet(EXPORTS / "fund_stock_holdings.parquet")
-    posicoes = posicoes.assign(month=pd.to_datetime(posicoes["month"]),
-                               confid_until=pd.to_datetime(posicoes["confid_until"]))
-    posicoes = posicoes[(posicoes["month"] >= PRIMEIRA_CARTEIRA) & (posicoes["month"] <= CORTE)]
     navs = pd.read_parquet(EXPORTS / "fund_nav.parquet")
     navs = navs.assign(month=pd.to_datetime(navs["month"]))
-    cotas = pd.read_parquet(EXPORTS / "fund_monthly_quota.parquet", columns=["cnpj", "month", "inflow", "outflow"])
-    cotas = cotas.assign(month=pd.to_datetime(cotas["month"]))
-    cotas = cotas[cotas["month"] >= PRIMEIRO_FLUXO]
+    arquivo = pq.ParquetFile(EXPORTS / "fund_stock_holdings.parquet")
+
+    def ler_lote(i: int, colunas: list[str]) -> pd.DataFrame:      # one row group: never all positions at once
+        lote = arquivo.read_row_group(i, columns=colunas).to_pandas()
+        for coluna in ("month", "confid_until"):
+            if coluna in lote:
+                lote[coluna] = pd.to_datetime(lote[coluna])
+        return lote[(lote["month"] >= PRIMEIRA_CARTEIRA) & (lote["month"] <= CORTE)]
+
+    agregado, publico = agregar_em_lotes(ler_lote, arquivo.num_row_groups, navs)
+    fundos_de_acoes = set(agregado["cnpj"])
+    print(f"Portfolios {len(publico):,}; equity-fund portfolios {agregado[['cnpj', 'month']].drop_duplicates().shape[0]:,} "
+          f"of {len(fundos_de_acoes):,} cnpjs, {len(agregado):,} issuer rows ({time.perf_counter() - inicio:.0f} s)",
+          flush=True)
+    quotas = pq.ParquetFile(EXPORTS / "fund_monthly_quota.parquet")
+    cotas = []
+    for i in range(quotas.num_row_groups):
+        lote = quotas.read_row_group(i, columns=["cnpj", "month", "inflow", "outflow"]).to_pandas()
+        lote["month"] = pd.to_datetime(lote["month"])
+        cotas.append(lote[lote["cnpj"].isin(fundos_de_acoes) & (lote["month"] >= PRIMEIRO_FLUXO)])
+    cotas = pd.concat(cotas, ignore_index=True)
     caps = pd.read_parquet(PASTA_CAPS / "market_caps.parquet", columns=["issuer", "month", "market_cap"])
     universo = pd.read_parquet(FOLDER / "universe_monthly.parquet")
-    print(f"Positions {len(posicoes):,} of {posicoes['cnpj'].nunique():,} funds; daily-report fund-months "
-          f"{len(cotas):,} of {cotas['cnpj'].nunique():,} cnpjs", flush=True)
-
-    acoes = carteiras_de_acoes(posicoes, navs)
-    fundos_de_acoes = set(acoes["cnpj"])
-    print(f"Equity-fund portfolios {acoes[['cnpj', 'month']].drop_duplicates().shape[0]:,} of {len(fundos_de_acoes):,} "
-          f"cnpjs; of those with a daily-report row from {PRIMEIRO_FLUXO:%Y-%m}: "
-          f"{len(fundos_de_acoes & set(cotas['cnpj'])):,} ({time.perf_counter() - inicio:.0f} s)", flush=True)
-    painel = painel_de_fluxos(posicoes, navs, cotas, publico_a_partir(posicoes), caps, universo, MESES, CORTE)
+    print(f"Daily-report fund-months of equity funds from {PRIMEIRO_FLUXO:%Y-%m}: {len(cotas):,} of "
+          f"{cotas['cnpj'].nunique():,} cnpjs ({len(fundos_de_acoes & set(cotas['cnpj'])):,} of the equity cnpjs)",
+          flush=True)
+    painel = painel_de_fluxos(agregado, navs, cotas, publico, caps, universo, MESES, CORTE)
 
     SAIDA.mkdir(parents=True, exist_ok=True)
     painel.to_parquet(PAINEL, index=False)

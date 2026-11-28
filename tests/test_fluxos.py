@@ -100,3 +100,20 @@ def test_the_gate_is_two_sided_and_returns_the_sign_of_the_mean_ic():
     assert aprova_ic(ruido + 0.03) == (True, 1)
     assert aprova_ic(ruido * 0.2 + 0.015) == (False, 1)     # t about 13 but |IC| under 0.02
     assert aprova_ic(ruido * 4.0 + 0.025) == (False, 1)     # |IC| above 0.02 but t under 2.24
+
+
+def test_reading_the_holdings_in_chunks_gives_the_same_panel_as_reading_them_whole():
+    from core.fluxos import agregar_em_lotes, painel_de_fluxos
+    from core.melhores_ideias import publico_a_partir
+    posicoes = _escalar(_posicoes())
+    posicoes.loc[posicoes["cnpj"] == "F2", "confid_until"] = pd.Timestamp("2015-01-20")
+    lotes = [posicoes.iloc[:2], posicoes.iloc[2:5], posicoes.iloc[5:]]       # F1 and F2 split across chunks
+    agregado, publico = agregar_em_lotes(lambda i, colunas: lotes[i][colunas], len(lotes), _navs())
+    assert set(agregado["cnpj"]) == {"F1", "F2", "F3"}                        # F4 is not an equity fund
+    pd.testing.assert_series_equal(publico.sort_index(), publico_a_partir(posicoes).sort_index())
+    universo = pd.DataFrame({"month": M, "security": ["AAAA3", "AAAA4", "BBBB3", "CCCC3"]})
+    caps = pd.DataFrame({"issuer": ["AAAA", "BBBB", "CCCC"], "month": M, "market_cap": [1e3, 2e3, 5e2]})
+    corte = pd.Timestamp("2026-04-30")
+    inteiro = painel_de_fluxos(posicoes, _navs(), _cotas(), publico_a_partir(posicoes), caps, universo, [M], corte)
+    em_lotes = painel_de_fluxos(agregado, _navs(), _cotas(), publico, caps, universo, [M], corte)
+    pd.testing.assert_frame_equal(em_lotes, inteiro)

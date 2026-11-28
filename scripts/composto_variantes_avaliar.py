@@ -7,6 +7,8 @@ The one reading of three design choices of the Composite found in the code revie
     (``docs/superpowers/specs/2026-11-11-composite-sector-cap-design.md``: the Composite without the sector cap)
     ... scripts/composto_variantes_avaliar.py setor2 > docs/composto-2-por-setor-2026-11-18.txt
     (``docs/superpowers/specs/2026-11-18-composite-two-per-sector-design.md``: 2 a sector; the uncapped arm re-read)
+    ... scripts/composto_variantes_avaliar.py todos > docs/composto-todos-setores-2026-11-28.txt
+    (``docs/superpowers/specs/2026-11-28-composite-every-sector-design.md``: every sector, 2 a sector at most)
 
 Per phase: the anchor (the Composite's replay is attempt 51's published curve), then the four arms next to the
 Composite, the Conservadora, BOVA11 and the CDI.
@@ -16,6 +18,7 @@ from __future__ import annotations
 
 import sys
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -54,6 +57,7 @@ class Arm:
     cfg: ConfigBacktest
     neutral: bool = False
     por_setor: int = POR_SETOR
+    cobrir_setores: bool = False
 
     @property
     def limites(self) -> Limites:
@@ -74,13 +78,20 @@ SECTOR_ARMS = {"Composite-sem-teto": Arm(CFG_BT, por_setor=NOMES)}
 # 2026-11-18 (docs/superpowers/specs/2026-11-18-composite-two-per-sector-design.md): 2 a sector, and 347's uncapped arm
 # re-read on today's code
 SECTOR2_ARMS = {"Composite-2-por-setor": Arm(CFG_BT, por_setor=2), "Composite-sem-teto": Arm(CFG_BT, por_setor=NOMES)}
+# 2026-11-28 (docs/superpowers/specs/2026-11-28-composite-every-sector-design.md): every sector, 2 a sector at most, and
+# 387's 2-per-sector arm re-read on the same table
+EVERY_SECTOR_ARMS = {"Composite-todos-setores": Arm(CFG_BT, por_setor=2, cobrir_setores=True),
+                     "Composite-2-por-setor": Arm(CFG_BT, por_setor=2)}
 FAMILIES = {"variantes": (ARMS, CURVES_FILE),
             "setor": (SECTOR_ARMS, CURVAS_51.parent / "composto-sem-teto-curvas-2026-11-11.parquet"),
-            "setor2": (SECTOR2_ARMS, CURVAS_51.parent / "composto-2-por-setor-curvas-2026-11-18.parquet")}
-NEW_ROWS = {"setor2": 1}                         # the uncapped arm is 347's, re-read: not a new row of the ledger
-RUNNING_N = {"setor2": 201}                      # DECISOES' running count (384); main's ledger lacks unmerged branches
+            "setor2": (SECTOR2_ARMS, CURVAS_51.parent / "composto-2-por-setor-curvas-2026-11-18.parquet"),
+            "todos": (EVERY_SECTOR_ARMS, CURVAS_51.parent / "composto-todos-setores-curvas-2026-11-28.parquet")}
+# re-read arms (347's uncapped, 387's 2-per-sector) are not new rows of the ledger
+NEW_ROWS = {"setor2": 1, "todos": 1}
+# DECISOES' running count (384, 387); main's ledger lacks unmerged branches
+RUNNING_N = {"setor2": 201, "todos": 202}
 # attempt 51's saved curve predates DECISOES 349 and 360: these families anchor on the replay's CAGR instead
-BASELINE_CAGR = {"setor2": {0: 0.218, 21: 0.203, 42: 0.192}}
+BASELINE_CAGR = {familia: {0: 0.218, 21: 0.203, 42: 0.192} for familia in ("setor2", "todos")}
 BASELINE_TOL = 0.0015                            # the baseline is quoted to 0.1 point
 
 
@@ -94,23 +105,34 @@ def neutral_score(mensal) -> NotaDoMes:
         nota_de_crescimento(balancos.fundamentos))
 
 
-def recording(estrategia: Estrategia, registro: dict) -> Estrategia:
-    """``estrategia`` keeping, per decision date, (number of eligible names, names held)."""
+def recording(estrategia: Estrategia, registro: dict, setores: Mapping[str, str] | None = None) -> Estrategia:
+    """``estrategia`` keeping, per decision date, (number of eligible names, names held, sectors held, sectors with an
+    eligible name); the sector counts are 0 without ``setores``."""
+    setores = setores or {}
+
+    def contar(papeis) -> int:
+        return len({setores[papel] for papel in papeis if papel in setores})
+
     def _estrategia(treino: pd.DataFrame) -> pd.Series:
         pesos = estrategia(treino)
-        registro[treino.index[-1]] = (treino.shape[1], frozenset(pesos.index))
+        registro[treino.index[-1]] = (treino.shape[1], frozenset(pesos.index), contar(pesos.index),
+                                      contar(treino.columns))
         return pesos
     return _estrategia
 
 
 def profile(registro: dict, do_composite: dict, resultado: ResultadoBacktest) -> dict[str, float]:
-    comuns = [len(nomes & do_composite[data][1]) for data, (_, nomes) in registro.items() if data in do_composite]
+    comuns = [len(linha[1] & do_composite[data][1]) for data, linha in registro.items() if data in do_composite]
     giro = resultado.turnover_anual_medio
+    linhas = list(registro.values())
     return {"turnover": giro, "refusals": float(len(resultado.recusas)), "decisions": float(len(registro)),
-            "eligible": float(np.mean([n for n, _ in registro.values()])),
-            "held": float(np.mean([len(nomes) for _, nomes in registro.values()])),
-            "held min": float(min(len(nomes) for _, nomes in registro.values())),
-            "changed": float(np.mean([nomes != do_composite[data][1] for data, (_, nomes) in registro.items()
+            "eligible": float(np.mean([linha[0] for linha in linhas])),
+            "held": float(np.mean([len(linha[1]) for linha in linhas])),
+            "held min": float(min(len(linha[1]) for linha in linhas)),
+            "sectors held": float(np.mean([linha[2] for linha in linhas])),
+            "sectors held min": float(min(linha[2] for linha in linhas)),
+            "sectors eligible": float(np.mean([linha[3] for linha in linhas])),
+            "changed": float(np.mean([linha[1] != do_composite[data][1] for data, linha in registro.items()
                                       if data in do_composite])),
             "shared": float(np.mean(comuns)) if comuns else float("nan"), "extra cost at 30 bps": EXTRA_COST * giro}
 
@@ -140,7 +162,8 @@ def main(argv: list[str]) -> int:
                                          nome, Congelamento())
 
         do_composite: dict = {}
-        replay = rodar(recording(estrategia_por_nota(notas[False], dados.setores), do_composite), COMPOSITE)
+        replay = rodar(recording(estrategia_por_nota(notas[False], dados.setores), do_composite, dados.setores),
+                       COMPOSITE)
         indice = replay.valores.index
         if baseline is not None:
             composite = replay.valores
@@ -160,8 +183,9 @@ def main(argv: list[str]) -> int:
         curvas, perfis = {}, {COMPOSITE: profile(do_composite, do_composite, replay)}
         for nome, arm in arms.items():
             registro: dict = {}
-            estrategia = estrategia_por_nota(notas[arm.neutral], dados.setores, por_setor=arm.por_setor, limites=arm.limites)
-            braco = rodar(recording(estrategia, registro), nome, arm)
+            estrategia = estrategia_por_nota(notas[arm.neutral], dados.setores, por_setor=arm.por_setor,
+                                             limites=arm.limites, cobrir_setores=arm.cobrir_setores)
+            braco = rodar(recording(estrategia, registro, dados.setores), nome, arm)
             if not braco.valores.index.equals(indice):
                 raise SystemExit(f"phase {fase}: {nome} does not share the Composite's dates")
             curvas[nome], perfis[nome] = braco.valores, profile(registro, do_composite, braco)

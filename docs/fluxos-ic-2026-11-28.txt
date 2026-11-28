@@ -1,0 +1,22 @@
+Files (sha256): {'universe_prices.parquet': 'c9e3d481c038c1a8103ec0c5bb6eb2c8faec9e3e6e0e4e5b56d5871a6bf2b7fc', 'universe_monthly.parquet': '7deb425014ab993155da8fde6e6b6498877560966db3b88b6011cf9fb6cbdefd', 'sectors.parquet': '19d542a796876bd31ca4f10c1c9d637aa057c3fd9423c1a438463a43735b87b7', 'monthly_total_returns.parquet': 'ec344a53266e1ba372d0b8e556d4b7665e6a28f2390c38bc93b64f0a939d1a02', 'dividends.parquet': '9e72d106974726e7daf6d42286307e396b7cd907553cbfedc9711d86d3533ac0', 'fit_panel.parquet': 'c796d324fd52fb5b2925a8c747fc46ecf14023c6b3911994a2a416ac73ac6801'}
+Months read: 189 of 189 (dropped with < 30 flow funds: 0)
+
+FIT (gate): monthly Spearman IC, signal of the month x total return of the month, universe of the month
+                            meses  IC médio  desvio      t  meses com IC > 0  NW t (6 lags)
+2011-01 to 2026-09 (gate) 189.000    -0.005   0.127 -0.539             0.492         -0.613
+2011-2015                  60.000     0.006   0.165  0.287             0.500          0.426
+2016-2020                  60.000    -0.020   0.098 -1.607             0.400         -2.034
+2021-2026                  69.000    -0.001   0.110 -0.092             0.565         -0.082
+
+Fund ownership (reported): monthly Spearman IC, signal of the month x total return of the month, universe of the month
+                            meses  IC médio  desvio      t  meses com IC > 0  NW t (6 lags)
+2011-01 to 2026-09 (gate) 189.000    -0.014   0.127 -1.501             0.423         -1.524
+2011-2015                  60.000    -0.038   0.149 -1.948             0.317         -2.398
+2016-2020                  60.000     0.000   0.121  0.008             0.483          0.010
+2021-2026                  69.000    -0.005   0.110 -0.416             0.464         -0.352
+
+Flow funds per month: median 593 (min 338, max 1173); issuers with FIT not 0: median 127
+Rank correlation with the Composite score: mean 0.036 over 189 months
+
+Gate (|IC| >= 0.02 and |NW t| >= 2.24, 2011-01 to 2026-09): NOT passed; sign s = -1. Stop: no trial row, N stays 209; the line is closed.
+(total 170 s)

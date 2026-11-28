@@ -50,3 +50,9 @@ def test_running_it_again_replaces_the_curve_instead_of_adding_a_second_one():
 def test_the_comparisons_legend_says_what_the_top5_is():
     from ui.comparacao import LEGENDA
     assert "Composite top-5" in LEGENDA and "uma por setor" in LEGENDA
+
+
+def test_the_comparisons_legend_says_the_quantum_row_ranks_on_the_conservadora_score():
+    # review finding QPO-3 (DECISOES 382, docs/teoremas-qpo-2026-11-28.md): the row is attempt 46, not the Composite's
+    from ui.comparacao import LEGENDA
+    assert "nota da Conservadora" in LEGENDA and "não a da Composite" in LEGENDA

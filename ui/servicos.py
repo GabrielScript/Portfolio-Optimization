@@ -157,17 +157,31 @@ def _anos_dos_eua(curvas: pd.DataFrame, b3: pd.DataFrame | None, juros: pd.DataF
     return anos_em_reais(estrategias, fase["BOVA11"], juros.set_index("date"))
 
 
-@st.cache_data(show_spinner=False, max_entries=2)
+@st.cache_data(show_spinner=False, max_entries=4)
+def _ler_parquet(arquivo: Path, versao: tuple[int, int]) -> pd.DataFrame:
+    """``arquivo`` read once per ``versao`` (its mtime_ns and size): the upkeep commits a newer file into a process
+    that is already serving the page, and the page must show it without a reboot (the 2026-11-29 review)."""
+    del versao      # only the cache key
+    return pd.read_parquet(arquivo)
+
+
+def _ler_se_existe(arquivo: Path) -> pd.DataFrame | None:
+    if not arquivo.exists():
+        return None
+    estado = arquivo.stat()
+    return _ler_parquet(arquivo, (estado.st_mtime_ns, estado.st_size))
+
+
 def carregar_curvas_conservadora(arquivo: Path = ARQUIVO_CURVAS) -> pd.DataFrame | None:
     """The live rerun's daily values (3 phases: the Conservadora, the composite, BOVA11, BITH11, QBTC11 and the
     CDI), or None without the file."""
-    return pd.read_parquet(arquivo) if arquivo.exists() else None
+    return _ler_se_existe(arquivo)
 
 
-@st.cache_data(show_spinner=False, max_entries=1)
 def carregar_juros(arquivo: Path = ARQUIVO_JUROS) -> pd.DataFrame | None:
     """The CDI and Selic of each published day, decimal per day and indexed by date, or None without the file."""
-    return pd.read_parquet(arquivo).set_index("date") if arquivo.exists() else None
+    juros = _ler_se_existe(arquivo)
+    return None if juros is None else juros.set_index("date")
 
 
 def carregar_liquidez(arquivo: Path = ARQUIVO_LIQUIDEZ) -> pd.DataFrame | None:

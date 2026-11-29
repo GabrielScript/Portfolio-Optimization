@@ -98,3 +98,12 @@ def test_the_plan_s_quotes_come_from_b3_and_the_lake_s_official_close_wins_for_a
     servicos.carregar_cotacoes.clear()
     assert cotacoes.loc["PETR4.SA", ["preco", "fonte"]].tolist() == [58.68, market_data.FONTE_FECHAMENTO]
     assert cotacoes.loc["VALE3.SA", ["preco", "fonte"]].tolist() == [61.0, cotacao_b3.FONTE_B3]
+
+
+def test_curves_loader_returns_the_new_file_after_it_changes(tmp_path):
+    from ui import servicos
+    arquivo = tmp_path / "curvas.parquet"
+    pd.DataFrame({"fase": [0]}).to_parquet(arquivo)
+    servicos.carregar_curvas_conservadora(arquivo)
+    pd.DataFrame({"fase": [0, 21]}).to_parquet(arquivo)      # the upkeep publishes a newer rerun
+    assert len(servicos.carregar_curvas_conservadora(arquivo)) == 2

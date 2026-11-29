@@ -12,8 +12,8 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from core.periodos import (EXCESSO_DO_JURO, juro_por_ano, medidas_por_ano, medidas_por_periodo, resumo_do_periodo,
-                           rotulo_do_ano)
+from core.periodos import (EXCESSO_DO_JURO, juro_por_ano, media_das_fases, medidas_por_ano, medidas_por_periodo,
+                           resumo_do_periodo, rotulo_do_ano)
 from visualizations import grafico_curvas_capital
 from ui.filtros import filtrar
 from ui import formato
@@ -64,14 +64,15 @@ def _tabela_por_ano(curvas: pd.DataFrame, selic: pd.Series, medida: str) -> pd.D
 
 def resultados_da_conservadora(quadro: pd.DataFrame | None, juros: pd.DataFrame | None = None) -> None:
     """The whole period, the last 5 and 3 years, each calendar year since 2010 in the measure picked, and an aggressive
-    investor's risk summary. One rebalance phase (the first): the user found the phase picker meaningless for an
-    investor (2026-11-04). ``juros``: the CDI and Selic of each published day (``scripts/juros_diarios.py``); the Selic
+    investor's risk summary. No phase picker (the user found it meaningless for an investor, 2026-11-04): every
+    number is the mean of the three rebalance phases (``core.periodos.media_das_fases``; the user, 2026-11-29), so no
+    single rebalance date's luck sets it. ``juros``: the CDI and Selic of each published day (``scripts/juros_diarios.py``); the Selic
     is the risk-free rate and a fourth line of the chart (the user, 2026-11-04: the Selic only, no CDI)."""
     st.markdown(TITULO_SEM_VIES)
     if quadro is None:
         st.caption("Sem as curvas do backtest.")
         return
-    parte = quadro[quadro["fase"] == quadro["fase"].min()].set_index("date")
+    parte = media_das_fases(quadro, ("Conservadora", "Composto"))
     selic = selic_diaria(parte, juros)
     na_selic = (1.0 + selic).cumprod().rename(SELIC)
     st.plotly_chart(grafico_curvas_capital({**{nome: parte[nome].dropna() for nome in NO_GRAFICO}, SELIC: na_selic},
@@ -126,7 +127,10 @@ def resultados_da_conservadora(quadro: pd.DataFrame | None, juros: pd.DataFrame 
         return f"{inteiro[(nome, 'CAGR')]:.1%}".replace(".", ",")
     st.caption(
         f"Simulação no passado sem viés de sobrevivência (as empresas que saíram da bolsa continuam na conta), "
-        f"depois de custos (0,10% por lado) e antes do Imposto de Renda, até {parte.index[-1]:%d/%m/%Y}. Ao ano no período inteiro: Composite {ao_ano('Composto')}, "
+        f"depois de custos (0,10% por lado) e antes do Imposto de Renda, de {parte.index[0]:%d/%m/%Y} até "
+        f"{parte.index[-1]:%d/%m/%Y}. A Composite e a Conservadora são a média de três datas de troca da carteira, "
+        f"com 21 pregões de distância, para que a sorte de uma data não decida o número. Ao ano no período inteiro: "
+        f"Composite {ao_ano('Composto')}, "
         f"BOVA11 {ao_ano('BOVA11')} e Selic {ao_ano(SELIC)}; a Conservadora fica nas tabelas como régua. Sharpe e Sortino "
         "usam a Selic. "
         "BITH11 e QBTC11 (bitcoin) são só comparação. Passado não garante futuro.")

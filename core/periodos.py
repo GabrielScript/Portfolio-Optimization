@@ -8,6 +8,8 @@ Kept out of `core/metrics.py` and `core/lago.py`, which are in the paper guards'
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import pandas as pd
 
 from core.metrics import cagr, comparar_benchmark, cvar_historico, drawdown, sharpe, sortino
@@ -22,6 +24,19 @@ def desde_inicio_comum(precos: pd.DataFrame) -> pd.DataFrame:
     inicio = precos.dropna().index[0]
     curvas = precos.loc[inicio:].ffill()
     return curvas / curvas.iloc[0]
+
+
+def media_das_fases(quadro: pd.DataFrame, estrategias: Sequence[str]) -> pd.DataFrame:
+    """The live curves' three rebalance phases (``fase`` 0, 21 and 42: the same rule rebalancing every 63 sessions,
+    started 21 sessions apart) as one table indexed by date, from the latest phase's start: each of ``estrategias`` is
+    the mean over the phases of its curve divided by its value on that date, so no single rebalance date's luck sets
+    the number (the user, 2026-11-29). The other columns are the first phase's on the same dates."""
+    fases = {fase: tabela.set_index("date").drop(columns="fase") for fase, tabela in quadro.groupby("fase")}
+    inicio = max(tabela.index[0] for tabela in fases.values())
+    nomes = list(estrategias)
+    rebaseadas = [tabela.loc[inicio:, nomes] / tabela.loc[inicio, nomes] for tabela in fases.values()]
+    media = sum(rebaseadas) / len(rebaseadas)
+    return fases[min(fases)].loc[inicio:].assign(**{nome: media[nome] for nome in nomes})
 
 
 def retornos_por_ano(curvas: pd.DataFrame) -> pd.DataFrame:

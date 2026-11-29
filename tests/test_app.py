@@ -277,7 +277,10 @@ def test_the_fundo_alepha_section_shows_the_live_results_by_period_and_year_with
     assert len(anos) == 1 and anos[0]["Ano"].tolist()[-1] == "2026 (até 29/10)"
     # the Selic beside the strategies in every table (the user, 2026-11-05)
     assert ["Conservadora", "Composto", "BOVA11", "Selic", "BITH11", "QBTC11"] == list(anos[0].columns[1:7])
-    assert anos[0].set_index("Ano").loc["2019", "BITH11"] == "—"    # before its listing: a dash, not "None" (2026-11-04)
+    # the block measures the mean of the three phases, from the latest phase's start (the user, 2026-11-29)
+    inicio = _curvas_sinteticas().query("fase == 42")["date"].min()
+    primeiro_ano = f"2019 (desde {inicio:%d/%m})"
+    assert anos[0].set_index("Ano").loc[primeiro_ano, "BITH11"] == "—"   # before its listing: a dash, not "None"
     resumo = [df.value for df in at.dataframe if "Sortino" in df.value.columns]
     assert len(resumo) == 1 and list(resumo[0]["Estratégia"]) == ["Conservadora", "Composto", "BOVA11", "Selic",
                                                                    "BITH11", "QBTC11"]

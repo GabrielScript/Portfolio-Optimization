@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from core.periodos import desde_inicio_comum, medidas_por_ano, medidas_por_periodo, retornos_por_ano
+from core.periodos import (desde_inicio_comum, media_das_fases, medidas_por_ano, medidas_por_periodo,
+                           retornos_por_ano)
 
 
 def _curvas() -> pd.DataFrame:
@@ -208,3 +209,26 @@ def test_yearly_sharpe_is_core_metrics_sharpe_of_the_years_excess():
     medidas = medidas_por_ano(curvas, cdi).loc[(2024, "X")]
     excesso = valores.pct_change().iloc[1:] - cdi.iloc[1:]
     assert medidas["Sharpe"] == pytest.approx(sharpe(excesso))
+
+
+def _tres_fases() -> pd.DataFrame:
+    """A live-curves file in miniature: phases 0, 21 and 42 start one session apart and share the later sessions."""
+    d = pd.bdate_range("2024-01-01", periods=4)
+    return pd.DataFrame({
+        "fase": [0, 0, 0, 0, 21, 21, 21, 42, 42],
+        "date": [d[0], d[1], d[2], d[3], d[1], d[2], d[3], d[2], d[3]],
+        "Composto": [100.0, 110.0, 121.0, 110.0, 100.0, 90.0, 99.0, 100.0, 120.0],
+        "BOVA11": [100.0, 101.0, 102.0, 103.0, 100.0, 101.0, 102.0, 100.0, 101.0]})
+
+
+def test_mean_of_phases_averages_each_phase_rebased_to_one_at_the_latest_phase_start():
+    media = media_das_fases(_tres_fases(), ["Composto"])
+    d = pd.bdate_range("2024-01-01", periods=4)
+    esperado = pd.Series([1.0, (110.0 / 121.0 + 99.0 / 90.0 + 120.0 / 100.0) / 3], index=d[2:].rename("date"),
+                         name="Composto")
+    pd.testing.assert_series_equal(media["Composto"], esperado, check_freq=False)
+
+
+def test_mean_of_phases_keeps_the_first_phases_other_columns_from_the_latest_phase_start():
+    media = media_das_fases(_tres_fases(), ["Composto"])
+    assert media["BOVA11"].tolist() == [102.0, 103.0]

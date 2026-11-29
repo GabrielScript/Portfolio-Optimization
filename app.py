@@ -30,6 +30,7 @@ from assets import BENCHMARK_ACOES, get_all_tickers, get_ticker_info  # noqa: E4
 from ativos_eua import get_ticker_info_eua  # noqa: E402
 from ativos_tela import info_curada, info_da_tela  # noqa: E402
 from core import assessor, precos_do_app  # noqa: E402
+from core.periodos import media_das_fases  # noqa: E402
 from ui import alepha, aparencia, comparacao, cotacoes, destaques, graficos, painel, parecer, servicos  # noqa: E402
 from ui import assessor as ui_assessor  # noqa: E402
 from ui import conta_mt5 as ui_conta_mt5  # noqa: E402
@@ -123,12 +124,15 @@ def main() -> None:
 
 
 def _destaques(registrado: tuple[date, pd.Series] | None) -> tuple[list, str]:
-    """The headline tiles from the files the sections below read (the comparison, the simulator, the registry)."""
-    comparacao = servicos.carregar_comparacao()
+    """The headline tiles from the files the sections below read: the backtest block's Composite (the mean of the
+    live curves' three phases, the user's 2026-11-29 choice, so the tile and the block quote one number), the
+    simulator and the registry."""
+    quadro = servicos.carregar_curvas_conservadora()
     simulado = servicos.carregar_simulador(date.today(), precos_do_app.versao_dos_dados())
     conta = (float(simulado.curvas[ui_simulador.CARTEIRA_PRINCIPAL].iloc[-1])
              if simulado is not None and ui_simulador.CARTEIRA_PRINCIPAL in simulado.curvas else None)
-    curvas = None if comparacao is None else comparacao[0]
+    curvas = (None if quadro is None
+              else media_das_fases(quadro, ["Composto"])[["Composto"]].rename(columns={"Composto": "Composite"}))
     return (destaques.numeros(curvas, conta, None if registrado is None else len(registrado[1])),
             destaques.legenda(curvas))
 

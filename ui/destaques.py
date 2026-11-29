@@ -30,7 +30,8 @@ def _br(valor: float, casas: int) -> str:
 
 
 def numeros(comparacao: pd.DataFrame | None, conta: float | None, acoes: int | None) -> list[Numero]:
-    """``comparacao``: dates x curves of ``scripts/comparacao_estrategias.py`` (needs ``Composite``); ``conta``: the
+    """``comparacao``: dates x curves with a ``Composite`` column (the app passes the mean of the live curves' three
+    phases, the backtest block's number); ``conta``: the
     Composite account's balance in R$; ``acoes``: stocks in the registered Composite."""
     saida: list[Numero] = []
     if comparacao is not None and "Composite" in comparacao.columns:

@@ -250,6 +250,19 @@ def _curvas_sinteticas() -> pd.DataFrame:
                      ignore_index=True)
 
 
+def test_the_composite_tile_quotes_the_mean_of_the_three_phases(monkeypatch):
+    # the page's headline "Composite ao ano" is the same number as the backtest block's (the user, 2026-11-29)
+    from core.metrics import cagr
+    from core.periodos import media_das_fases
+    from ui.destaques import _br
+    _servicos_sinteticos(monkeypatch)
+    monkeypatch.setattr(servicos, "carregar_curvas_conservadora", _curvas_sinteticas)
+    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
+    at.run()
+    media = cagr(media_das_fases(_curvas_sinteticas(), ["Composto"])["Composto"])
+    assert [m.value for m in at.metric if m.label == "Composite ao ano"] == [_br(media * 100, 1) + "%"]
+
+
 def test_the_fundo_alepha_section_shows_the_live_results_by_period_and_year_with_the_composite_and_crypto(monkeypatch):
     # A2 (2026-10-23) made live (user's request of 2026-10-30, DECISOES 188): the registered Conservadora and the
     # composite rerun to the last close, by period and by calendar year, next to BOVA11, BITH11 and QBTC11, with the

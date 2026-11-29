@@ -65,3 +65,26 @@ def test_the_modules_the_app_imports_do_not_need_pyscipopt():
               "import core.renyi2_fantasma, core.qpo_teoremas, ui.simulador\n")
     feito = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True)
     assert feito.returncode == 0, feito.stderr[-400:]
+
+
+def test_renyi2_weights_the_names_recorded_for_the_base_date():
+    """The account reweights the Composite's names as recorded in paper-v3/composto.csv, not a recomputation that
+    could differ after a code or data change (the 2026-11-29 review)."""
+    from core import renyi2_fantasma as fantasma
+    nomes = [f"A{i:03d}3" for i in range(40)]
+    setores = {nome: f"s{i % 8}" for i, nome in enumerate(nomes)}
+    gravados = nomes[20:35]                  # 15 names the rule's own score (_nota, highest first) would not pick
+    pesos = fantasma.nos_nomes(gravados, setores)(_treino(nomes))
+    assert set(pesos.index) == set(gravados)
+
+
+def test_the_upkeep_hands_the_rule_the_composites_names_recorded_on_the_base_date(tmp_path, monkeypatch):
+    from core import renyi2_fantasma
+    from scripts import manutencao
+    (tmp_path / "paper-v3").mkdir()
+    pd.DataFrame({"data": ["2026-07-27", "2026-07-27", "2026-10-27", "2026-10-27"],
+                  "ticker": ["X3", "Y3", "PETR4", "VALE3"], "peso": 0.5, "preco": 1.0}).to_csv(
+        tmp_path / "paper-v3" / "composto.csv", index=False)
+    monkeypatch.setattr(manutencao, "RAIZ", tmp_path)
+    monkeypatch.setattr(renyi2_fantasma, "pesos_do_dia", lambda data, nomes: pd.Series(0.5, index=list(nomes)))
+    assert manutencao._pesos_da_renyi2(pd.Timestamp("2026-10-27")).index.tolist() == ["PETR4", "VALE3"]

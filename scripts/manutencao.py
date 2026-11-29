@@ -822,8 +822,10 @@ def _pesos_da_fermionica(data: pd.Timestamp) -> pd.Series:
 
 
 def _pesos_da_renyi2(data: pd.Timestamp) -> pd.Series:
+    """The Rényi-2 weights on the Composite's names as recorded on ``data`` (the 2026-11-29 review)."""
     from core import renyi2_fantasma
-    return renyi2_fantasma.pesos_do_dia(data)
+    composto = pd.read_csv(RAIZ / ARQUIVO_REGISTRO_V3, parse_dates=["data"], dtype={"ticker": str})
+    return renyi2_fantasma.pesos_do_dia(data, composto.loc[composto["data"] == data, "ticker"].tolist())
 
 
 def main() -> int:

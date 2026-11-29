@@ -13,7 +13,7 @@ The simulator's screen imports this module for the two constants, so the rule is
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
 import pandas as pd
@@ -33,12 +33,21 @@ def estrategia(nota: NotaDoMes, setores: Mapping[str, str]) -> Estrategia:
     return com_pesos_renyi2(estrategia_por_nota(nota, setores), setores)
 
 
-def pesos_do_dia(data: pd.Timestamp) -> pd.Series:
-    """The account's portfolio decided on the close of ``data`` from the lake's exports, with the Composite's own
-    score and training window (``scripts.paper_v3``); ``CarteiraRecusada`` if the fixed rules refuse it."""
+def nos_nomes(nomes: Sequence[str], setores: Mapping[str, str]) -> Estrategia:
+    """``nomes`` (the Composite's names as recorded) at ``com_pesos_renyi2``'s defaults, the same weights as
+    ``estrategia`` gives the names it picks itself."""
+    from core.qpo_teoremas import com_pesos_renyi2
+    escolhidos = list(nomes)
+    return com_pesos_renyi2(lambda _treino: pd.Series(1.0 / len(escolhidos), index=escolhidos), setores)
+
+
+def pesos_do_dia(data: pd.Timestamp, nomes: Sequence[str]) -> pd.Series:
+    """The account's portfolio on the close of ``data``: ``nomes``, the Composite's record of that day
+    (``paper-v3/composto.csv``), at least-purity weights of the Composite's own training window (``scripts.paper_v3``);
+    ``CarteiraRecusada`` if the fixed rules refuse it. The names come from the record, not a recomputation, so the
+    account always reweights the book the Composite holds (the 2026-11-29 review)."""
     from scripts.paper_v2 import treino_do_dia
-    from scripts.paper_v3 import ler_dados_do_composto, nota_do_composto
+    from scripts.paper_v3 import ler_dados_do_composto
     dados = ler_dados_do_composto()
-    nota = nota_do_composto(dados.lago.retornos_mensais, dados.lago.proventos, dados.balancos)
-    pesos = estrategia(nota, dados.lago.setores)(treino_do_dia(dados.lago, data))
+    pesos = nos_nomes(nomes, dados.lago.setores)(treino_do_dia(dados.lago, data))
     return pesos[pesos > 0]

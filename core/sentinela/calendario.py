@@ -1,5 +1,5 @@
 """B3 sessions for the Sentinela's schedule: weekdays minus national holidays, Carnival Monday and Tuesday, Good
-Friday, Corpus Christi, and 24 and 31 December (no session). Only an estimate for the hourly polling and the
+Friday, Corpus Christi, 24 and 31 December, and the year's last weekday (no session). Only an estimate for the hourly polling and the
 planned execution day: the account always executes on the first session that is actually in the price files
 (``core.sentinela.conta``), so a wrong day here costs one idle run, never a wrong order."""
 
@@ -32,7 +32,13 @@ def feriados(ano: int) -> frozenset[date]:
     domingo = pascoa(ano)
     moveis = {domingo - timedelta(days=48), domingo - timedelta(days=47), domingo - timedelta(days=2),
               domingo + timedelta(days=60)}
-    return frozenset({date(ano, mes, dia) for mes, dia in FIXOS} | moveis)
+    return frozenset({date(ano, mes, dia) for mes, dia in FIXOS} | moveis | {ultimo_dia_util(ano)})
+
+
+def ultimo_dia_util(ano: int) -> date:
+    """The year's last weekday, a day B3 never trades (31/12, or the Friday before when it falls on a weekend)."""
+    dia = date(ano, 12, 31)
+    return dia - timedelta(days=max(0, dia.weekday() - 4))
 
 
 def pregao(dia: date) -> bool:

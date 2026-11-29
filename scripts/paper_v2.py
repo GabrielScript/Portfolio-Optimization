@@ -84,6 +84,7 @@ from core.paper import Acao, curva_do_registro, rebalanceio_devido  # noqa: E402
 from core.registro import registrar_carteira  # noqa: E402
 from core.python_do_lago import comando_do_lago  # noqa: E402
 from core.risco import pode_negociar  # noqa: E402
+from core.sentinela.calendario import pregao  # noqa: E402
 from core.sinais import estrategia_conservadora  # noqa: E402
 from scripts.avaliar_conservadora import CONSERVADORA  # noqa: E402
 from scripts.avaliar_execucao import (CUSTOS_DA_B3, EM_PORCENTO, EM_REAIS, comprado_e_mantido,  # noqa: E402
@@ -111,11 +112,10 @@ TAG_DO_PAPER = "paper-v2"
 # o que define a Conservadora registrada: os módulos do caminho da decisão e, neste script, as definições dela
 CAMINHO_DA_CONSERVADORA = ["core/backtest.py", "core/config.py", "core/estimation.py", "core/lago.py", "core/paper.py",
                            "core/registro.py", "core/risco.py", "core/sinais.py", "scripts/avaliar_regras_no_motor.py"]
-DEFINICOES_DA_CONSERVADORA = [IMPORTS_DO_PROJETO, "JANELA_TREINO", "SEM_PREGAO", "DadosDoLago", "ler_dados",
+DEFINICOES_DA_CONSERVADORA = [IMPORTS_DO_PROJETO, "JANELA_TREINO", "DadosDoLago", "ler_dados",
                               "mes_da_carteira", "acao_do_dia", "estrategia", "treino_do_dia",
                               "conservadora_do_dia", "rodar"]
 JANELA_TREINO = 1_260
-SEM_PREGAO = {(12, 24), (12, 25), (12, 31), (1, 1)}      # (mês, dia) sem pregão na B3 todo ano
 CAPITAL_DA_LEITURA = 10_000.0
 VOLATILIDADES = ("Vol anual", "Vol de baixa")     # of the refeito patrimony (secondary criterion of 2026-10-23)
 _SEM_JANELA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -150,10 +150,12 @@ def ler_dados(pasta: Path = PASTA_DO_LAGO) -> DadosDoLago:
 
 
 def mes_da_carteira(data: pd.Timestamp) -> pd.Timestamp:
-    """O mês (1º dia) do pregão seguinte a ``data``, o do universo da carteira decidida no fechamento dela."""
-    seguinte = data + pd.offsets.BDay(1)
-    while (seguinte.month, seguinte.day) in SEM_PREGAO:
-        seguinte += pd.offsets.BDay(1)
+    """O mês (1º dia) do pregão seguinte a ``data`` no calendário da B3 (``core.sentinela.calendario``: feriados,
+    Carnaval, Sexta-feira Santa, Corpus Christi, último dia útil do ano), o do universo da carteira decidida no
+    fechamento dela."""
+    seguinte = data + pd.Timedelta(days=1)
+    while not pregao(seguinte.date()):
+        seguinte += pd.Timedelta(days=1)
     return seguinte.to_period("M").to_timestamp()
 
 

@@ -24,6 +24,14 @@ def test_o_mes_da_carteira_e_o_do_pregao_seguinte():
     assert mes_da_carteira(pd.Timestamp("2026-12-30")) == pd.Timestamp("2027-01-01")      # 31/12 sem pregão
 
 
+def test_portfolio_month_is_the_month_of_the_next_b3_session():
+    """The 2026-11-29 review's dates, where the next session falls in the next month because of a B3 holiday."""
+    assert mes_da_carteira(pd.Timestamp("2024-03-28")) == pd.Timestamp("2024-04-01")      # Good Friday
+    assert mes_da_carteira(pd.Timestamp("2018-05-30")) == pd.Timestamp("2018-06-01")      # Corpus Christi
+    assert mes_da_carteira(pd.Timestamp("2022-02-25")) == pd.Timestamp("2022-03-01")      # Carnival
+    assert mes_da_carteira(pd.Timestamp("2023-12-28")) == pd.Timestamp("2024-01-01")      # last weekday of the year
+
+
 def test_perda_de_5_por_cento_no_ultimo_pregao_congela_e_fora_do_dia_devido_aguarda():
     curva = pd.Series([1.0, 1.01, 0.95], index=pd.bdate_range("2026-10-15", periods=3))
     assert acao_do_dia(curva, devido=True) is Acao.CONGELADO

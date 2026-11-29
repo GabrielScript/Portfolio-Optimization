@@ -19,3 +19,7 @@ def test_b3_holidays_are_not_sessions():
 def test_sessions_between_two_dates():
     dias = pregoes(date(2026, 11, 18), date(2026, 11, 24))
     assert list(dias) == list(pd.to_datetime(["2026-11-18", "2026-11-19", "2026-11-23", "2026-11-24"]))
+
+
+def test_the_last_weekday_of_a_year_ending_on_a_weekend_has_no_session():
+    assert not pregao(date(2023, 12, 29)) and not pregao(date(2022, 12, 30))     # 31/12 on a Sunday and a Saturday

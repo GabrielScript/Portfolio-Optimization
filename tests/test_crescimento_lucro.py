@@ -78,3 +78,16 @@ def test_an_issuer_whose_latest_statement_is_older_than_the_age_limit_has_no_cha
     ainda = variacao_anual(_fundamentos(), "net_income", limite)                       # exactly at the limit: kept
     assert ainda.to_dict() == {"AAAA": pytest.approx((15.0 - 10.0) / 100.0)}
     assert variacao_anual(_fundamentos(), "net_income", limite + pd.DateOffset(months=1)).empty
+
+
+def test_a_quarter_ending_feb_28_matches_the_year_ago_quarter_ending_feb_29():
+    """Camil's fiscal quarters end in February: 2021-02-28 a year back is 2020-02-29, not 2020-02-28 (the
+    2026-11-29 review: CAML had no growth score in June and July 2021)."""
+    from core.crescimento_lucro import variacao_anual
+    fundamentos = pd.DataFrame([
+        _linha("CAML", "net_income", "2020-02-29", 50.0, "2020-04-10"),
+        _linha("CAML", "total_assets", "2020-02-29", 1000.0, "2020-04-10"),
+        _linha("CAML", "net_income", "2021-02-28", 80.0, "2021-04-10"),
+    ])
+    assert variacao_anual(fundamentos, "net_income", pd.Timestamp("2021-06-01")).to_dict() == {
+        "CAML": pytest.approx((80.0 - 50.0) / 1000.0)}

@@ -25,8 +25,13 @@ def variacao_anual(fundamentos: pd.DataFrame, conta: str, mes: pd.Timestamp) -> 
         return pd.Series(dtype=float)
     atuais = valores[conta].dropna().reset_index().sort_values("dt_refer").drop_duplicates("issuer", keep="last")
     atuais = atuais[atuais["dt_refer"] >= mes - pd.DateOffset(months=MESES_DE_IDADE_MAXIMA)]
-    anteriores = valores.reindex(pd.MultiIndex.from_arrays(
-        [atuais["issuer"], atuais["dt_refer"] - pd.DateOffset(years=1)]))
+    # the year-ago period by its month, so a quarter ending 28/02 finds the one ending 29/02 (Camil, the 2026-11-29
+    # review); one period end per issuer and month (the later one if an issuer has two)
+    por_mes = valores.set_axis(pd.MultiIndex.from_arrays(
+        [valores.index.get_level_values("issuer"), valores.index.get_level_values("dt_refer").to_period("M")]))
+    por_mes = por_mes[~por_mes.index.duplicated(keep="last")]
+    anteriores = por_mes.reindex(pd.MultiIndex.from_arrays(
+        [atuais["issuer"], (atuais["dt_refer"] - pd.DateOffset(years=1)).dt.to_period("M")]))
     ativo = anteriores["total_assets"].to_numpy()
     positivo = ativo > 0
     variacao = pd.Series(atuais[conta].to_numpy() - anteriores[conta].to_numpy(), index=atuais["issuer"].to_numpy())

@@ -1,22 +1,31 @@
-"""The base-Python launcher hands the venv's packages to the child processes too (DECISOES 286): the upkeep runs
-carteira_deepseek.py, the readings and the live curves with ``sys.executable``, the base interpreter."""
+"""scripts/com_python_base.py: the daily tasks' launcher (base Python 3.12) must run them with the venv's pinned
+packages, the ones the backtest was measured with (the 2026-11-29 review)."""
+
 import os
+import re
 import subprocess
-import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[1]
+LANCADOR = RAIZ / "scripts" / "com_python_base.py"
+PYTHON_BASE = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Python" / "Python312" / "python.exe"
+PANDAS_FIXADO = re.search(r"^pandas==(\S+)", (RAIZ / "requirements.txt").read_text(encoding="utf-8"), re.M)[1]
 
 
-def test_children_of_a_launched_script_import_the_venvs_packages(tmp_path):
-    script = tmp_path / "filho.py"
-    script.write_text("import os, subprocess, sys\n"
-                      "r = subprocess.run([sys.executable, '-c', 'import os; print(os.environ.get(\"PYTHONPATH\", \"\"))'],"
-                      " capture_output=True, text=True)\n"
-                      "print(r.stdout.strip())\n", encoding="utf-8")
-    feita = subprocess.run([sys.executable, str(RAIZ / "scripts" / "com_python_base.py"), str(script)],
-                           capture_output=True, text=True, cwd=RAIZ, env={k: v for k, v in os.environ.items()
-                                                                          if k != "PYTHONPATH"})
-    assert feita.returncode == 0, feita.stderr
-    caminhos = feita.stdout.strip().split(os.pathsep)
-    assert str(RAIZ / ".venv" / "Lib" / "site-packages") in caminhos and str(RAIZ) in caminhos
+@pytest.mark.skipif(not PYTHON_BASE.exists(), reason="the daily tasks' base Python 3.12 is not installed here")
+def test_a_script_run_by_the_launcher_imports_the_venvs_pandas(tmp_path: Path) -> None:
+    sonda = tmp_path / "sonda.py"
+    sonda.write_text("import pandas\nprint(pandas.__version__)\n", encoding="utf-8")
+    saida = subprocess.run([str(PYTHON_BASE), "-X", "utf8", str(LANCADOR), str(sonda)],
+                           capture_output=True, text=True, timeout=120, check=True)
+    assert saida.stdout.strip() == PANDAS_FIXADO
+
+
+def test_the_launcher_refuses_a_pandas_other_than_the_pinned_one(tmp_path: Path) -> None:
+    from scripts.com_python_base import conferir_pandas
+    requisitos = tmp_path / "requirements.txt"
+    requisitos.write_text("numpy==2.5.4\npandas==3.0.6\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match=r"2\.3\.3.*3\.0\.6"):
+        conferir_pandas("2.3.3", requisitos)

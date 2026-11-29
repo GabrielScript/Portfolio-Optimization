@@ -87,10 +87,15 @@ def _medidas(curvas: pd.DataFrame) -> dict[tuple[str, str], float]:
 
 def medidas_por_periodo(curvas: pd.DataFrame, anos: tuple[int, ...] = (5, 3)) -> pd.DataFrame:
     """CAGR, annualized volatility and maximum drawdown of every column over the whole curve and over the last
-    ``anos`` years (sessions strictly after the last date minus n years), one row per period."""
+    ``anos`` years (from the last session on or before the last date minus n years, whose close is the base), one
+    row per period."""
     fim = curvas.index[-1]
-    trechos = {"Período inteiro": curvas,
-               **{f"Últimos {n} anos": curvas.loc[curvas.index > fim - pd.DateOffset(years=n)] for n in anos}}
+
+    def desde(n: int) -> pd.DataFrame:
+        antes = curvas.index[curvas.index <= fim - pd.DateOffset(years=n)]
+        return curvas.loc[antes[-1]:] if len(antes) else curvas
+
+    trechos = {"Período inteiro": curvas, **{f"Últimos {n} anos": desde(n) for n in anos}}
     linhas = {rotulo: {("Início", ""): trecho.index[0], ("Fim", ""): trecho.index[-1], **_medidas(trecho)}
               for rotulo, trecho in trechos.items()}
     tabela = pd.DataFrame(linhas).T
@@ -110,17 +115,15 @@ def _medidas_do_ano(valores: pd.Series, cdi: pd.Series, referencia: pd.Series) -
     vol = float(diarios.std(ddof=1) * DIAS_POR_ANO ** 0.5)
     queda = float((excesso.clip(upper=0.0) ** 2).mean() ** 0.5 * DIAS_POR_ANO ** 0.5)
     pior_queda = float((valores / valores.cummax() - 1).min())
-    fechamentos = valores.groupby(valores.index.to_period("M")).last()
-    meses = pd.concat([valores.iloc[:1], fechamentos.iloc[(0 if valores.index[0].year < valores.index[-1].year
-                                                          or len(fechamentos) == 0 else 0):]])
+    do_ano = valores.iloc[1:] if valores.index[0].year < valores.index[-1].year else valores
+    fechamentos = do_ano.groupby(do_ano.index.to_period("M")).last()    # the base starts the first month only
     mensais = fechamentos / pd.Series([valores.iloc[0], *fechamentos.iloc[:-1]], index=fechamentos.index) - 1
     alinhado = pd.concat([diarios, referencia.reindex(diarios.index)], axis=1).dropna()
     beta = float(alinhado.cov().iloc[0, 1] / alinhado.iloc[:, 1].var()) if len(alinhado) > 1 else float("nan")
-    del meses
     return {"Retorno": retorno,
             EXCESSO_DO_JURO: retorno - float((1 + cdi.reindex(diarios.index).fillna(0.0)).prod() - 1),
             "Vol": vol,
-            "Sharpe": float(excesso.mean() * DIAS_POR_ANO / vol) if vol > 0 else float("nan"),
+            "Sharpe": sharpe(excesso),                 # over the excess's own volatility, as the period's
             "Sortino": float(excesso.mean() * DIAS_POR_ANO / queda) if queda > 0 else float("nan"),
             "Queda máx.": pior_queda,
             "Calmar": retorno / abs(pior_queda) if pior_queda < 0 else float("nan"),

@@ -26,14 +26,16 @@ def test_primeiro_ano_parte_do_primeiro_valor_da_curva():
     assert anos.loc[2023, "BOVA11"] == pytest.approx(0.0)
 
 
-def test_ultimos_anos_comecam_no_primeiro_pregao_depois_de_fim_menos_n_anos():
+def test_last_3_years_start_at_the_close_on_or_before_three_years_back():
+    """The window's base is the close 3 years before the end (16/10/2023), so its first day's return counts (the
+    2026-11-29 review; it used to start one session late, on 17/10/2023)."""
     datas = pd.bdate_range("2019-01-01", "2026-10-16")
     valores = pd.Series(np.linspace(100.0, 300.0, len(datas)), index=datas)
     curvas = pd.DataFrame({"Conservadora": valores, "BOVA11": valores * 0 + 100.0})
     tabela = medidas_por_periodo(curvas, anos=(3,))
     linha = tabela.loc["Últimos 3 anos"]
-    assert linha[("Início", "")] == pd.Timestamp("2023-10-17")
-    trecho = valores.loc["2023-10-17":]
+    assert linha[("Início", "")] == pd.Timestamp("2023-10-16")
+    trecho = valores.loc["2023-10-16":]
     esperado = (trecho.iloc[-1] / trecho.iloc[0]) ** (252 / (len(trecho) - 1)) - 1
     assert linha[("Conservadora", "CAGR")] == pytest.approx(esperado)
     assert linha[("BOVA11", "Vol anual")] == pytest.approx(0.0)
@@ -186,3 +188,23 @@ def test_the_us_table_runs_every_year_of_bova11_with_the_us_strategies_only_in_t
     assert tabela.loc["2021 (até 30/06)", "BOVA11"] == pytest.approx(0.2)            # not the -40% to October
     assert tabela.loc["2021 (até 30/06)", "Selic"] == pytest.approx(0.02)            # September's rate is out
     assert tabela.loc["2018 (desde 09/02)", "CDI"] == pytest.approx(0.01)
+
+
+def test_worst_month_of_a_year_where_every_month_gains_is_the_smallest_gain():
+    datas = pd.DatetimeIndex(["2020-12-31", *pd.date_range("2021-01-31", "2021-12-31", freq="ME")])
+    ganhos = [1.02] * 5 + [1.01] + [1.02] * 6                      # every month of 2021 gains, June the least
+    valores = 100.0 * np.cumprod([1.0, *ganhos])
+    curvas = pd.DataFrame({"X": valores, "BOVA11": valores}, index=datas)
+    medidas = medidas_por_ano(curvas, pd.Series(0.0, index=datas)).loc[(2021, "X")]
+    assert medidas["Pior mês"] == pytest.approx(0.01)
+
+
+def test_yearly_sharpe_is_core_metrics_sharpe_of_the_years_excess():
+    from core.metrics import sharpe
+    datas = pd.to_datetime(["2023-12-29", "2024-01-02", "2024-01-03", "2024-01-04", "2024-01-05"])
+    valores = pd.Series([100.0, 101.0, 100.5, 102.0, 101.0], index=datas)
+    cdi = pd.Series([0.0, 0.004, 0.0, 0.006, 0.001], index=datas)       # a rate that moves, unlike the other tests'
+    curvas = pd.DataFrame({"X": valores, "BOVA11": valores})
+    medidas = medidas_por_ano(curvas, cdi).loc[(2024, "X")]
+    excesso = valores.pct_change().iloc[1:] - cdi.iloc[1:]
+    assert medidas["Sharpe"] == pytest.approx(sharpe(excesso))

@@ -115,9 +115,16 @@ def conferir_hashes(pasta: Path, nomes: Sequence[str]) -> dict[str, str]:
     return obtidos
 
 
-def contar_tentativas(arquivo: Path = ARQUIVO_TENTATIVAS) -> int:
-    """N do DSR: as configurações distintas já avaliadas fora da amostra (a regra está no cabeçalho do arquivo)."""
-    return len(pd.read_csv(arquivo, comment="#"))
+N_CORRENTE = 209      # the running trial count of DECISOES 399: main's ledger lacks the rows of unmerged branches
+# the DSR's V never below the variance of the daily IR vs BOVA11 of the 90 saved B3 arm curves (phase 0, docs/dados,
+# 2026-11-29: sd 0.0070): the table's own curves can be near copies, whose variance would cancel the deflation
+V_PISO = 4.9e-5
+
+
+def contar_tentativas(arquivo: Path = ARQUIVO_TENTATIVAS, minimo: int = N_CORRENTE) -> int:
+    """N do DSR: as configurações distintas já avaliadas fora da amostra (a regra está no cabeçalho do arquivo), never
+    below ``minimo``, the running count across branches (the 2026-11-29 review: main's ledger had 117 rows for 209)."""
+    return max(len(pd.read_csv(arquivo, comment="#")), minimo)
 
 
 def recortar(resultado: ResultadoBacktest, inicio: pd.Timestamp, fim: pd.Timestamp) -> ResultadoBacktest:
@@ -165,11 +172,12 @@ def tabela_do_periodo(curvas: Mapping[str, pd.Series], bova: pd.Series, rf_diari
     """
     Uma linha por curva no mesmo trecho que ``bova``: Sharpe sobre o CDI, IR contra o BOVA11 (diferença diária,
     ×√252), P[> BOVA11] aritmético e em log, DSR do IR (N = ``n_tentativas``, V = variância dos IR diários das
-    curvas) e MinTRL em anos.
+    curvas, nunca abaixo de ``V_PISO``) e MinTRL em anos.
     """
     momentos = {nome: momentos_sharpe(retornos_de_valores(valores) - retornos_de_valores(bova))
                 for nome, valores in curvas.items()}
-    sr0 = sharpe_referencia_deflacionado(float(np.var([m.sharpe for m in momentos.values()], ddof=1)), n_tentativas)
+    variancia = float(np.var([m.sharpe for m in momentos.values()], ddof=1))
+    sr0 = sharpe_referencia_deflacionado(max(variancia, V_PISO), n_tentativas)
     linhas = {}
     for nome, valores in curvas.items():
         retornos = retornos_de_valores(valores)

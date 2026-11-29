@@ -29,7 +29,14 @@ def test_tentativas_contam_as_linhas_sem_os_comentarios(tmp_path):
     arquivo = tmp_path / "tentativas.csv"
     arquivo.write_text('# regra\n# mais regra\ndata,script,configuracao\n2026-10-13,a.py,"x, y"\n2026-10-15,b.py,z\n',
                        encoding="utf-8")
-    assert contar_tentativas(arquivo) == 2
+    assert contar_tentativas(arquivo, minimo=0) == 2
+
+
+def test_trial_count_is_never_below_the_running_count(tmp_path):
+    """main's ledger lacks the rows of unmerged branches; the DSR uses the running N of DECISOES 399 (209)."""
+    arquivo = tmp_path / "tentativas.csv"
+    arquivo.write_text("data,script,configuracao\n2026-10-13,a.py,x\n2026-10-15,b.py,z\n", encoding="utf-8")
+    assert contar_tentativas(arquivo) == 209
 
 
 def test_tentativas_ate_o_pre_registro_da_robustez_sao_21():
@@ -103,6 +110,19 @@ def test_dsr_contra_o_bova11_deflaciona_o_ir_pelas_tentativas_do_csv_e_a_varianc
     assert tabela.at["A", "IR"] == pytest.approx(momentos["A"].sharpe * np.sqrt(252))
     assert tabela.at["A", "MinTRL (anos)"] == pytest.approx(anos_minimos_para_psr(momentos["A"]))
     assert tabela.at["A", "P aritmético"] == pytest.approx(sharpe_probabilistico(momentos["A"]))
+
+
+def test_dsr_of_two_near_identical_curves_is_deflated_by_the_variance_floor():
+    """Two near copies have almost no IR variance between them: V falls to the floor of the saved B3 arm curves
+    (4.9e-5, DECISOES 400) instead of to zero, so a near copy of a winner cannot pass DSR >= 0.95 for free."""
+    datas = pd.bdate_range("2020-01-01", periods=500)
+    bova = _aleatoria(0, 0.0003, datas)
+    vencedora = _aleatoria(1, 0.0008, datas)
+    curvas = {"A": vencedora, "A quase igual": vencedora * (1 + 1e-9 * np.arange(len(datas)))}
+    tabela = tabela_do_periodo(curvas, bova, pd.Series(0.0, index=datas), n_tentativas=209)
+    momentos = momentos_sharpe(retornos_de_valores(vencedora) - retornos_de_valores(bova))
+    esperado = sharpe_probabilistico(momentos, sharpe_referencia_deflacionado(4.9e-5, 209))
+    assert tabela.at["A", "DSR"] == pytest.approx(esperado)
 
 
 def _comparacao(p: float = 0.97, mdd_r10: float = -0.30, giro_r10: float = 2.0) -> dict[str, float]:

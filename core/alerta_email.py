@@ -59,6 +59,8 @@ CARTEIRAS = {
                                           "mês, com 15% de Imposto de Renda sobre o lucro do ETF"),
     "Rényi-2": ("Rényi-2", "as 15 ações da Composite, com pesos que reduzem a correlação entre elas (pureza de "
                           "Rényi-2), até 20% por ação e 30% por setor"),
+    "Deep Research": ("Deep Research", "as 14 ações e os pesos que o relatório de Deep Research de 01/12/2026 "
+                                       "recomendou para o investidor arrojado, mantidos sem troca"),
 }
 
 

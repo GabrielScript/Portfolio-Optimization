@@ -67,6 +67,7 @@ ARQUIVO_MISTA = Path("simulador/mista_12_3.csv")       # the 12/3 account's reco
 ARQUIVO_FERMIONICA = Path("simulador/fermionica.csv")  # the Fermiônica account's record (core.fermionica_fantasma, 348)
 ARQUIVO_COMPOSTO_80_20 = Path("simulador/composto_80_20.csv")   # the Composto 80/20's record (core.composto_80_20)
 ARQUIVO_RENYI2 = Path("simulador/renyi2.csv")          # the Rényi-2 account's record (core.renyi2_fantasma, 398)
+ARQUIVO_DEEP_RESEARCH = Path("simulador/deep_research.csv")   # the Deep Research account (core.deep_research_fantasma, 403)
 ARQUIVO_SIMULADOR = Path("simulador/ordens.csv")        # the fictitious account's ledger
 ARQUIVO_OPCOES = Path("simulador/opcoes.csv")            # the fictitious options account's ledger (DECISOES 259)
 ARQUIVO_MARCAS_OPCOES = Path("simulador/opcoes_marcas.csv")   # its options' daily unit values
@@ -426,7 +427,8 @@ def ordens_do_simulador(raiz: Path, hoje: date, ordens: pd.DataFrame) -> pd.Data
                  "Conservadora": pd.read_csv(raiz / ARQUIVO_CONSERVADORA_V3, parse_dates=["data"])}
     for carteira, arquivo in (("DeepSeek", ARQUIVO_DEEPSEEK), ("Controle", ARQUIVO_CONTROLE), ("Top-5", ARQUIVO_TOP5),
                               ("12/3", ARQUIVO_MISTA), ("Fermiônica", ARQUIVO_FERMIONICA),
-                              ("Composto 80/20", ARQUIVO_COMPOSTO_80_20), ("Rényi-2", ARQUIVO_RENYI2)):
+                              ("Composto 80/20", ARQUIVO_COMPOSTO_80_20), ("Rényi-2", ARQUIVO_RENYI2),
+                              ("Deep Research", ARQUIVO_DEEP_RESEARCH)):
         if (raiz / arquivo).exists():
             registros[carteira] = pd.read_csv(raiz / arquivo, parse_dates=["data"])
     papeis = sorted({*ordens["ticker"], *(papel for registro in registros.values() for papel in registro["ticker"])})

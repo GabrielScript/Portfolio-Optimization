@@ -10,6 +10,7 @@ import streamlit as st
 
 from core.simulador import CAPITAL_ACOES, INICIO, Painel, quedas, retornos_recentes
 from core.composto_80_20 import CARTEIRA as COMPOSTO_80_20, ETF, INICIO as INICIO_80_20
+from core.deep_research_fantasma import CARTEIRA as DEEP_RESEARCH, INICIO as INICIO_DEEP_RESEARCH
 from core.fermionica_fantasma import CARTEIRA as FERMIONICA, INICIO as INICIO_FERMIONICA
 from core.mista import CARTEIRA as MISTA, INICIO as INICIO_MISTA
 from core.renyi2_fantasma import CARTEIRA as RENYI2, INICIO as INICIO_RENYI2
@@ -28,7 +29,10 @@ SOBRE_AS_CARTEIRAS = (f"A {TOP5} compra as 5 ações de maior nota da Composite,
                       f"põe 80% na Composite e 20% em Bitcoin pelo ETF {ETF}, volta a 80/20 todo mês, paga "
                       f"15% de Imposto de Renda sobre o lucro do ETF e começa no fechamento de {INICIO_80_20:%d/%m/%Y}. A "
                       f"{RENYI2} compra as 15 ações da Composite com pesos que reduzem a correlação entre elas, até "
-                      f"20% por ação e 30% por setor, e começa no fechamento de {INICIO_RENYI2:%d/%m/%Y}.")
+                      f"20% por ação e 30% por setor, e começa no fechamento de {INICIO_RENYI2:%d/%m/%Y}. A "
+                      f"{DEEP_RESEARCH} compra as 14 ações e os pesos que um relatório de Deep Research recomendou "
+                      f"para o investidor arrojado, mantidos sem troca, e começa no fechamento de "
+                      f"{INICIO_DEEP_RESEARCH:%d/%m/%Y}.")
 # fixed pt-BR decimals through a Styler (the finish review: "localized" dropped trailing zeros)
 REAIS_DAS_POSICOES = ["Fechamento na troca (R$)", "Valor (R$)"]
 PERCENTUAIS_DAS_POSICOES = ["Desde a troca", "Peso"]

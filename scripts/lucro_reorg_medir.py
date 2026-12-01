@@ -69,7 +69,7 @@ def backtest() -> None:
                     recording(estrategia_por_nota(nota, dados.setores), registro), CFG_BT, COMPOSITE,
                     Congelamento()).valores
             nomes[rotulo] = registro
-        mudadas = [data for data, (_, antes) in nomes["before"].items() if antes != nomes["after"][data][1]]
+        mudadas = [data for data, antes in nomes["before"].items() if antes[1] != nomes["after"][data][1]]
         print(f"  phase {fase}: decisions with other names {len(mudadas)} of {len(nomes['after'])}; "
               f"CAGR before {cagr(curvas['before']):.4%}, after {cagr(curvas['after']):.4%}", flush=True)
         for data in mudadas:

@@ -277,5 +277,8 @@ def test_a_reorganized_issuers_statements_before_the_reorganization_are_left_out
     conhecidos = valor.documentos_conhecidos(fundamentos, pd.Timestamp("2026-11-01"))
     assert conhecidos.loc[conhecidos["issuer"] == "SAUD", "dt_refer"].min() == pd.Timestamp("2026-09-30")
     assert conhecidos.loc[conhecidos["issuer"] == "OUTR", "dt_refer"].min() == pd.Timestamp("2025-09-30")
+    # before the reorganization the old company's statements are its own: a decision then keeps them (no look-ahead)
+    antes = valor.documentos_conhecidos(fundamentos, pd.Timestamp("2026-05-01"))
+    assert set(antes.loc[antes["issuer"] == "SAUD", "dt_refer"]) == {pd.Timestamp("2025-09-30")}   # 1Q26 came 04/05
     variacao = variacao_anual(fundamentos, "net_income", pd.Timestamp("2026-11-01"))
     assert "SAUD" not in variacao.index and variacao["OUTR"] == pytest.approx((2092.0 - 574.0) / 10000.0)

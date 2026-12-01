@@ -45,7 +45,7 @@ def reading(fixed: bool) -> Iterator[None]:
     saved = {name: getattr(valor, name) for name in NEW_STEPS}
     if not fixed:
         for name in NEW_STEPS:
-            setattr(valor, name, lambda conhecidos: conhecidos)
+            setattr(valor, name, lambda conhecidos, *_mes: conhecidos)
     try:
         yield
     finally:

@@ -40,7 +40,8 @@ def documentos_conhecidos(fundamentos: pd.DataFrame, mes: pd.Timestamp) -> pd.Da
     (docs/superpowers/specs/2026-11-11-duplicate-filings-design.md): a refiled statement replaces the first from its
     receipt on; two rows of the same receipt day count once when equal and are unknown (left out) when they differ.
     Then (docs/superpowers/specs/2026-12-01-parent-income-reorg-design.md) a reorganized issuer's statements from
-    before ``REORGANIZACOES`` are left out, and a zero parent income beside a non-zero net income is unknown (NaN)."""
+    before ``REORGANIZACOES`` are left out from that date on, and a zero parent income beside a non-zero net income
+    is unknown (NaN)."""
     conhecidos = fundamentos[fundamentos["available_from"] < mes]
     repetidos = conhecidos.duplicated(DOCUMENTO, keep=False)
     if repetidos.any():
@@ -49,12 +50,16 @@ def documentos_conhecidos(fundamentos: pd.DataFrame, mes: pd.Timestamp) -> pd.Da
                              == reentregas.groupby(DOCUMENTO)["available_from"].transform("max")]
         de_acordo = ultimas.groupby(DOCUMENTO)["value"].transform("nunique") == 1
         conhecidos = pd.concat([conhecidos[~repetidos], ultimas[de_acordo].drop_duplicates(DOCUMENTO)])
-    return _sem_lucro_zero_dos_controladores(_depois_das_reorganizacoes(conhecidos))
+    return _sem_lucro_zero_dos_controladores(_depois_das_reorganizacoes(conhecidos, mes))
 
 
-def _depois_das_reorganizacoes(conhecidos: pd.DataFrame) -> pd.DataFrame:
-    """Without each reorganized issuer's statements whose period end is before its ``REORGANIZACOES`` date."""
-    corte = conhecidos["issuer"].map(REORGANIZACOES)
+def _depois_das_reorganizacoes(conhecidos: pd.DataFrame, mes: pd.Timestamp) -> pd.DataFrame:
+    """For a decision in ``mes`` on or after a reorganization, without that issuer's statements whose period end is
+    before its ``REORGANIZACOES`` date; before the reorganization the old company's statements are its own."""
+    vigentes = {emissor: data for emissor, data in REORGANIZACOES.items() if data <= mes}
+    if not vigentes:
+        return conhecidos
+    corte = pd.to_datetime(conhecidos["issuer"].map(vigentes))
     return conhecidos[~(corte.notna() & (pd.to_datetime(conhecidos["dt_refer"]) < corte))]
 
 

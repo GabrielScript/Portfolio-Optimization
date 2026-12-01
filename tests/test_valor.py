@@ -243,3 +243,39 @@ def test_two_filings_of_the_same_day_count_once_when_equal_and_are_unknown_when_
     assert not conhecidos.duplicated(["issuer", "account", "dt_refer"]).any() and len(conhecidos) == 2
     do_mes = fundamentos_no_mes(fundamentos, maio)
     assert (do_mes.loc["ACME", "ebit"], do_mes.loc["ACME", "cash"]) == (8.0, 3.0)        # ebit: the period before
+
+
+def test_a_zero_parent_income_beside_a_non_zero_net_income_reads_as_that_periods_net_income():
+    # docs/superpowers/specs/2026-12-01-parent-income-reorg-design.md, fix A: MLAS 3Q26 had parent 0, net 339 m
+    from core.valor import documentos_conhecidos, rendimentos_de_valor
+    fundamentos = _fundamentos(("MLAS", "net_income_parent", "2026-06-30", "2026-08-12", 58.0),
+                               ("MLAS", "net_income_parent", "2026-09-30", "2026-11-11", 0.0),
+                               ("MLAS", "net_income", "2026-09-30", "2026-11-11", 339.0),
+                               ("ZERO", "net_income_parent", "2026-09-30", "2026-11-11", 0.0),
+                               ("ZERO", "net_income", "2026-09-30", "2026-11-11", 0.0))
+    dezembro = pd.Timestamp("2026-12-01")
+    conhecidos = documentos_conhecidos(fundamentos, dezembro)
+    parent = conhecidos[(conhecidos["account"] == "net_income_parent") & (conhecidos["dt_refer"] == "2026-09-30")]
+    assert parent.set_index("issuer")["value"].isna().to_dict() == {"MLAS": True, "ZERO": False}
+    do_mes = fundamentos_no_mes(fundamentos, dezembro)
+    rendimentos = rendimentos_de_valor(do_mes, pd.Series({"MLAS": 1000.0, "ZERO": 1000.0}),
+                                       {"MLAS": "Consumo Cíclico", "ZERO": "Consumo Cíclico"})
+    assert rendimentos.loc["MLAS", "lucro"] == pytest.approx(0.339)      # 3Q26's net income, not 2Q26's parent 58
+
+
+def test_a_reorganized_issuers_statements_before_the_reorganization_are_left_out():
+    # fix B: Odontoprev became Bradsaude on 05/05/2026; the growth leg must not compare the two companies
+    from core import valor
+    from core.crescimento_lucro import variacao_anual
+    assert valor.REORGANIZACOES["SAUD"] == pd.Timestamp("2026-05-05")
+    linhas = []
+    for emissor in ("SAUD", "OUTR"):
+        for fim, entrega, lucro in (("2025-09-30", "2025-11-04", 574.0), ("2026-03-31", "2026-05-04", 565.0),
+                                    ("2026-09-30", "2026-10-21", 2092.0)):
+            linhas += [(emissor, "net_income", fim, entrega, lucro), (emissor, "total_assets", fim, entrega, 10000.0)]
+    fundamentos = _fundamentos(*linhas)
+    conhecidos = valor.documentos_conhecidos(fundamentos, pd.Timestamp("2026-11-01"))
+    assert conhecidos.loc[conhecidos["issuer"] == "SAUD", "dt_refer"].min() == pd.Timestamp("2026-09-30")
+    assert conhecidos.loc[conhecidos["issuer"] == "OUTR", "dt_refer"].min() == pd.Timestamp("2025-09-30")
+    variacao = variacao_anual(fundamentos, "net_income", pd.Timestamp("2026-11-01"))
+    assert "SAUD" not in variacao.index and variacao["OUTR"] == pytest.approx((2092.0 - 574.0) / 10000.0)

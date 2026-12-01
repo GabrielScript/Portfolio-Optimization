@@ -28,21 +28,49 @@ FRACAO_BARATA = 0.30            # os 30% de maior composto de valor (PLAN §5, S
 MESES_DO_MOMENTUM_CURTO = 6     # momentum de 6 meses de O'Shaughnessy
 POSTO_NEUTRO = 0.5              # múltiplo que falta fica no meio da fila (O'Shaughnessy dá 50 de 100)
 DOCUMENTO = ["issuer", "account", "dt_refer"]
+# issuer -> the date a reorganization changed the company; its statements with an earlier period end are left out
+# (docs/superpowers/specs/2026-12-01-parent-income-reorg-design.md, fix B; each entry needs its own DECISOES line)
+REORGANIZACOES = {
+    "SAUD": pd.Timestamp("2026-05-05"),     # Odontoprev became Bradsaude (Bradesco Saude, Mediservice, Atlantica, Orizon)
+}
 
 
 def documentos_conhecidos(fundamentos: pd.DataFrame, mes: pd.Timestamp) -> pd.DataFrame:
     """The rows received before ``mes``, one per issuer, account and period end
     (docs/superpowers/specs/2026-11-11-duplicate-filings-design.md): a refiled statement replaces the first from its
-    receipt on; two rows of the same receipt day count once when equal and are unknown (left out) when they differ."""
+    receipt on; two rows of the same receipt day count once when equal and are unknown (left out) when they differ.
+    Then (docs/superpowers/specs/2026-12-01-parent-income-reorg-design.md) a reorganized issuer's statements from
+    before ``REORGANIZACOES`` are left out, and a zero parent income beside a non-zero net income is unknown (NaN)."""
     conhecidos = fundamentos[fundamentos["available_from"] < mes]
     repetidos = conhecidos.duplicated(DOCUMENTO, keep=False)
-    if not repetidos.any():
+    if repetidos.any():
+        reentregas = conhecidos[repetidos]
+        ultimas = reentregas[reentregas["available_from"]
+                             == reentregas.groupby(DOCUMENTO)["available_from"].transform("max")]
+        de_acordo = ultimas.groupby(DOCUMENTO)["value"].transform("nunique") == 1
+        conhecidos = pd.concat([conhecidos[~repetidos], ultimas[de_acordo].drop_duplicates(DOCUMENTO)])
+    return _sem_lucro_zero_dos_controladores(_depois_das_reorganizacoes(conhecidos))
+
+
+def _depois_das_reorganizacoes(conhecidos: pd.DataFrame) -> pd.DataFrame:
+    """Without each reorganized issuer's statements whose period end is before its ``REORGANIZACOES`` date."""
+    corte = conhecidos["issuer"].map(REORGANIZACOES)
+    return conhecidos[~(corte.notna() & (pd.to_datetime(conhecidos["dt_refer"]) < corte))]
+
+
+def _sem_lucro_zero_dos_controladores(conhecidos: pd.DataFrame) -> pd.DataFrame:
+    """A ``net_income_parent`` of 0 whose document (issuer, period end) has a non-zero ``net_income`` set to NaN, so
+    the readers fall back to that period's ``net_income`` (deleting the row would hand them an older quarter's)."""
+    chave = ["issuer", "dt_refer"]
+    lucro = conhecidos[conhecidos["account"] == "net_income"].drop_duplicates(chave, keep="last")
+    lucro = lucro.set_index(chave)["value"]
+    zerado = (conhecidos["account"] == "net_income_parent") & (conhecidos["value"] == 0)
+    if not zerado.any():
         return conhecidos
-    reentregas = conhecidos[repetidos]
-    ultimas = reentregas[reentregas["available_from"]
-                         == reentregas.groupby(DOCUMENTO)["available_from"].transform("max")]
-    de_acordo = ultimas.groupby(DOCUMENTO)["value"].transform("nunique") == 1
-    return pd.concat([conhecidos[~repetidos], ultimas[de_acordo].drop_duplicates(DOCUMENTO)])
+    do_documento = pd.MultiIndex.from_frame(conhecidos.loc[zerado, chave])
+    com_lucro = lucro.reindex(do_documento).fillna(0.0).ne(0.0).to_numpy()
+    indice = conhecidos.index[zerado][com_lucro]
+    return conhecidos.assign(value=conhecidos["value"].mask(conhecidos.index.isin(indice)))
 
 
 def fundamentos_no_mes(fundamentos: pd.DataFrame, mes: pd.Timestamp) -> pd.DataFrame:

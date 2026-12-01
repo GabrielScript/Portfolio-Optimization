@@ -639,3 +639,4 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-01T14:06:25,FIQE3,varredura,sem_evento,,,,cvm-2c04cdb63654,,"O único item novo é um comunicado ao mercado sobre política de anticorrupção e antifraude, divulgação rotineira de governança. Nada compromete o valor da empresa.",[],778,384.0,89.0,0.00011365,
 2026-12-01T14:06:25,FIQE3,juiz:d1.1,,,,0.01145233413900563,cvm-2c04cdb63654,,p_nova=0.1767,,174,,,3.48e-06,
 2026-12-01T14:06:25,FIQE3,juiz:d1-ultra,,,,0.062090633029576604,cvm-2c04cdb63654,,p_nova=0.5614,,174,,,7.308e-06,
+2026-12-01T19:04:24,,resumo,,,,,,,,,,,,,

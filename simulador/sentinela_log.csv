@@ -636,3 +636,6 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-01T10:06:35,UGPA3,varredura,sem_evento,,,,bcb-5715aa3be173,,"O único item novo é a mediana do Focus para o IPCA, ajuste macro rotineiro sem efeito direto sobre os negócios da companhia. Nada compromete o valor da ação.",[],923,768.0,194.0,0.00014195,
 2026-12-01T10:06:35,VBBR3,varredura_descartada,,,,,bcb-5715aa3be173,o número 2026 do resumo não está nas citações,,,774,384.0,118.0,0.00013045,
 2026-12-01T10:06:35,VBBR3,varredura,sem_evento,,,,bcb-5715aa3be173,,"O único item novo é a mediana do IPCA no Focus, em leve alta, sem relação direta com o negócio da companhia. Nada no pack compromete o valor da ação.",[],889,640.0,214.0,0.00016767,
+2026-12-01T14:06:25,FIQE3,varredura,sem_evento,,,,cvm-2c04cdb63654,,"O único item novo é um comunicado ao mercado sobre política de anticorrupção e antifraude, divulgação rotineira de governança. Nada compromete o valor da empresa.",[],778,384.0,89.0,0.00011365,
+2026-12-01T14:06:25,FIQE3,juiz:d1.1,,,,0.01145233413900563,cvm-2c04cdb63654,,p_nova=0.1767,,174,,,3.48e-06,
+2026-12-01T14:06:25,FIQE3,juiz:d1-ultra,,,,0.062090633029576604,cvm-2c04cdb63654,,p_nova=0.5614,,174,,,7.308e-06,

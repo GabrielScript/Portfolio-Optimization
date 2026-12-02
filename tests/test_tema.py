@@ -80,11 +80,26 @@ def test_the_icon_is_square_so_the_tab_and_the_collapsed_sidebar_show_it_full_si
     assert float(caixa[2]) == float(caixa[3])
 
 
+# The old app name. Before the rename every use read "Aleph Neumann" (60 in the tree of dc3ec26^); the pattern also
+# takes "Alepha", "aleph_neumann" and "AlephNeumann". A bare "neumann" is not the name: the von Neumann entropy of
+# core.diversidade (DECISOES 342-350) is physics, and the first guard, on any "neumann", failed on it from 2026-11-11.
+NOME_ANTIGO = r"aleph[a-z]*[ _-]*neumann"
+
+
+@pytest.mark.parametrize(("texto", "e_o_nome"), [
+    ("Aleph Neumann", True), ("Alepha Neumann", True), ("ALEPH_NEUMANN", True), ("AlephNeumann", True),
+    ("the von Neumann entropy", False), ("vonNeumann-15 t0.5", False), ("from core.diversidade import von_neumann", False),
+])
+def test_the_old_name_pattern_takes_the_app_name_and_leaves_von_neumann(texto, e_o_nome):
+    import re
+    assert bool(re.search(NOME_ANTIGO, texto, re.IGNORECASE)) is e_o_nome
+
+
 def test_no_file_of_the_app_still_carries_the_old_name():
     # the user renamed the app "Aleph Quant" on 2026-11-04 and asked that no "Neumann" stay; DECISOES.md is the
     # history log and keeps the old entries as written
     import subprocess
-    achados = subprocess.run(["git", "grep", "-l", "-i", "neumann", "--", ".", ":!DECISOES.md",
+    achados = subprocess.run(["git", "grep", "-l", "-i", "-E", NOME_ANTIGO, "--", ".", ":!DECISOES.md",
                               ":!tests/test_tema.py", ":!tests/test_app.py"],
                              capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1]).stdout.split()
     assert achados == []

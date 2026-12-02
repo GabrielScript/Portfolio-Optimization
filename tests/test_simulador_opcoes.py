@@ -232,6 +232,24 @@ def test_an_update_trades_each_pending_cycle_once_and_marks_what_it_bought():
     assert ordens2.empty and marcas2.empty                                                   # nothing twice
 
 
+def test_marks_of_a_cycle_day_are_written_as_plain_dates_the_screen_can_read(tmp_path):
+    # 01/12/2026: on a cycle day the empty marks of the cycle joined the day's marks; pandas 3 made that column object,
+    # to_csv skipped its date_format and wrote "2026-12-01 00:00:00" under "2026-11-30", and the screen's to_datetime
+    # failed on the mixed file (the app went down)
+    proximo = pd.Timestamp("2026-11-09")
+    cadeia = pd.DataFrame([_linha("ALTAW285", "ALTA3", "put", 28.5, "2026-12-04", 20, 0.50, 0.45, 0.55),
+                           _linha("ALTAW285", "ALTA3", "put", 28.5, "2026-12-04", 19, 0.60, 0.58, 0.62,
+                                  data=proximo)])
+    vazio = (pd.DataFrame(columns=so.COLUNAS), pd.DataFrame(columns=so.COLUNAS_MARCAS))
+    selic = pd.Series(0.0, index=pd.DatetimeIndex([DIA, proximo]))
+    _, marcas = so.atualizacao(*vazio, cadeia, _fechamentos(proximo), ["ALTA3", "CALM3"], selic)
+    arquivo = tmp_path / "marcas.csv"
+    arquivo.write_text("data,ticker,valor,vencida\n2026-11-06,ALTAW285,0.5,False\n", encoding="utf-8")
+    so.acrescentar(arquivo, marcas)
+    assert arquivo.read_text(encoding="utf-8").splitlines()[-1].startswith("2026-11-09,ALTAW285,")
+    assert so.ler(arquivo, so.COLUNAS_MARCAS, ["data"])["data"].tolist() == [DIA, proximo]
+
+
 def test_the_deep_account_s_update_starts_on_its_own_first_cycle_at_its_own_strikes():
     proximo = pd.Timestamp("2026-11-09")
     cadeia = pd.DataFrame([_linha("ALTAW255", "ALTA3", "put", 25.5, "2026-12-04", 20, 0.05, 0.04, 0.05),

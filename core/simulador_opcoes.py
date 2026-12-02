@@ -250,7 +250,11 @@ def atualizacao(livro: pd.DataFrame, marcas: pd.DataFrame, cadeia: pd.DataFrame,
         novas_ordens.append(ordens)
     marcar(None)
     ordens = pd.concat(novas_ordens, ignore_index=True) if novas_ordens else pd.DataFrame(columns=COLUNAS)
-    return ordens, pd.concat(novas_marcas, ignore_index=True)[COLUNAS_MARCAS]
+    marcas_novas = pd.concat(novas_marcas, ignore_index=True)[COLUNAS_MARCAS]
+    # an empty frame in the concat (a cycle day's marks) leaves the dates as object in pandas 3, and to_csv then
+    # ignores acrescentar's date_format: "2026-12-01 00:00:00" broke the screen on 2026-12-01
+    return (ordens.assign(**{coluna: pd.to_datetime(ordens[coluna]) for coluna in ("data", "vencimento")}),
+            marcas_novas.assign(data=pd.to_datetime(marcas_novas["data"])))
 
 
 def _ordens_para_a_tela(livro: pd.DataFrame) -> pd.DataFrame:

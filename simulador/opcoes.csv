@@ -1,3 +1,5 @@
 data,ideia,ticker,ativo,tipo,strike,vencimento,quantidade,preco,custo,motivo
 2026-11-06,A,,ASAI3,put,,,0,,0.0,sem opção negociada no prazo
 2026-11-06,B,,VAMO3,call,,,0,,0.0,sem opção negociada no prazo
+2026-12-01,A,MGLUX115,MGLU3,put,11.55,2026-12-18,500,0.86,0.12899999999999998,
+2026-12-01,B,B3SAL176,B3SA3,call,17.02,2026-12-18,500,0.91,0.13649999999999998,

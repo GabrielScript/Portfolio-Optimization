@@ -1,0 +1,1517 @@
+{
+ "quando": "2026-12-02T13:05:13+00:00",
+ "base_do_composto": "2026-10-27",
+ "base_da_conservadora": "2026-10-27",
+ "modelo": "deepseek-flash",
+ "esforco": "max",
+ "universo": [
+  "JHSF3",
+  "UGPA3",
+  "PETR4",
+  "FIQE3",
+  "LOGG3",
+  "BBSE3",
+  "VBBR3",
+  "MLAS3",
+  "LEVE3",
+  "ALLD3",
+  "SAUD3",
+  "MILS3",
+  "PSSA3",
+  "ITSA4",
+  "CXSE3",
+  "BRAP4",
+  "BMGB4",
+  "INTB3",
+  "VALE3",
+  "ALOS3",
+  "CPLE3"
+ ],
+ "parecer": {
+  "resumo": "O cenário de juros altos e atividade fraca pede seletividade: as melhores apostas para o investidor agressivo combinam desconto, lucro comprovado e momento forte, enquanto nomes com lucro colapsado, alavancagem elevada ou informação insuficiente ficam atrás. Mantive o parecer preso às evidências, sem preço-alvo nem previsão de retorno, e o investidor arrojado deve aceitar oscilação alta apenas onde o retorno esperado compensa.",
+  "cenario_macro": [
+   {
+    "afirmacao": "A Selic meta em 13,75% a.a. mantém alto o custo de oportunidade para qualquer aposta em renda variável.",
+    "evidencia": "E1",
+    "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+   },
+   {
+    "afirmacao": "O Focus projeta Selic de 13,00% em 2027, depois de uma alta de 0,25 na mediana de 2026 em 4 semanas.",
+    "evidencia": "E10",
+    "citacao": "Focus (mediana) Selic: 2026 13,75; 2027 13,00; Mudança em 4 semanas (2026) 0,25"
+   },
+   {
+    "afirmacao": "O Focus projeta IPCA de 5,17% em 2026 e 5,19% em 2027.",
+    "evidencia": "E11",
+    "citacao": "Focus (mediana) IPCA: 2026 5,17; 2027 5,19; Mudança em 4 semanas (2026) -0,05"
+   },
+   {
+    "afirmacao": "O Focus projeta PIB de 1,70% em 2026 e de 0,90% em 2027, com atividade perdendo força.",
+    "evidencia": "E12",
+    "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+   },
+   {
+    "afirmacao": "Os juros médios do crédito estão em 32,93% a.a., encarecendo o financiamento de famílias e empresas.",
+    "evidencia": "E8",
+    "citacao": "Juros médios do crédito (% a.a.) em 01/10/2026: 32,93 (BCB SGS)"
+   },
+   {
+    "afirmacao": "A inadimplência do crédito está em 5,10%, sinal de risco de crédito relevante.",
+    "evidencia": "E9",
+    "citacao": "Inadimplência do crédito (%) em 01/10/2026: 5,10 (BCB SGS)"
+   },
+   {
+    "afirmacao": "O crédito concedido cresce apenas 1,77% em 12 meses, sem impulso relevante à demanda.",
+    "evidencia": "E7",
+    "citacao": "Crédito concedido: variação em 12 meses (%) em 01/10/2026: 1,77 (BCB SGS)"
+   },
+   {
+    "afirmacao": "O Focus projeta câmbio de 5,60 em 2026 e de 5,50 em 2027.",
+    "evidencia": "E13",
+    "citacao": "Focus (mediana) Câmbio: 2026 5,60; 2027 5,50; Mudança em 4 semanas (2026) 0,26"
+   }
+  ],
+  "acoes": [
+   {
+    "ticker": "ALLD3",
+    "tese": [
+     {
+      "afirmacao": "Negocia a P/L 5,44 e P/VP 0,45, com dívida líquida/EBITDA de -0,86, ou seja, caixa líquido.",
+      "evidencia": "E36",
+      "citacao": "P/L 5,44; P/VP 0,45; ROE 8,3%; Margem líquida 2,4%; Dív. liq./EBITDA -0,86"
+     },
+     {
+      "afirmacao": "O DY 12m de 14,8% entrega retorno de caixa alto, compatível com apetite agressivo por proventos.",
+      "evidencia": "E36",
+      "citacao": "DY 12m 14,8%"
+     },
+     {
+      "afirmacao": "Retorno de 16,9% em 12 meses com volatilidade anual de 53,1%, perfil que o investidor arrojado tolera.",
+      "evidencia": "E36",
+      "citacao": "Retorno 12m 16,9%; Vol anual 53,1%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Juros médios do crédito de 32,93% a.a. encarecem o financiamento ao consumo e reduzem a demanda por bens duráveis.",
+      "evidencia": "E8",
+      "citacao": "Juros médios do crédito (% a.a.) em 01/10/2026: 32,93 (BCB SGS)"
+     },
+     {
+      "afirmacao": "Crédito concedido crescendo só 1,77% em 12 meses tira impulso do consumo das famílias.",
+      "evidencia": "E7",
+      "citacao": "Crédito concedido: variação em 12 meses (%) em 01/10/2026: 1,77 (BCB SGS)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 indica demanda fraca adiante.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "ROE de 8,3% e margem líquida de 2,4% mostram rentabilidade baixa.",
+      "evidencia": "E36",
+      "citacao": "ROE 8,3%; Margem líquida 2,4%"
+     },
+     {
+      "afirmacao": "Queda máxima de 46,2% em 3 anos evidencia drawdown profundo.",
+      "evidencia": "E36",
+      "citacao": "Queda máx. (3 anos) -46,2%"
+     },
+     {
+      "afirmacao": "Semáforo amarelo, com um fato pontuado e tom neutro, não indica gatilho de melhora.",
+      "evidencia": "E184",
+      "citacao": "ALLD3 semáforo: amarelo (neutro (1 fato pontuado))"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.55,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "ALOS3",
+    "tese": [
+     {
+      "afirmacao": "P/L de 13,47 e DY 12m de 12,0%, com dívida líquida/EBITDA de -1,21 (caixa líquido).",
+      "evidencia": "E37",
+      "citacao": "P/L 13,47; P/VP 1,17; ROE 8,6%; Margem líquida 37,3%; Dív. liq./EBITDA -1,21; DY 12m 12,0%"
+     },
+     {
+      "afirmacao": "Margem líquida de 37,3% sustenta a distribuição de proventos.",
+      "evidencia": "E37",
+      "citacao": "Margem líquida 37,3%"
+     },
+     {
+      "afirmacao": "Fato relevante informa projeção gerencial de dividendos e JCP para 2027.",
+      "evidencia": "E68",
+      "citacao": "ALOS3 Fato Relevante em 05/11/2026: Projeção gerencial de dividendos / JCP para o ano de 2027"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. eleva a taxa de desconto de ativos imobiliários e o custo da dívida.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz o crescimento das vendas nos shoppings.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     },
+     {
+      "afirmacao": "IPCA projetado em 5,17% para 2026 pressiona custos operacionais e condominiais.",
+      "evidencia": "E11",
+      "citacao": "Focus (mediana) IPCA: 2026 5,17; 2027 5,19; Mudança em 4 semanas (2026) -0,05"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Beta de 1,33 e queda máxima de 33,9% em 3 anos indicam sensibilidade alta ao mercado.",
+      "evidencia": "E37",
+      "citacao": "Beta 1,33; Queda máx. (3 anos) -33,9%"
+     },
+     {
+      "afirmacao": "Venda de participações em shoppings e atualizações sobre o fundo Kinea ALLOS Malls podem alterar o resultado.",
+      "evidencia": "E70",
+      "citacao": "ALOS3 Fato Relevante em 23/10/2026: Atualizações sobre o Kinea ALLOS Malls FII e a venda de participações em Shoppings da ALLOS"
+     },
+     {
+      "afirmacao": "Semáforo amarelo com fatos de tom pouco claro mantém a tese dependente de execução.",
+      "evidencia": "E185",
+      "citacao": "ALOS3 semáforo: amarelo (neutro (4 fatos pontuados))"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.55,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "BBSE3",
+    "tese": [
+     {
+      "afirmacao": "DY 12m de 12,9% com volatilidade anual de 23,3% e queda máxima de 21,8% em 3 anos.",
+      "evidencia": "E38",
+      "citacao": "Retorno 12m 24,2%; Vol anual 23,3%; Beta 0,39; Queda máx. (3 anos) -21,8%; DY 12m 12,9%"
+     },
+     {
+      "afirmacao": "Retorno de 24,2% em 12 meses com beta de 0,39, entregando retorno sem grande drawdown.",
+      "evidencia": "E38",
+      "citacao": "Retorno 12m 24,2%; Vol anual 23,3%; Beta 0,39"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. torna o retorno de caixa da ação menos competitivo frente à renda fixa.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "Crédito concedido crescendo 1,77% em 12 meses limita a expansão dos negócios ligados ao banco controlador.",
+      "evidencia": "E7",
+      "citacao": "Crédito concedido: variação em 12 meses (%) em 01/10/2026: 1,77 (BCB SGS)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz a demanda por seguros e previdência.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Fato relevante registra modificação de projeções divulgadas, o que pode sinalizar revisão de expectativas.",
+      "evidencia": "E79",
+      "citacao": "BBSE3 Fato Relevante em 03/11/2026: Modificação de Projeções Divulgadas"
+     },
+     {
+      "afirmacao": "Renúncia de membro do Conselho de Administração e do CTPR é evento de governança a acompanhar.",
+      "evidencia": "E80",
+      "citacao": "BBSE3 Fato Relevante em 23/10/2026: Renúncia membro do Conselho de Administração e CTPR"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.55,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "BMGB4",
+    "tese": [
+     {
+      "afirmacao": "Retorno de 34,3% em 12 meses com DY 12m de 9,4%.",
+      "evidencia": "E1001",
+      "citacao": "Retorno 12m 34,3%; Vol anual 39,7%; Beta 0,91; Queda máx. (3 anos) -33,6%; DY 12m 9,4%"
+     },
+     {
+      "afirmacao": "Fato relevante registra pagamento de JCP do 3T26 com tom positivo.",
+      "evidencia": "E87",
+      "citacao": "BMGB4 Fato Relevante em 05/11/2026: Pagamento JCP 3T26; tom Jev: good"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Focus projeta Selic de 13,00% em 2027, mantendo caro o funding do banco.",
+      "evidencia": "E10",
+      "citacao": "Focus (mediana) Selic: 2026 13,75; 2027 13,00; Mudança em 4 semanas (2026) 0,25"
+     },
+     {
+      "afirmacao": "Inadimplência de 5,10% no crédito pressiona a qualidade da carteira de um banco pequeno.",
+      "evidencia": "E9",
+      "citacao": "Inadimplência do crédito (%) em 01/10/2026: 5,10 (BCB SGS)"
+     },
+     {
+      "afirmacao": "Crédito concedido crescendo só 1,77% em 12 meses restringe o crescimento da carteira.",
+      "evidencia": "E7",
+      "citacao": "Crédito concedido: variação em 12 meses (%) em 01/10/2026: 1,77 (BCB SGS)"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Volatilidade de 39,7% e queda máxima de 33,6% em 3 anos mostram risco elevado de preço.",
+      "evidencia": "E1001",
+      "citacao": "Vol anual 39,7%; Beta 0,91; Queda máx. (3 anos) -33,6%"
+     },
+     {
+      "afirmacao": "Comunicado trata de revisão de perspectiva de rating pela Moodyys Local, item a monitorar.",
+      "evidencia": "E89",
+      "citacao": "BMGB4 Comunicado ao Mercado em 14/10/2026: Revisão Perspectiva Rating Moodys Local"
+     }
+    ],
+    "postura": "neutra",
+    "confianca": 0.42,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "BRAP4",
+    "tese": [
+     {
+      "afirmacao": "P/VP de 0,78 com dívida líquida/EBITDA de -2,16 e DY 12m de 11,1%, tese de desconto sobre participação.",
+      "evidencia": "E40",
+      "citacao": "P/L 20,63; P/VP 0,78; ROE 3,8%; Dív. liq./EBITDA -2,16; DY 12m 11,1%"
+     },
+     {
+      "afirmacao": "Nenhum fato relevante ou comunicado ao mercado na CVM nos últimos 90 dias, sem evento negativo recente.",
+      "evidencia": "E181",
+      "citacao": "BRAP4: nenhum fato relevante ou comunicado ao mercado na CVM nos últimos 90 dias"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Câmbio projetado em 5,50 para 2027 reduziria a receita em reais da participada exportadora.",
+      "evidencia": "E13",
+      "citacao": "Focus (mediana) Câmbio: 2026 5,60; 2027 5,50; Mudança em 4 semanas (2026) 0,26"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 indica demanda global e doméstica fraca para minério.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     },
+     {
+      "afirmacao": "Selic de 13,75% a.a. mantém custo de oportunidade alto para uma holding de retorno corrente baixo.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "P/L de 20,63 e ROE de 3,8% mostram lucro muito baixo para o preço.",
+      "evidencia": "E40",
+      "citacao": "P/L 20,63; P/VP 0,78; ROE 3,8%"
+     },
+     {
+      "afirmacao": "Retorno de -0,5% em 12 meses sem catalisador visível.",
+      "evidencia": "E40",
+      "citacao": "Retorno 12m -0,5%"
+     }
+    ],
+    "postura": "desfavoravel",
+    "confianca": 0.55,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "CPLE3",
+    "tese": [
+     {
+      "afirmacao": "P/L de 14,28 com ROE de 13,8% e DY 12m de 9,1%.",
+      "evidencia": "E41",
+      "citacao": "P/L 14,28; P/VP 1,98; ROE 13,8%; Margem líquida 12,2%; Dív. liq./EBITDA 2,65; DY 12m 9,1%"
+     },
+     {
+      "afirmacao": "Retorno de 31,9% em 12 meses com queda máxima de 20,3% em 3 anos.",
+      "evidencia": "E41",
+      "citacao": "Retorno 12m 31,9%; Vol anual 30,3%; Beta 0,95; Queda máx. (3 anos) -20,3%"
+     },
+     {
+      "afirmacao": "CAPEX de R$ 21,1 bilhões para o ciclo 2027 - 2030 sinaliza expansão relevante.",
+      "evidencia": "E93",
+      "citacao": "CPLE3 Fato Relevante em 19/11/2026: CAPEX de R$ 21,1 bilhões para o ciclo 2027 - 2030"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. encarece o financiamento do CAPEX e eleva a taxa de desconto da concessão.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "IPCA projetado em 5,17% para 2026 pressiona custos com defasagem tarifária.",
+      "evidencia": "E11",
+      "citacao": "Focus (mediana) IPCA: 2026 5,17; 2027 5,19; Mudança em 4 semanas (2026) -0,05"
+     },
+     {
+      "afirmacao": "Atividade medida pelo IBC-Br em -0,01% em 12 meses limita o crescimento do mercado consumidor.",
+      "evidencia": "E4",
+      "citacao": "IBC-Br: atividade em 12 meses (%) em 01/09/2026: -0,01 (BCB SGS)"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Dívida líquida/EBITDA de 2,65 com juros altos amplia a despesa financeira.",
+      "evidencia": "E41",
+      "citacao": "Dív. liq./EBITDA 2,65"
+     },
+     {
+      "afirmacao": "Semáforo vermelho ligado à deslistagem das ações da Latibex reduz liquidez e visibilidade.",
+      "evidencia": "E189",
+      "citacao": "CPLE3 semáforo: vermelho (03/11 FR 07/26 - Deslistagem das Ações da Latibex)"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.53,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "CXSE3",
+    "tese": [
+     {
+      "afirmacao": "Retorno de 34,6% em 12 meses com volatilidade anual de 24,5% e queda máxima de 18,8% em 3 anos.",
+      "evidencia": "E42",
+      "citacao": "Retorno 12m 34,6%; Vol anual 24,5%; Beta 0,44; Queda máx. (3 anos) -18,8%; DY 12m 7,5%"
+     },
+     {
+      "afirmacao": "DY 12m de 7,5% com beta de 0,44 entrega retorno com oscilação contida.",
+      "evidencia": "E42",
+      "citacao": "Beta 0,44; Queda máx. (3 anos) -18,8%; DY 12m 7,5%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. reduz o atrativo relativo de uma seguradora com proventos modestos.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "Crédito concedido crescendo 1,77% em 12 meses limita a expansão dos seguros ligados a financiamentos.",
+      "evidencia": "E7",
+      "citacao": "Crédito concedido: variação em 12 meses (%) em 01/10/2026: 1,77 (BCB SGS)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz a renda disponível para seguros.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Incidente de segurança cibernética comunicado ao mercado com tom negativo.",
+      "evidencia": "E101",
+      "citacao": "CXSE3 Comunicado ao Mercado em 12/11/2026: Incidente de segurança cibernética; tom Jev: bad"
+     },
+     {
+      "afirmacao": "Rescisão do contrato de distribuição no Banco Pan pode reduzir o canal de vendas.",
+      "evidencia": "E105",
+      "citacao": "CXSE3 Fato Relevante em 16/10/2026: Rescisão do Contrato de Distribuição no Banco Pan"
+     },
+     {
+      "afirmacao": "Semáforo amarelo com fatos neutros, sem catalisador claro de reavaliação.",
+      "evidencia": "E190",
+      "citacao": "CXSE3 semáforo: amarelo (neutro (4 fatos pontuados))"
+     }
+    ],
+    "postura": "neutra",
+    "confianca": 0.48,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "FIQE3",
+    "tese": [
+     {
+      "afirmacao": "P/L de 11,85 com ROE de 18,1% e dívida líquida/EBITDA de 0,52.",
+      "evidencia": "E43",
+      "citacao": "P/L 11,85; P/VP 2,14; ROE 18,1%; Margem líquida 16,7%; Dív. liq./EBITDA 0,52"
+     },
+     {
+      "afirmacao": "Retorno de 62,0% em 12 meses com DY 12m de 12,3%.",
+      "evidencia": "E43",
+      "citacao": "Retorno 12m 62,0%; Vol anual 46,4%; Beta 0,95; Queda máx. (3 anos) -44,0%; P/L 11,85; P/VP 2,14; ROE 18,1%; Margem líquida 16,7%; Dív. liq./EBITDA 0,52; DY 12m 12,3%"
+     },
+     {
+      "afirmacao": "Termo de Compromisso e Adesão à Oferta Pública de Aquisição de Ações foi divulgado, criando evento de liquidez.",
+      "evidencia": "E108",
+      "citacao": "Termo de Compromisso e Adesão"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. eleva o custo de capital de uma empresa de telecom em expansão.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "IPCA projetado em 5,17% para 2026 pressiona custos de operação e manutenção da rede.",
+      "evidencia": "E11",
+      "citacao": "Focus (mediana) IPCA: 2026 5,17; 2027 5,19; Mudança em 4 semanas (2026) -0,05"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 limita o crescimento da base de clientes.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Nova suspensão dos trabalhos da Assembleia Especial adiciona incerteza societária.",
+      "evidencia": "E109",
+      "citacao": "FIQE3 Fato Relevante em 19/11/2026: Nova Suspensão dos Trabalhos da Assembleia Especial; tom Jev: bad"
+     },
+     {
+      "afirmacao": "Volatilidade de 46,4% e queda máxima de 44,0% em 3 anos mostram risco de preço alto.",
+      "evidencia": "E43",
+      "citacao": "Vol anual 46,4%; Beta 0,95; Queda máx. (3 anos) -44,0%"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.55,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "INTB3",
+    "tese": [
+     {
+      "afirmacao": "P/L de 8,87 com ROE de 18,6% e caixa líquido (dívida líquida/EBITDA de -1,01).",
+      "evidencia": "E44",
+      "citacao": "P/L 8,87; P/VP 1,65; ROE 18,6%; Margem líquida 13,6%; Dív. liq./EBITDA -1,01"
+     },
+     {
+      "afirmacao": "Retorno de 39,8% em 12 meses com DY 12m de 9,9%.",
+      "evidencia": "E44",
+      "citacao": "Retorno 12m 39,8%; Vol anual 54,9%; Beta 1,40; Queda máx. (3 anos) -53,8%; P/L 8,87; P/VP 1,65; ROE 18,6%; Margem líquida 13,6%; Dív. liq./EBITDA -1,01; DY 12m 9,9%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. encarece o capital de giro e o investimento em tecnologia.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "Juros médios do crédito de 32,93% a.a. encarecem a compra de equipamentos pelo consumidor.",
+      "evidencia": "E8",
+      "citacao": "Juros médios do crédito (% a.a.) em 01/10/2026: 32,93 (BCB SGS)"
+     },
+     {
+      "afirmacao": "Câmbio projetado em 5,60 para 2026 encareceria componentes importados.",
+      "evidencia": "E13",
+      "citacao": "Focus (mediana) Câmbio: 2026 5,60; 2027 5,50; Mudança em 4 semanas (2026) 0,26"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Volatilidade anual de 54,9% e queda máxima de 53,8% em 3 anos exigem estômago para oscilação extrema.",
+      "evidencia": "E44",
+      "citacao": "Vol anual 54,9%; Beta 1,40; Queda máx. (3 anos) -53,8%"
+     },
+     {
+      "afirmacao": "Beta de 1,40 amplifica as quedas do mercado.",
+      "evidencia": "E44",
+      "citacao": "Beta 1,40"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.6,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "ITSA4",
+    "tese": [
+     {
+      "afirmacao": "DY 12m de 9,0% com retorno de 31,8% em 12 meses.",
+      "evidencia": "E1004",
+      "citacao": "Retorno 12m 31,8%; Vol anual 32,0%; Beta 1,10; Queda máx. (3 anos) -24,9%; DY 12m 9,0%"
+     },
+     {
+      "afirmacao": "Queda máxima de 24,9% em 3 anos com beta de 1,10, perfil de risco intermediário.",
+      "evidencia": "E1004",
+      "citacao": "Beta 1,10; Queda máx. (3 anos) -24,9%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. pressiona a margem financeira e o custo de captação do setor bancário.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "Inadimplência de 5,10% no crédito exige provisionamento maior.",
+      "evidencia": "E9",
+      "citacao": "Inadimplência do crédito (%) em 01/10/2026: 5,10 (BCB SGS)"
+     },
+     {
+      "afirmacao": "Crédito concedido crescendo 1,77% em 12 meses reduz a expansão da carteira.",
+      "evidencia": "E7",
+      "citacao": "Crédito concedido: variação em 12 meses (%) em 01/10/2026: 1,77 (BCB SGS)"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Volatilidade de 32,0% e beta de 1,10 não protegem em correção de mercado.",
+      "evidencia": "E1004",
+      "citacao": "Vol anual 32,0%; Beta 1,10"
+     },
+     {
+      "afirmacao": "Semáforo amarelo sem fato pontuado, sem gatilho identificado de reavaliação.",
+      "evidencia": "E193",
+      "citacao": "ITSA4 semáforo: amarelo (sem fato pontuado)"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.6,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "JHSF3",
+    "tese": [
+     {
+      "afirmacao": "P/L de 3,42 com ROE de 27,2% e margem líquida de 48,3%.",
+      "evidencia": "E46",
+      "citacao": "P/L 3,42; P/VP 0,93; ROE 27,2%; Margem líquida 48,3%; Dív. liq./EBITDA 0,95"
+     },
+     {
+      "afirmacao": "Retorno de 56,3% em 12 meses com dívida líquida/EBITDA de 0,95.",
+      "evidencia": "E46",
+      "citacao": "Retorno 12m 56,3%; Vol anual 50,2%; Beta 1,30; Queda máx. (3 anos) -39,9%; P/L 3,42; P/VP 0,93; ROE 27,2%; Margem líquida 48,3%; Dív. liq./EBITDA 0,95"
+     },
+     {
+      "afirmacao": "Inauguração da primeira loja da Loro Piana na América Latina reforça o posicionamento de luxo.",
+      "evidencia": "E122",
+      "citacao": "JHSF3 Comunicado ao Mercado em 03/11/2026: Inauguração da primeira loja da Loro Piana na América Latina; tom Jev: good"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. eleva a taxa de desconto de empreendimentos imobiliários de longo prazo.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz a demanda por imóveis de alto padrão.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     },
+     {
+      "afirmacao": "IPCA projetado em 5,17% para 2026 pressiona custos de construção.",
+      "evidencia": "E11",
+      "citacao": "Focus (mediana) IPCA: 2026 5,17; 2027 5,19; Mudança em 4 semanas (2026) -0,05"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Volatilidade anual de 50,2% e queda máxima de 39,9% em 3 anos indicam risco alto.",
+      "evidencia": "E46",
+      "citacao": "Vol anual 50,2%; Beta 1,30; Queda máx. (3 anos) -39,9%"
+     },
+     {
+      "afirmacao": "Beta de 1,30 amplifica o efeito de um ciclo de juros desfavorável.",
+      "evidencia": "E46",
+      "citacao": "Beta 1,30"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.65,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "LEVE3",
+    "tese": [
+     {
+      "afirmacao": "ROE de 59,9% com P/L de 6,70 e DY 12m de 8,6%.",
+      "evidencia": "E47",
+      "citacao": "P/L 6,70; P/VP 4,02; ROE 59,9%; Margem líquida 12,5%; Dív. liq./EBITDA 0,84; DY 12m 8,6%"
+     },
+     {
+      "afirmacao": "Queda máxima de 24,0% em 3 anos com beta de 0,77.",
+      "evidencia": "E47",
+      "citacao": "Beta 0,77; Queda máx. (3 anos) -24,0%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Juros médios do crédito de 32,93% a.a. encarecem o financiamento de veículos e reduzem a produção.",
+      "evidencia": "E8",
+      "citacao": "Juros médios do crédito (% a.a.) em 01/10/2026: 32,93 (BCB SGS)"
+     },
+     {
+      "afirmacao": "Selic de 13,75% a.a. mantém a cadeia automotiva com demanda fraca.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 limita a produção industrial.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Retorno de 4,5% em 12 meses, bem abaixo do necessário para justificar o risco.",
+      "evidencia": "E47",
+      "citacao": "Retorno 12m 4,5%"
+     },
+     {
+      "afirmacao": "P/VP de 4,02 exige manutenção de ROE excepcional.",
+      "evidencia": "E47",
+      "citacao": "P/VP 4,02"
+     }
+    ],
+    "postura": "neutra",
+    "confianca": 0.48,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "LOGG3",
+    "tese": [
+     {
+      "afirmacao": "P/VP de 0,54 e DY 12m de 31,3% configuram desconto profundo com retorno de caixa alto.",
+      "evidencia": "E48",
+      "citacao": "P/L 5,04; P/VP 0,54; ROE 10,6%; Margem líquida 150,7%; Dív. liq./EBITDA 3,58; DY 12m 31,3%"
+     },
+     {
+      "afirmacao": "P/L de 5,04 com ROE de 10,6%, combinação barata para o setor logístico.",
+      "evidencia": "E48",
+      "citacao": "P/L 5,04; P/VP 0,54; ROE 10,6%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. eleva o custo da dívida e o desconto dos fluxos de galpões.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz a demanda por espaço logístico.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     },
+     {
+      "afirmacao": "IPCA projetado em 5,17% para 2026 pressiona custos de operação dos imóveis.",
+      "evidencia": "E11",
+      "citacao": "Focus (mediana) IPCA: 2026 5,17; 2027 5,19; Mudança em 4 semanas (2026) -0,05"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Dívida líquida/EBITDA de 3,58 é alta em ambiente de juros elevados.",
+      "evidencia": "E48",
+      "citacao": "Dív. liq./EBITDA 3,58"
+     },
+     {
+      "afirmacao": "Margem líquida de 150,7% sugere resultado não recorrente, como venda de ativo.",
+      "evidencia": "E48",
+      "citacao": "Margem líquida 150,7%"
+     },
+     {
+      "afirmacao": "Volatilidade de 46,3% e queda máxima de 36,7% em 3 anos.",
+      "evidencia": "E48",
+      "citacao": "Vol anual 46,3%; Beta 1,27; Queda máx. (3 anos) -36,7%"
+     }
+    ],
+    "postura": "neutra",
+    "confianca": 0.5,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "MILS3",
+    "tese": [
+     {
+      "afirmacao": "P/L de 7,32 com ROE de 25,4% e dívida líquida/EBITDA de 1,07.",
+      "evidencia": "E49",
+      "citacao": "P/L 7,32; P/VP 1,86; ROE 25,4%; Margem líquida 26,7%; Dív. liq./EBITDA 1,07"
+     },
+     {
+      "afirmacao": "Retorno de 37,0% em 12 meses com volatilidade anual de 25,4%.",
+      "evidencia": "E49",
+      "citacao": "Retorno 12m 37,0%; Vol anual 25,4%; Beta 0,39; Queda máx. (3 anos) -38,4%"
+     },
+     {
+      "afirmacao": "Deliberação do CADE sobre a compra de controle da Mills é evento societário relevante.",
+      "evidencia": "E141",
+      "citacao": "MILS3 Fato Relevante em 10/11/2026: Deliberação do CADE acerca da compra de controle da Mills; tom Jev: unclear"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. encarece o investimento em frota e a renovação de equipamentos.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz a demanda por locação de equipamentos industriais.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     },
+     {
+      "afirmacao": "Atividade medida pelo IBC-Br em -0,01% em 12 meses indica economia estagnada.",
+      "evidencia": "E4",
+      "citacao": "IBC-Br: atividade em 12 meses (%) em 01/09/2026: -0,01 (BCB SGS)"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Queda máxima de 38,4% em 3 anos mostra que o papel sofre em ciclos de baixa.",
+      "evidencia": "E49",
+      "citacao": "Queda máx. (3 anos) -38,4%"
+     },
+     {
+      "afirmacao": "Desfecho da deliberação do CADE sobre a compra de controle é incerto.",
+      "evidencia": "E141",
+      "citacao": "Deliberação do CADE acerca da compra de controle da Mills"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.6,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "MLAS3",
+    "tese": [
+     {
+      "afirmacao": "P/VP de 0,56 e P/L de 5,47, com dívida líquida/EBITDA de -1,76 (caixa líquido).",
+      "evidencia": "E50",
+      "citacao": "P/L 5,47; P/VP 0,56; ROE 10,2%; Margem líquida 8,7%; Dív. liq./EBITDA -1,76"
+     },
+     {
+      "afirmacao": "Retorno de 117,9% em 12 meses, a maior da carteira.",
+      "evidencia": "E50",
+      "citacao": "Retorno 12m 117,9%; Vol anual 62,8%; Beta 1,27; Queda máx. (3 anos) -65,8%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Juros médios do crédito de 32,93% a.a. encarecem o consumo de eletrônicos financiado.",
+      "evidencia": "E8",
+      "citacao": "Juros médios do crédito (% a.a.) em 01/10/2026: 32,93 (BCB SGS)"
+     },
+     {
+      "afirmacao": "Selic de 13,75% a.a. mantém o capital de giro caro para uma empresa em recuperação.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "Câmbio projetado em 5,60 para 2026 encareceria insumos e produtos importados.",
+      "evidencia": "E13",
+      "citacao": "Focus (mediana) Câmbio: 2026 5,60; 2027 5,50; Mudança em 4 semanas (2026) 0,26"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Volatilidade anual de 62,8% e queda máxima de 65,8% em 3 anos, o maior risco de preço do grupo.",
+      "evidencia": "E50",
+      "citacao": "Vol anual 62,8%; Beta 1,27; Queda máx. (3 anos) -65,8%"
+     },
+     {
+      "afirmacao": "DY 12m de apenas 3,6% não compensa a oscilação.",
+      "evidencia": "E50",
+      "citacao": "DY 12m 3,6%"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.55,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "PETR4",
+    "tese": [
+     {
+      "afirmacao": "P/L de 4,11 com ROE de 27,8% e dívida líquida/EBITDA de 1,03, combinação de barato com rentabilidade alta.",
+      "evidencia": "E51",
+      "citacao": "P/L 4,11; P/VP 1,14; ROE 27,8%; Margem líquida 23,8%; Dív. liq./EBITDA 1,03"
+     },
+     {
+      "afirmacao": "DY 12m de 8,2% com retorno de 39,2% em 12 meses.",
+      "evidencia": "E51",
+      "citacao": "Retorno 12m 39,2%; Vol anual 31,9%; Beta 0,50; Queda máx. (3 anos) -32,1%; P/L 4,11; P/VP 1,14; ROE 27,8%; Margem líquida 23,8%; Dív. liq./EBITDA 1,03; DY 12m 8,2%"
+     },
+     {
+      "afirmacao": "Nenhum fato relevante ou comunicado ao mercado na CVM nos últimos 90 dias.",
+      "evidencia": "E183",
+      "citacao": "PETR4: nenhum fato relevante ou comunicado ao mercado na CVM nos últimos 90 dias"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Câmbio projetado em 5,50 para 2027 reduziria a receita em reais das exportações.",
+      "evidencia": "E13",
+      "citacao": "Focus (mediana) Câmbio: 2026 5,60; 2027 5,50; Mudança em 4 semanas (2026) 0,26"
+     },
+     {
+      "afirmacao": "Selic de 13,75% a.a. eleva o custo de capital e o desconto dos fluxos de longo prazo.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz a demanda doméstica por combustíveis.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Beta de 0,50 e margem líquida de 23,8% não eliminam o risco de choque do petróleo.",
+      "evidencia": "E51",
+      "citacao": "Beta 0,50; Queda máx. (3 anos) -32,1%; P/L 4,11; P/VP 1,14; ROE 27,8%; Margem líquida 23,8%"
+     },
+     {
+      "afirmacao": "Queda máxima de 32,1% em 3 anos mostra que o papel sofre correções fortes.",
+      "evidencia": "E51",
+      "citacao": "Queda máx. (3 anos) -32,1%"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.7,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "PSSA3",
+    "tese": [
+     {
+      "afirmacao": "Queda máxima de 23,8% em 3 anos com beta de 0,65.",
+      "evidencia": "E1005",
+      "citacao": "Beta 0,65; Queda máx. (3 anos) -23,8%"
+     },
+     {
+      "afirmacao": "DY 12m de 5,3% com volatilidade anual de 27,7%.",
+      "evidencia": "E1005",
+      "citacao": "Vol anual 27,7%; Beta 0,65; Queda máx. (3 anos) -23,8%; DY 12m 5,3%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. deixa a renda fixa competitiva frente a uma seguradora de provento baixo.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 limita o crescimento de prêmios.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     },
+     {
+      "afirmacao": "Crédito concedido crescendo 1,77% em 12 meses restringe seguros ligados a financiamento.",
+      "evidencia": "E7",
+      "citacao": "Crédito concedido: variação em 12 meses (%) em 01/10/2026: 1,77 (BCB SGS)"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Retorno de 0,8% em 12 meses, o pior desempenho entre as ações do plano.",
+      "evidencia": "E1005",
+      "citacao": "Retorno 12m 0,8%"
+     },
+     {
+      "afirmacao": "Fato relevante registra modificação de projeções divulgadas.",
+      "evidencia": "E148",
+      "citacao": "PSSA3 Fato Relevante em 05/11/2026: Modificação de Projeções Divulgadas; tom Jev: unclear"
+     }
+    ],
+    "postura": "neutra",
+    "confianca": 0.45,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "SAUD3",
+    "tese": [
+     {
+      "afirmacao": "Retorno de 43,6% em 12 meses com queda máxima de 21,2% em 3 anos.",
+      "evidencia": "E53",
+      "citacao": "Retorno 12m 43,6%; Vol anual 41,5%; Beta 0,84; Queda máx. (3 anos) -21,2%"
+     },
+     {
+      "afirmacao": "Dívida líquida/EBITDA de -5,69, ou seja, caixa líquido elevado.",
+      "evidencia": "E53",
+      "citacao": "Dív. liq./EBITDA -5,69"
+     },
+     {
+      "afirmacao": "Atlântica Hospitais e Fleury criam rede de clínicas oncológicas, com tom positivo.",
+      "evidencia": "E153",
+      "citacao": "SAUD3 Comunicado ao Mercado em 10/11/2026: Atlântica Hospitais e Fleury criam rede de clínicas oncológicas; tom Jev: good"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. eleva o custo de capital de projetos hospitalares.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "IPCA projetado em 5,17% para 2026 pressiona custos médicos e de insumos.",
+      "evidencia": "E11",
+      "citacao": "Focus (mediana) IPCA: 2026 5,17; 2027 5,19; Mudança em 4 semanas (2026) -0,05"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz a base de beneficiários de planos de saúde.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "P/L de 22,03 com ROE de 10,6% embute expectativa de crescimento exigente.",
+      "evidencia": "E53",
+      "citacao": "P/L 22,03; P/VP 2,35; ROE 10,6%; Margem líquida 9,8%"
+     },
+     {
+      "afirmacao": "Fato relevante sobre indicação para cargo de ministro de Estado da Fazenda adiciona incerteza.",
+      "evidencia": "E152",
+      "citacao": "SAUD3 Fato Relevante em 27/11/2026: Indicação para o Cargo de Ministro de Estado da Fazenda; tom Jev: unclear"
+     }
+    ],
+    "postura": "neutra",
+    "confianca": 0.45,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "UGPA3",
+    "tese": [
+     {
+      "afirmacao": "P/L de 6,61 com ROE de 27,7% e DY 12m de 11,1%.",
+      "evidencia": "E54",
+      "citacao": "P/L 6,61; P/VP 1,83; ROE 27,7%; Margem líquida 3,3%; Dív. liq./EBITDA 1,15; DY 12m 11,1%"
+     },
+     {
+      "afirmacao": "Retorno de 59,3% em 12 meses com dívida líquida/EBITDA de 1,15.",
+      "evidencia": "E54",
+      "citacao": "Retorno 12m 59,3%; Vol anual 32,0%; Beta 0,72; Queda máx. (3 anos) -48,9%; P/L 6,61; P/VP 1,83; ROE 27,7%; Margem líquida 3,3%; Dív. liq./EBITDA 1,15; DY 12m 11,1%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. mantém caro o capital de giro de uma distribuidora de combustíveis.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz o volume de combustíveis vendido.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     },
+     {
+      "afirmacao": "Câmbio projetado em 5,60 para 2026 encareceria o combustível importado.",
+      "evidencia": "E13",
+      "citacao": "Focus (mediana) Câmbio: 2026 5,60; 2027 5,50; Mudança em 4 semanas (2026) 0,26"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Margem líquida de 3,3% deixa pouca folga para erros de preço ou de demanda.",
+      "evidencia": "E54",
+      "citacao": "Margem líquida 3,3%"
+     },
+     {
+      "afirmacao": "Queda máxima de 48,9% em 3 anos mostra drawdown severo em ciclos de baixa.",
+      "evidencia": "E54",
+      "citacao": "Queda máx. (3 anos) -48,9%"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.65,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "VALE3",
+    "tese": [
+     {
+      "afirmacao": "P/VP de 1,20 e DY 12m de 7,3%, com dívida líquida/EBITDA de 1,55.",
+      "evidencia": "E55",
+      "citacao": "P/L 107,21; P/VP 1,20; ROE 1,1%; Margem líquida 1,0%; Dív. liq./EBITDA 1,55; DY 12m 7,3%"
+     },
+     {
+      "afirmacao": "Retomada parcial de operações na mina de Viga, com tom positivo.",
+      "evidencia": "E162",
+      "citacao": "VALE3 Comunicado ao Mercado em 23/11/2026: Vale informa sobre retomada parcial de operações na mina de Viga; tom Jev: good"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 indica demanda fraca por matérias-primas.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     },
+     {
+      "afirmacao": "Câmbio projetado em 5,50 para 2027 reduziria a receita em reais das exportações.",
+      "evidencia": "E13",
+      "citacao": "Focus (mediana) Câmbio: 2026 5,60; 2027 5,50; Mudança em 4 semanas (2026) 0,26"
+     },
+     {
+      "afirmacao": "Selic de 13,75% a.a. mantém alto o custo de oportunidade de uma tese sem lucro corrente.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "P/L de 107,21 e ROE de 1,1% indicam colapso de lucros.",
+      "evidencia": "E55",
+      "citacao": "P/L 107,21; P/VP 1,20; ROE 1,1%; Margem líquida 1,0%"
+     },
+     {
+      "afirmacao": "Retorno de -5,8% em 12 meses, o único negativo relevante do grupo.",
+      "evidencia": "E55",
+      "citacao": "Retorno 12m -5,8%"
+     }
+    ],
+    "postura": "desfavoravel",
+    "confianca": 0.6,
+    "nao_confirmadas": []
+   },
+   {
+    "ticker": "VBBR3",
+    "tese": [
+     {
+      "afirmacao": "P/L de 5,78 com ROE de 28,0% e dívida líquida/EBITDA de 1,18.",
+      "evidencia": "E56",
+      "citacao": "P/L 5,78; P/VP 1,62; ROE 28,0%; Margem líquida 3,3%; Dív. liq./EBITDA 1,18"
+     },
+     {
+      "afirmacao": "Retorno de 41,9% em 12 meses com DY 12m de 3,1%.",
+      "evidencia": "E56",
+      "citacao": "Retorno 12m 41,9%; Vol anual 32,3%; Beta 0,80; Queda máx. (3 anos) -37,5%; P/L 5,78; P/VP 1,62; ROE 28,0%; Margem líquida 3,3%; Dív. liq./EBITDA 1,18; DY 12m 3,1%"
+     }
+    ],
+    "contra_tese_macro": [
+     {
+      "afirmacao": "Selic de 13,75% a.a. encarece o capital de giro de distribuição de combustíveis.",
+      "evidencia": "E1",
+      "citacao": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+     },
+     {
+      "afirmacao": "PIB projetado em 0,90% para 2027 reduz o volume vendido.",
+      "evidencia": "E12",
+      "citacao": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+     },
+     {
+      "afirmacao": "Câmbio projetado em 5,60 para 2026 encareceria combustível importado.",
+      "evidencia": "E13",
+      "citacao": "Focus (mediana) Câmbio: 2026 5,60; 2027 5,50; Mudança em 4 semanas (2026) 0,26"
+     }
+    ],
+    "riscos": [
+     {
+      "afirmacao": "Margem líquida de 3,3% deixa a operação muito sensível a preço e câmbio.",
+      "evidencia": "E56",
+      "citacao": "Margem líquida 3,3%"
+     },
+     {
+      "afirmacao": "DY 12m de 3,1% é baixo para quem espera renda.",
+      "evidencia": "E56",
+      "citacao": "DY 12m 3,1%"
+     }
+    ],
+    "postura": "favoravel",
+    "confianca": 0.6,
+    "nao_confirmadas": []
+   }
+  ],
+  "ranking": [
+   "PETR4",
+   "UGPA3",
+   "JHSF3",
+   "INTB3",
+   "VBBR3",
+   "MILS3",
+   "ITSA4",
+   "BBSE3",
+   "FIQE3",
+   "MLAS3",
+   "ALLD3",
+   "ALOS3",
+   "CPLE3",
+   "LOGG3",
+   "CXSE3",
+   "LEVE3",
+   "PSSA3",
+   "SAUD3",
+   "BMGB4",
+   "BRAP4",
+   "VALE3"
+  ],
+  "limitacoes": [
+   "Para bancos e seguradoras, as evidências de mercado não trazem múltiplos de lucro, preço sobre valor patrimonial nem retorno sobre patrimônio, o que reduz a confiança do veredito.",
+   "Não há demonstrações financeiras detalhadas nem dados de fluxo de caixa, alavancagem bruta e qualidade de crédito por companhia.",
+   "Notícias e publicações de rede social não foram tratadas como fato e não sustentam nenhuma conclusão.",
+   "A análise reflete a data do parecer e não incorpora preço-alvo, prêmio de risco numérico ou previsão de retorno."
+  ],
+  "nao_confirmadas": []
+ },
+ "cores": {
+  "ALLD3": "verde",
+  "ALOS3": "verde",
+  "BBSE3": "verde",
+  "BMGB4": "amarelo",
+  "BRAP4": "vermelho",
+  "CPLE3": "verde",
+  "CXSE3": "amarelo",
+  "FIQE3": "verde",
+  "INTB3": "verde",
+  "ITSA4": "verde",
+  "JHSF3": "verde",
+  "LEVE3": "amarelo",
+  "LOGG3": "amarelo",
+  "MILS3": "verde",
+  "MLAS3": "verde",
+  "PETR4": "verde",
+  "PSSA3": "amarelo",
+  "SAUD3": "amarelo",
+  "UGPA3": "verde",
+  "VALE3": "vermelho",
+  "VBBR3": "verde"
+ },
+ "descartes": [],
+ "chamadas": [
+  "metricas_da_acao",
+  "metricas_da_acao",
+  "metricas_da_acao",
+  "metricas_da_acao",
+  "metricas_da_acao"
+ ],
+ "uso": {
+  "requisicoes": 2,
+  "entrada": 42944,
+  "saida": 38917,
+  "custo_usd": 0.025765
+ },
+ "evidencias_citadas": {
+  "E1": {
+   "id": "E1",
+   "classe": "bcb",
+   "data": "2026-12-02",
+   "texto": "Selic meta: 13,75% a.a. (BCB SGS 432)"
+  },
+  "E10": {
+   "id": "E10",
+   "classe": "bcb",
+   "data": "2026-11-27",
+   "texto": "Focus (mediana) Selic: 2026 13,75; 2027 13,00; Mudança em 4 semanas (2026) 0,25"
+  },
+  "E1001": {
+   "id": "E1001",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "BMGB4 (Banco BMG, Financeiro): Preço (R$) 5,20; Retorno 12m 34,3%; Vol anual 39,7%; Beta 0,91; Queda máx. (3 anos) -33,6%; DY 12m 9,4%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E1004": {
+   "id": "E1004",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "ITSA4 (Itaúsa, Financeiro): Preço (R$) 13,95; Retorno 12m 31,8%; Vol anual 32,0%; Beta 1,10; Queda máx. (3 anos) -24,9%; DY 12m 9,0%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E1005": {
+   "id": "E1005",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "PSSA3 (Porto Seguro, Financeiro): Preço (R$) 44,43; Retorno 12m 0,8%; Vol anual 27,7%; Beta 0,65; Queda máx. (3 anos) -23,8%; DY 12m 5,3%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E101": {
+   "id": "E101",
+   "classe": "cvm",
+   "data": "2026-11-12",
+   "texto": "CXSE3 Comunicado ao Mercado em 12/11/2026: Incidente de segurança cibernética; tom Jev: bad"
+  },
+  "E105": {
+   "id": "E105",
+   "classe": "cvm",
+   "data": "2026-10-16",
+   "texto": "CXSE3 Fato Relevante em 16/10/2026: Rescisão do Contrato de Distribuição no Banco Pan; tom Jev: sem nota"
+  },
+  "E108": {
+   "id": "E108",
+   "classe": "cvm",
+   "data": "2026-11-23",
+   "texto": "FIQE3 Fato Relevante em 23/11/2026: Termo de Compromisso e Adesão  à Oferta Pública de Aquisição de Ações; tom Jev: good"
+  },
+  "E109": {
+   "id": "E109",
+   "classe": "cvm",
+   "data": "2026-11-19",
+   "texto": "FIQE3 Fato Relevante em 19/11/2026: Nova Suspensão dos Trabalhos da Assembleia Especial; tom Jev: bad"
+  },
+  "E11": {
+   "id": "E11",
+   "classe": "bcb",
+   "data": "2026-11-27",
+   "texto": "Focus (mediana) IPCA: 2026 5,17; 2027 5,19; Mudança em 4 semanas (2026) -0,05"
+  },
+  "E12": {
+   "id": "E12",
+   "classe": "bcb",
+   "data": "2026-11-27",
+   "texto": "Focus (mediana) PIB Total: 2026 1,70; 2027 0,90; Mudança em 4 semanas (2026) -0,07"
+  },
+  "E122": {
+   "id": "E122",
+   "classe": "cvm",
+   "data": "2026-11-03",
+   "texto": "JHSF3 Comunicado ao Mercado em 03/11/2026: Inauguração da primeira loja da Loro Piana na América Latina; tom Jev: good"
+  },
+  "E13": {
+   "id": "E13",
+   "classe": "bcb",
+   "data": "2026-11-27",
+   "texto": "Focus (mediana) Câmbio: 2026 5,60; 2027 5,50; Mudança em 4 semanas (2026) 0,26"
+  },
+  "E141": {
+   "id": "E141",
+   "classe": "cvm",
+   "data": "2026-11-10",
+   "texto": "MILS3 Fato Relevante em 10/11/2026: Deliberação do CADE acerca da compra de controle da Mills; tom Jev: unclear"
+  },
+  "E148": {
+   "id": "E148",
+   "classe": "cvm",
+   "data": "2026-11-05",
+   "texto": "PSSA3 Fato Relevante em 05/11/2026: Modificação de Projeções Divulgadas; tom Jev: unclear"
+  },
+  "E152": {
+   "id": "E152",
+   "classe": "cvm",
+   "data": "2026-11-27",
+   "texto": "SAUD3 Fato Relevante em 27/11/2026: Indicação para o Cargo de Ministro de Estado da Fazenda; tom Jev: unclear"
+  },
+  "E153": {
+   "id": "E153",
+   "classe": "cvm",
+   "data": "2026-11-10",
+   "texto": "SAUD3 Comunicado ao Mercado em 10/11/2026: Atlântica Hospitais e Fleury criam rede de clínicas oncológicas; tom Jev: good"
+  },
+  "E162": {
+   "id": "E162",
+   "classe": "cvm",
+   "data": "2026-11-23",
+   "texto": "VALE3 Comunicado ao Mercado em 23/11/2026: Vale informa sobre retomada parcial de operações na mina de Viga; tom Jev: good"
+  },
+  "E181": {
+   "id": "E181",
+   "classe": "cvm",
+   "data": "2026-10-27",
+   "texto": "BRAP4: nenhum fato relevante ou comunicado ao mercado na CVM nos últimos 90 dias"
+  },
+  "E183": {
+   "id": "E183",
+   "classe": "cvm",
+   "data": "2026-10-27",
+   "texto": "PETR4: nenhum fato relevante ou comunicado ao mercado na CVM nos últimos 90 dias"
+  },
+  "E184": {
+   "id": "E184",
+   "classe": "cvm",
+   "data": "2026-10-27",
+   "texto": "ALLD3 semáforo: amarelo (neutro (1 fato pontuado))"
+  },
+  "E185": {
+   "id": "E185",
+   "classe": "cvm",
+   "data": "2026-10-27",
+   "texto": "ALOS3 semáforo: amarelo (neutro (4 fatos pontuados))"
+  },
+  "E189": {
+   "id": "E189",
+   "classe": "cvm",
+   "data": "2026-10-27",
+   "texto": "CPLE3 semáforo: vermelho (03/11 FR 07/26 - Deslistagem das Ações da Latibex)"
+  },
+  "E190": {
+   "id": "E190",
+   "classe": "cvm",
+   "data": "2026-10-27",
+   "texto": "CXSE3 semáforo: amarelo (neutro (4 fatos pontuados))"
+  },
+  "E193": {
+   "id": "E193",
+   "classe": "cvm",
+   "data": "2026-10-27",
+   "texto": "ITSA4 semáforo: amarelo (sem fato pontuado)"
+  },
+  "E36": {
+   "id": "E36",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "ALLD3 (Allied, Consumo Cíclico): Preço (R$) 8,27; Retorno 12m 16,9%; Vol anual 53,1%; Beta 1,08; Queda máx. (3 anos) -46,2%; P/L 5,44; P/VP 0,45; ROE 8,3%; Margem líquida 2,4%; Dív. líq./EBITDA -0,86; DY 12m 14,8%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E37": {
+   "id": "E37",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "ALOS3 (Allos, Financeiro): Preço (R$) 28,71; Retorno 12m 16,6%; Vol anual 39,9%; Beta 1,33; Queda máx. (3 anos) -33,9%; P/L 13,47; P/VP 1,17; ROE 8,6%; Margem líquida 37,3%; Dív. líq./EBITDA -1,21; DY 12m 12,0%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E38": {
+   "id": "E38",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "BBSE3 (BB Seguridade, Financeiro): Preço (R$) 36,81; Retorno 12m 24,2%; Vol anual 23,3%; Beta 0,39; Queda máx. (3 anos) -21,8%; DY 12m 12,9%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E4": {
+   "id": "E4",
+   "classe": "bcb",
+   "data": "2026-09-01",
+   "texto": "IBC-Br: atividade em 12 meses (%) em 01/09/2026: -0,01 (BCB SGS)"
+  },
+  "E40": {
+   "id": "E40",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "BRAP4 (Bradespar, Financeiro): Preço (R$) 16,50; Retorno 12m -0,5%; Vol anual 29,6%; Beta 0,54; Queda máx. (3 anos) -35,7%; P/L 20,63; P/VP 0,78; ROE 3,8%; Dív. líq./EBITDA -2,16; DY 12m 11,1%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E41": {
+   "id": "E41",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "CPLE3 (Copel, Utilidade Pública): Preço (R$) 15,87; Retorno 12m 31,9%; Vol anual 30,3%; Beta 0,95; Queda máx. (3 anos) -20,3%; P/L 14,28; P/VP 1,98; ROE 13,8%; Margem líquida 12,2%; Dív. líq./EBITDA 2,65; DY 12m 9,1%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E42": {
+   "id": "E42",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "CXSE3 (Caixa Seguridade, Financeiro): Preço (R$) 20,04; Retorno 12m 34,6%; Vol anual 24,5%; Beta 0,44; Queda máx. (3 anos) -18,8%; DY 12m 7,5%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E43": {
+   "id": "E43",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "FIQE3 (Unifique, Telecomunicações): Preço (R$) 6,90; Retorno 12m 62,0%; Vol anual 46,4%; Beta 0,95; Queda máx. (3 anos) -44,0%; P/L 11,85; P/VP 2,14; ROE 18,1%; Margem líquida 16,7%; Dív. líq./EBITDA 0,52; DY 12m 12,3%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E44": {
+   "id": "E44",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "INTB3 (Intelbras, Tecnologia da Informação): Preço (R$) 16,64; Retorno 12m 39,8%; Vol anual 54,9%; Beta 1,40; Queda máx. (3 anos) -53,8%; P/L 8,87; P/VP 1,65; ROE 18,6%; Margem líquida 13,6%; Dív. líq./EBITDA -1,01; DY 12m 9,9%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E46": {
+   "id": "E46",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "JHSF3 (JHSF, Consumo Cíclico): Preço (R$) 10,62; Retorno 12m 56,3%; Vol anual 50,2%; Beta 1,30; Queda máx. (3 anos) -39,9%; P/L 3,42; P/VP 0,93; ROE 27,2%; Margem líquida 48,3%; Dív. líq./EBITDA 0,95; DY 12m 8,0%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E47": {
+   "id": "E47",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "LEVE3 (Mahle Metal Leve, Bens Industriais): Preço (R$) 32,66; Retorno 12m 4,5%; Vol anual 30,1%; Beta 0,77; Queda máx. (3 anos) -24,0%; P/L 6,70; P/VP 4,02; ROE 59,9%; Margem líquida 12,5%; Dív. líq./EBITDA 0,84; DY 12m 8,6%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E48": {
+   "id": "E48",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "LOGG3 (LOG CP, Consumo Cíclico): Preço (R$) 21,71; Retorno 12m 21,5%; Vol anual 46,3%; Beta 1,27; Queda máx. (3 anos) -36,7%; P/L 5,04; P/VP 0,54; ROE 10,6%; Margem líquida 150,7%; Dív. líq./EBITDA 3,58; DY 12m 31,3%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E49": {
+   "id": "E49",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "MILS3 (Mills, Bens Industriais): Preço (R$) 16,57; Retorno 12m 37,0%; Vol anual 25,4%; Beta 0,39; Queda máx. (3 anos) -38,4%; P/L 7,32; P/VP 1,86; ROE 25,4%; Margem líquida 26,7%; Dív. líq./EBITDA 1,07; DY 12m 4,9%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E50": {
+   "id": "E50",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "MLAS3 (MULTILASER, Tecnologia da Informação): Preço (R$) 2,44; Retorno 12m 117,9%; Vol anual 62,8%; Beta 1,27; Queda máx. (3 anos) -65,8%; P/L 5,47; P/VP 0,56; ROE 10,2%; Margem líquida 8,7%; Dív. líq./EBITDA -1,76; DY 12m 3,6%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E51": {
+   "id": "E51",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "PETR4 (Petrobras, Petróleo, Gás e Biocombustíveis): Preço (R$) 41,79; Retorno 12m 39,2%; Vol anual 31,9%; Beta 0,50; Queda máx. (3 anos) -32,1%; P/L 4,11; P/VP 1,14; ROE 27,8%; Margem líquida 23,8%; Dív. líq./EBITDA 1,03; DY 12m 8,2%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E53": {
+   "id": "E53",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "SAUD3 (BRADSAUDE, Saúde): Preço (R$) 15,64; Retorno 12m 43,6%; Vol anual 41,5%; Beta 0,84; Queda máx. (3 anos) -21,2%; P/L 22,03; P/VP 2,35; ROE 10,6%; Margem líquida 9,8%; Dív. líq./EBITDA -5,69; DY 12m 5,6%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E54": {
+   "id": "E54",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "UGPA3 (Ultrapar, Petróleo, Gás e Biocombustíveis): Preço (R$) 31,45; Retorno 12m 59,3%; Vol anual 32,0%; Beta 0,72; Queda máx. (3 anos) -48,9%; P/L 6,61; P/VP 1,83; ROE 27,7%; Margem líquida 3,3%; Dív. líq./EBITDA 1,15; DY 12m 11,1%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E55": {
+   "id": "E55",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "VALE3 (Vale, Materiais Básicos): Preço (R$) 57,09; Retorno 12m -5,8%; Vol anual 29,6%; Beta 0,42; Queda máx. (3 anos) -37,3%; P/L 107,21; P/VP 1,20; ROE 1,1%; Margem líquida 1,0%; Dív. líq./EBITDA 1,55; DY 12m 7,3%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E56": {
+   "id": "E56",
+   "classe": "mercado",
+   "data": "2026-12-01",
+   "texto": "VBBR3 (Vibra Energia, Petróleo, Gás e Biocombustíveis): Preço (R$) 32,84; Retorno 12m 41,9%; Vol anual 32,3%; Beta 0,80; Queda máx. (3 anos) -37,5%; P/L 5,78; P/VP 1,62; ROE 28,0%; Margem líquida 3,3%; Dív. líq./EBITDA 1,18; DY 12m 3,1%; Fechamento de 01/12/2026; Balanço de 30/09/2026"
+  },
+  "E68": {
+   "id": "E68",
+   "classe": "cvm",
+   "data": "2026-11-05",
+   "texto": "ALOS3 Fato Relevante em 05/11/2026: Projeção gerencial de dividendos / JCP para o ano de 2027; tom Jev: unclear"
+  },
+  "E7": {
+   "id": "E7",
+   "classe": "bcb",
+   "data": "2026-10-01",
+   "texto": "Crédito concedido: variação em 12 meses (%) em 01/10/2026: 1,77 (BCB SGS)"
+  },
+  "E70": {
+   "id": "E70",
+   "classe": "cvm",
+   "data": "2026-10-23",
+   "texto": "ALOS3 Fato Relevante em 23/10/2026: Atualizações sobre o Kinea ALLOS Malls FII e a venda de participações em Shoppings da ALLOS; tom Jev: unclear"
+  },
+  "E79": {
+   "id": "E79",
+   "classe": "cvm",
+   "data": "2026-11-03",
+   "texto": "BBSE3 Fato Relevante em 03/11/2026: Modificação de Projeções Divulgadas; tom Jev: unclear"
+  },
+  "E8": {
+   "id": "E8",
+   "classe": "bcb",
+   "data": "2026-10-01",
+   "texto": "Juros médios do crédito (% a.a.) em 01/10/2026: 32,93 (BCB SGS)"
+  },
+  "E80": {
+   "id": "E80",
+   "classe": "cvm",
+   "data": "2026-10-23",
+   "texto": "BBSE3 Fato Relevante em 23/10/2026: Renúncia membro do Conselho de Administração e CTPR; tom Jev: unclear"
+  },
+  "E87": {
+   "id": "E87",
+   "classe": "cvm",
+   "data": "2026-11-05",
+   "texto": "BMGB4 Fato Relevante em 05/11/2026: Pagamento JCP 3T26; tom Jev: good"
+  },
+  "E89": {
+   "id": "E89",
+   "classe": "cvm",
+   "data": "2026-10-14",
+   "texto": "BMGB4 Comunicado ao Mercado em 14/10/2026: Revisão Perspectiva Rating Moodys Local; tom Jev: sem nota"
+  },
+  "E9": {
+   "id": "E9",
+   "classe": "bcb",
+   "data": "2026-10-01",
+   "texto": "Inadimplência do crédito (%) em 01/10/2026: 5,10 (BCB SGS)"
+  },
+  "E93": {
+   "id": "E93",
+   "classe": "cvm",
+   "data": "2026-11-19",
+   "texto": "CPLE3 Fato Relevante em 19/11/2026: CAPEX de R$ 21,1 bilhões para o ciclo 2027 - 2030; tom Jev: neutral"
+  }
+ }
+}

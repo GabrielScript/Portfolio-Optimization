@@ -4,6 +4,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
+# drl.ambiente is a gymnasium Env: skip where gymnasium is absent (the app venv and CI), run in `.venv-drl`
+pytest.importorskip("gymnasium")
+
 from drl import ambiente
 
 

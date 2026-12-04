@@ -704,3 +704,6 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-03T09:20:15,VBBR3,varredura_descartada,,,,,ibge-d1b33b22c162,"o número 2,8 do resumo não está nas citações",,,777.0,384.0,105.0,0.0001231,
 2026-12-03T09:20:15,VBBR3,varredura,sem_evento,,,,ibge-d1b33b22c162,,"O único item novo é o dado macro de produção industrial do IBGE, sem relação direta com os fundamentos desta companhia. Nada no pacote compromete o valor da ação.",[],897.0,640.0,110.0,0.00010647,
 2026-12-03T19:20:08,,resumo,,,,,,,,,,,,,
+2026-12-04T18:05:57,VBBR3,varredura,sem_evento,,,,cvm-cd9473c7844f,,"O único item novo é um Comunicado ao Mercado sobre fato relevante comercial ligado a leilão de baterias, sem indício de impacto negativo sobre o valor da companhia. Divulgação rotineira, sem sinal de fraude, inadimplência ou perda de contrato relevante.",[],775,384.0,191.0,0.0001744,
+2026-12-04T18:05:57,VBBR3,juiz:d1.1,,,,0.2778211974843651,cvm-cd9473c7844f,,p_nova=0.6777,,176,,,3.52e-06,
+2026-12-04T18:05:57,VBBR3,juiz:d1-ultra,,,,0.8147146339527755,cvm-cd9473c7844f,,p_nova=0.8671,,176,,,7.392e-06,

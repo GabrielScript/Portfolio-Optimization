@@ -741,3 +741,6 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-07T19:00:06,MILS3,juiz:d1.1,,,,0.7429654329186192,cvm-a234ebfc1212,,p_nova=0.8382,,182,,,3.64e-06,
 2026-12-07T19:00:06,MILS3,juiz:d1-ultra,,,,0.8360373903688794,cvm-a234ebfc1212,,p_nova=0.8553,,182,,,7.644e-06,
 2026-12-07T19:00:06,,resumo,,,,,,,,,,,,,
+2026-12-07T19:58:42,VBBR3,varredura,sem_evento,,,,cvm-b0a474d6e74d,,"O único item novo é um comunicado ao mercado sobre a obtenção de grau de investimento pela Vibra na Fitch, informação positiva e rotineira. Nada compromete o valor da ação.",[],775,512.0,119.0,0.00011239,
+2026-12-07T19:58:42,VBBR3,juiz:d1.1,,,,0.31086484280139615,cvm-b0a474d6e74d,,p_nova=0.6046,,175,,,3.5e-06,
+2026-12-07T19:58:42,VBBR3,juiz:d1-ultra,,,,0.6439102066122557,cvm-b0a474d6e74d,,p_nova=0.8613,,175,,,7.35e-06,

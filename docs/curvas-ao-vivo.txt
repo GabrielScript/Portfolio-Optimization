@@ -1,11 +1,11 @@
-DESCRIPTIVE live rerun of attempt 51's loop to 30/11/2026 (not a reading, not a trial; the gate lines below mean nothing here). Lake exports from b3lake (sha256): {'universe_prices.parquet': '8673c0f2135bcef222b0ffb5a4b8910bf4a180f783649ef7694952341d776a23', 'universe_monthly.parquet': '045b671c1ccfc2843f72e6d87d7e10715b28b479b0a113045aa8913411ce5618', 'sectors.parquet': '34fe34cc5d8087ca82b94afdd9fb9ab4617cc85492f74f5f3f32cbd124421790', 'monthly_total_returns.parquet': '3c017d5616e46c6ef6502bb0d727fd4c6af76c05615ccffb23f0beccdcd1dc35', 'dividends.parquet': 'b31da16793c982398e529ff93526e597104fd56dc79daedf03a908b1732d4da9', 'cdi_daily.parquet': '09ebf336ae86b75f3d8340815012404ee4890259a62bd06da5a9583ee17e679e', 'fundamentals.parquet': '7207ddf162eed1a2df8fbe04b034b57f270abef2e031db49cf9e1a4103837449', 'market_caps.parquet': 'b5d94840714cdd8b4fc5db453b7c50057319910fd6d078c86ccc6b28db71405b', 'manifest.json': '366889eed8c22bd55fb1c72b899d684147570f87c4b9883b9fbdcf98d31383da'}
-Files (sha256): {'universe_prices.parquet': '8673c0f2135bcef222b0ffb5a4b8910bf4a180f783649ef7694952341d776a23', 'universe_monthly.parquet': '045b671c1ccfc2843f72e6d87d7e10715b28b479b0a113045aa8913411ce5618', 'sectors.parquet': '34fe34cc5d8087ca82b94afdd9fb9ab4617cc85492f74f5f3f32cbd124421790', 'monthly_total_returns.parquet': '3c017d5616e46c6ef6502bb0d727fd4c6af76c05615ccffb23f0beccdcd1dc35', 'dividends.parquet': 'b31da16793c982398e529ff93526e597104fd56dc79daedf03a908b1732d4da9', 'fundamentals.parquet': '7207ddf162eed1a2df8fbe04b034b57f270abef2e031db49cf9e1a4103837449', 'market_caps.parquet': 'b5d94840714cdd8b4fc5db453b7c50057319910fd6d078c86ccc6b28db71405b', 'cdi_daily.parquet': '09ebf336ae86b75f3d8340815012404ee4890259a62bd06da5a9583ee17e679e'}; arm Composto-crescimento; DSR N 209
+DESCRIPTIVE live rerun of attempt 51's loop to 07/12/2026 (not a reading, not a trial; the gate lines below mean nothing here). Lake exports from b3lake (sha256): {'universe_prices.parquet': 'b7f7511684a215e072592466891d27cc8df33c0ed2c14e4e90090cb879de020e', 'universe_monthly.parquet': '44b10effc4a4bbebca825c4aed92546686657c76fa0f5326fd36566e4fb7c89b', 'sectors.parquet': 'e3c4cc99bd4153dc7a3acc366babbde170b03a7ff53defa257eed46f76b5e9cc', 'monthly_total_returns.parquet': '8fe77fb0311cc9d9fd66a0f6af5924faa7c92671fadb338cd08da0159b4103c0', 'dividends.parquet': 'ff86801a6a67454c3947e80240f181601791eed89dc5359b7bdc79aeabb12585', 'cdi_daily.parquet': '03a64e820a981540d7d7ea01e6e1dde365857ac41ec1d7026f21e7f1d800e04d', 'fundamentals.parquet': '6f941f072b82df723bf733fce55d6fe6cc22d454c8d3f565d59bab1606c712f3', 'market_caps.parquet': 'd17280dade1fa88f7e956367c62125c8660294a98cb68f2e556ffc063f3551e9', 'manifest.json': 'b8f11503bb42634441f9b47ee91698080cb8848f2bf4a4e64d807d51bb5007b5'}
+Files (sha256): {'universe_prices.parquet': 'b7f7511684a215e072592466891d27cc8df33c0ed2c14e4e90090cb879de020e', 'universe_monthly.parquet': '44b10effc4a4bbebca825c4aed92546686657c76fa0f5326fd36566e4fb7c89b', 'sectors.parquet': 'e3c4cc99bd4153dc7a3acc366babbde170b03a7ff53defa257eed46f76b5e9cc', 'monthly_total_returns.parquet': '8fe77fb0311cc9d9fd66a0f6af5924faa7c92671fadb338cd08da0159b4103c0', 'dividends.parquet': 'ff86801a6a67454c3947e80240f181601791eed89dc5359b7bdc79aeabb12585', 'fundamentals.parquet': '6f941f072b82df723bf733fce55d6fe6cc22d454c8d3f565d59bab1606c712f3', 'market_caps.parquet': 'd17280dade1fa88f7e956367c62125c8660294a98cb68f2e556ffc063f3551e9', 'cdi_daily.parquet': '03a64e820a981540d7d7ea01e6e1dde365857ac41ec1d7026f21e7f1d800e04d'}; arm Composto-crescimento; DSR N 209
 
-=== Phase 0: 09/02/2010 to 30/11/2026; refusals 0 (Conservadora 0); annual turnover 2.98 (Conservadora 3.00) ===
+=== Phase 0: 09/02/2010 to 07/12/2026; refusals 0 (Conservadora 0); annual turnover 2.99 (Conservadora 3.00) ===
                                  Sharpe    IR  P aritmético  P log   DSR  MinTRL (anos)  CAGR    MDD  P[> Conservadora]
-Composto-crescimento              0.571 0.856         1.000  1.000 0.952          3.759 0.205 -0.415              0.967
-Conservadora (15, pesos iguais)   0.411 0.630         0.995  0.998 0.774          6.914 0.166 -0.407                NaN
-BOVA11                              NaN   NaN           NaN    NaN   NaN            NaN 0.063 -0.497                NaN
+Composto-crescimento              0.568 0.877         1.000  1.000 0.948          3.580 0.204 -0.415              0.974
+Conservadora (15, pesos iguais)   0.396 0.636         0.995  0.998 0.745          6.780 0.163 -0.407                NaN
+BOVA11                              NaN   NaN           NaN    NaN   NaN            NaN 0.059 -0.497                NaN
 Years beating BOVA11 and the Conservadora (reported, not a gate): 11 of 17 (65%)
       Composto-crescimento  Conservadora (15, pesos iguais)  BOVA11
 2010                 23.2%                            23.2%    6.8%
@@ -18,20 +18,20 @@ Years beating BOVA11 and the Conservadora (reported, not a gate): 11 of 17 (65%)
 2017                 38.6%                            50.8%   26.8%
 2018                 22.2%                            15.7%   14.6%
 2019                 57.3%                            49.9%   31.5%
-2020                 28.5%                             3.1%    3.1%
-2021                 21.7%                            13.6%  -12.1%
+2020                 30.0%                             3.1%    3.1%
+2021                 21.9%                            13.6%  -12.1%
 2022                  4.7%                            26.1%    5.1%
 2023                 36.2%                            22.9%   23.1%
-2024                  5.5%                            -7.7%  -10.1%
-2025                 44.1%                            31.5%   34.7%
-2026                 -4.1%                            -0.3%   11.4%
-(phase 0 done in 79 s)
+2024                  5.8%                            -7.7%  -10.1%
+2025                 42.0%                            31.5%   34.7%
+2026                 -5.1%                            -4.3%    5.3%
+(phase 0 done in 71 s)
 
-=== Phase 21: 12/03/2010 to 30/11/2026; refusals 0 (Conservadora 0); annual turnover 3.08 (Conservadora 2.96) ===
+=== Phase 21: 12/03/2010 to 07/12/2026; refusals 0 (Conservadora 0); annual turnover 3.10 (Conservadora 2.95) ===
                                  Sharpe    IR  P aritmético  P log   DSR  MinTRL (anos)  CAGR    MDD  P[> Conservadora]
-Composto-crescimento              0.515 0.806         0.999  1.000 0.946          4.239 0.192 -0.422              0.965
-Conservadora (15, pesos iguais)   0.357 0.599         0.992  0.997 0.781          7.658 0.155 -0.416                NaN
-BOVA11                              NaN   NaN           NaN    NaN   NaN            NaN 0.059 -0.497                NaN
+Composto-crescimento              0.494 0.796         0.999  1.000 0.957          4.341 0.187 -0.422              0.953
+Conservadora (15, pesos iguais)   0.344 0.609         0.993  0.997 0.833          7.423 0.152 -0.416                NaN
+BOVA11                              NaN   NaN           NaN    NaN   NaN            NaN 0.055 -0.497                NaN
 Years beating BOVA11 and the Conservadora (reported, not a gate): 7 of 17 (41%)
       Composto-crescimento  Conservadora (15, pesos iguais)  BOVA11
 2010                 17.8%                            17.8%   -0.6%
@@ -48,16 +48,16 @@ Years beating BOVA11 and the Conservadora (reported, not a gate): 7 of 17 (41%)
 2021                 25.5%                             6.2%  -12.1%
 2022                 10.1%                            15.7%    5.1%
 2023                 32.3%                            15.7%   23.1%
-2024                  8.1%                            -3.3%  -10.1%
-2025                 24.7%                            27.5%   34.7%
-2026                  1.8%                            11.9%   11.4%
-(phase 21 done in 145 s)
+2024                  9.0%                            -3.3%  -10.1%
+2025                 23.9%                            27.5%   34.7%
+2026                 -5.3%                             8.0%    5.3%
+(phase 21 done in 138 s)
 
-=== Phase 42: 13/04/2010 to 30/11/2026; refusals 0 (Conservadora 0); annual turnover 3.19 (Conservadora 3.01) ===
+=== Phase 42: 13/04/2010 to 07/12/2026; refusals 0 (Conservadora 0); annual turnover 3.17 (Conservadora 3.01) ===
                                  Sharpe    IR  P aritmético  P log   DSR  MinTRL (anos)  CAGR    MDD  P[> Conservadora]
-Composto-crescimento              0.479 0.776         0.999  1.000 0.970          4.550 0.185 -0.428              0.910
-Conservadora (15, pesos iguais)   0.374 0.632         0.994  0.998 0.903          6.864 0.159 -0.395                NaN
-BOVA11                              NaN   NaN           NaN    NaN   NaN            NaN 0.058 -0.497                NaN
+Composto-crescimento              0.464 0.781         0.999  1.000 0.971          4.481 0.182 -0.428              0.907
+Conservadora (15, pesos iguais)   0.361 0.641         0.995  0.998 0.909          6.677 0.156 -0.395                NaN
+BOVA11                              NaN   NaN           NaN    NaN   NaN            NaN 0.054 -0.497                NaN
 Years beating BOVA11 and the Conservadora (reported, not a gate): 7 of 17 (41%)
       Composto-crescimento  Conservadora (15, pesos iguais)  BOVA11
 2010                 19.4%                            19.4%   -2.5%
@@ -74,10 +74,10 @@ Years beating BOVA11 and the Conservadora (reported, not a gate): 7 of 17 (41%)
 2021                 29.7%                            10.0%  -12.1%
 2022                 10.4%                            13.9%    5.1%
 2023                 30.6%                            15.6%   23.1%
-2024                  4.5%                            -6.5%  -10.1%
+2024                  4.6%                            -6.5%  -10.1%
 2025                 33.4%                            33.5%   34.7%
-2026                  2.8%                             6.6%   11.4%
-(phase 42 done in 212 s)
+2026                 -1.6%                             2.7%    5.3%
+(phase 42 done in 209 s)
 
-Curves saved: curvas.parquet sha256 69a47d83525807b2cce2ea5ae36b73bfb6742db4c8d1681a40caaf872b58a899
-Strategy gate: P[> Conservadora] [0.967, 0.965, 0.91], P[> BOVA11] [1.0, 0.999, 0.999], DSR [0.952, 0.946, 0.97] (all >= 0.95): not a candidate: the composite line is closed; the bench uses the Conservadora, BOVA11 and the CDI
+Curves saved: curvas.parquet sha256 9bbad68a97c56733e9c2182b44f8fab3892118a37120820a4ba56a0298f6968c
+Strategy gate: P[> Conservadora] [0.974, 0.953, 0.907], P[> BOVA11] [1.0, 0.999, 0.999], DSR [0.948, 0.957, 0.971] (all >= 0.95): not a candidate: the composite line is closed; the bench uses the Conservadora, BOVA11 and the CDI

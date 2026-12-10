@@ -771,3 +771,10 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-10T18:20:22,PETR4,varredura,sem_evento,,,,cvm-cb6152026009,,"O único item novo é um Fato Relevante tratando apenas da forma de distribuição da remuneração aos acionistas relativa ao 3T26, disclosure rotineiro. Nada indica fraude, inadimplência, sanção ou perda relevante de valor.",[],790.0,512.0,160.0,0.00013924,
 2026-12-10T18:20:22,PETR4,juiz:d1.1,,,,0.33404747844261884,cvm-cb6152026009,,p_nova=0.5397,,197.0,,,3.94e-06,
 2026-12-10T18:20:22,PETR4,juiz:d1-ultra,,,,,cvm-cb6152026009,,,,,,,,HTTP 500
+2026-12-10T19:20:56,MILS3,varredura,sem_evento,,,,cvm-791589ed4dd4,,"O único item novo é um Comunicado ao Mercado de declaração de alienação de participação acionária relevante, divulgação rotineira sem detalhes de impacto. Nada indica fraude, inadimplência, sanção regulatória ou perda de contrato relevante para a tese de longo prazo.",[],773,384.0,324.0,0.0002539,
+2026-12-10T19:20:56,MILS3,juiz:d1.1,,,,0.44712647217550416,cvm-791589ed4dd4,,p_nova=0.9199,,182,,,3.64e-06,
+2026-12-10T19:20:56,MILS3,juiz:d1-ultra,,,,0.7285530761062846,cvm-791589ed4dd4,,p_nova=0.8292,,182,,,7.644e-06,
+2026-12-10T19:20:56,PETR4,varredura,sem_evento,,,,cvm-483efe92e2a1,,"O único item novo é um comunicado rotineiro sobre a forma de distribuição da remuneração aos acionistas do 3T26, sem qualquer indício de fraude, inadimplência, sanção ou perda de ativo relevante. A queda recente do preço não é explicada por nenhum item do pacote e não configura perda permanente de capital para o perfil arrojado.","[{""id"": ""cvm-483efe92e2a1"", ""trecho"": ""Comunicado ao Mercado de 10/12/2026: Petrobras informa sobre a forma de distribuição da remuneração aos acionistas relativa ao 3T26""}]",793,512.0,341.0,0.00024829,
+2026-12-10T19:20:56,PETR4,juiz:d1.1,,,,0.322346904210675,cvm-483efe92e2a1,,p_nova=0.4603,,197,,,3.94e-06,
+2026-12-10T19:20:56,PETR4,juiz:d1-ultra,,,,0.12189698545234272,cvm-483efe92e2a1,,p_nova=0.5000,,197,,,8.274e-06,
+2026-12-10T19:20:56,,resumo,,,,,,,,,,,,,

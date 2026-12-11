@@ -810,3 +810,4 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-11T17:09:26,MILS3,varredura,atencao,,,,cvm-f725b15845c1,,"O único fato novo é a declaração de aquisição de participação acionária relevante em MILS3, sem detalhes no texto sobre percentual, preço ou identidade do comprador. Não há indício de fraude, inadimplência ou evento societário que prejudique minoritários, mas vale acompanhar quem passa a deter a fatia relevante e qual a sua intenção.","[{""id"": ""cvm-f725b15845c1"", ""trecho"": ""Declaração de Aquisição de Participação Acionária Relevante""}]",774,512.0,478.0,0.00032764,
 2026-12-11T17:09:26,MILS3,juiz:d1.1,,,,0.6296508985502555,cvm-f725b15845c1,,p_nova=0.9074,,182,,,3.64e-06,
 2026-12-11T17:09:26,MILS3,juiz:d1-ultra,,,,0.7285530807614236,cvm-f725b15845c1,,p_nova=0.8360,,182,,,7.644e-06,
+2026-12-11T19:08:24,,resumo,,,,,,,,,,,,,

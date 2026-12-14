@@ -844,3 +844,7 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-14T09:20:09,UGPA3,varredura,sem_evento,,,,bcb-bd1f18547cdb;bcb-1b7b81ae27e9,,"Os itens novos são apenas divulgações de rotina do relatório Focus sobre expectativas de inflação e juros, sem impacto direto específico sobre a UGPA3. Nada compromete o valor da companhia.",[],967,768,121,0.00010475,
 2026-12-14T09:20:09,VBBR3,varredura_descartada,,,,,bcb-bd1f18547cdb;bcb-1b7b81ae27e9,o número 2026 do resumo não está nas citações,,,844,512,115,0.00012034,
 2026-12-14T09:20:09,VBBR3,varredura,sem_evento,,,,bcb-bd1f18547cdb;bcb-1b7b81ae27e9,,"Os itens novos são apenas revisões do boletim Focus sobre inflação e taxa de juros, sem qualquer fato societário ou operacional da companhia que afete seu valor.",[],967,768,101,9.275e-05,
+2026-12-14T10:20:12,BBSE3,varredura_descartada,,,,,cvm-e3cbd220f049,o número 2026 do resumo não está nas citações,,,770,512.0,131.0,0.00011884,
+2026-12-14T10:20:12,BBSE3,varredura,sem_evento,,,,cvm-e3cbd220f049,,"O único item novo é o informativo mensal de desempenho, divulgação periódica e rotineira. Nada no material indica fraude, insolvência, sanção ou outro evento que comprometa o valor da companhia.",[],898,640.0,134.0,0.00012102,
+2026-12-14T10:20:12,BBSE3,juiz:d1.1,,,,0.0926168530579438,cvm-e3cbd220f049,,p_nova=0.5397,,172,,,3.44e-06,
+2026-12-14T10:20:12,BBSE3,juiz:d1-ultra,,,,0.08946861313755768,cvm-e3cbd220f049,,p_nova=0.7476,,172,,,7.224e-06,

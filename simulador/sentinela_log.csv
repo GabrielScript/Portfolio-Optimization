@@ -848,3 +848,6 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-14T10:20:12,BBSE3,varredura,sem_evento,,,,cvm-e3cbd220f049,,"O único item novo é o informativo mensal de desempenho, divulgação periódica e rotineira. Nada no material indica fraude, insolvência, sanção ou outro evento que comprometa o valor da companhia.",[],898,640.0,134.0,0.00012102,
 2026-12-14T10:20:12,BBSE3,juiz:d1.1,,,,0.0926168530579438,cvm-e3cbd220f049,,p_nova=0.5397,,172,,,3.44e-06,
 2026-12-14T10:20:12,BBSE3,juiz:d1-ultra,,,,0.08946861313755768,cvm-e3cbd220f049,,p_nova=0.7476,,172,,,7.224e-06,
+2026-12-14T11:21:02,CXSE3,varredura,sem_evento,,,,cvm-52ece740bf90,,O único item novo é a divulgação rotineira de relatórios mensais de desempenho. A queda recente de preço não é explicada por nenhum evento societário ou regulatório grave no pack.,[],775,512.0,110.0,0.00010699,
+2026-12-14T11:21:02,CXSE3,juiz:d1.1,,,,0.05386597453971662,cvm-52ece740bf90,,p_nova=0.5529,,179,,,3.58e-06,
+2026-12-14T11:21:02,CXSE3,juiz:d1-ultra,,,,0.07129506118381532,cvm-52ece740bf90,,p_nova=0.7476,,179,,,7.518e-06,

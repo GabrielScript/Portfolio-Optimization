@@ -147,12 +147,10 @@ def fatos_recentes(ipe: pd.DataFrame, setores: pd.DataFrame, tickers: Iterable[s
     return fatos.sort_values(["data", "ticker"], ascending=[False, True], kind="stable").reset_index(drop=True)
 
 
-def ultimo_fato(fatos: pd.DataFrame) -> pd.Series:
-    """Ticker -> "dd/mm subject" of its newest filing (``fatos_recentes``), date and subject from the same row; a
-    filing without a subject shows only its date."""
+def ultimo_fato(fatos: pd.DataFrame) -> pd.DataFrame:
+    """Ticker -> ``data`` and ``assunto`` of its newest filing (``fatos_recentes``), both from the same row."""
     ultimos = fatos.sort_values("data", kind="stable").drop_duplicates("ticker", keep="last").set_index("ticker")
-    return pd.Series({ticker: f"{linha['data']:%d/%m} {linha['assunto'] if isinstance(linha['assunto'], str) else ''}"
-                     .strip() for ticker, linha in ultimos.iterrows()}, dtype="object")
+    return ultimos[["data", "assunto"]].assign(data=pd.to_datetime(ultimos["data"]))
 
 
 def link_seguro(url) -> str | None:

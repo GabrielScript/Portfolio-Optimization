@@ -10,7 +10,7 @@ from streamlit.testing.v1 import AppTest
 
 from core.metrics import cagr
 from core.periodos import media_das_fases
-from ui import alepha
+from ui import alepha, formato
 
 TIMEOUT_S = 60
 
@@ -89,6 +89,41 @@ def test_the_picker_redraws_the_three_numbers_in_the_measure_picked():
     assert [m.label for m in tela.metric] == alepha.CURVAS and tela.metric[2].value == "0,00"
     assert not tela.metric[0].value.endswith("%")
     assert any("A Selic é a base desta medida" in texto.value for texto in tela.caption)
+
+
+def test_the_return_table_has_each_window_the_curves_cover_and_the_whole_period():
+    # the user, 2026-12-17: "está faltando as métricas de risco e retornos da composite", next to BOVA11 and the Selic
+    curvas, _ = _curvas_e_selic()
+    retornos = alepha.retornos_por_janela(curvas)
+    assert list(retornos.columns) == alepha.CURVAS
+    assert list(retornos.index) == ["Últimos 12 meses", "Últimos 3 anos", f"Desde {curvas.index[0]:%d/%m/%Y}"]     # 4 years: no 5
+    fim = curvas.index[-1]
+    ano = curvas["Composite"].loc[curvas.loc[:fim - pd.DateOffset(years=1)].index[-1]:]       # from the close a year before
+    assert retornos.loc["Últimos 12 meses", "Composite"] == pytest.approx((ano.iloc[-1] / ano.iloc[0]) ** (252 / (len(ano) - 1)) - 1)
+    assert retornos.iloc[-1]["Composite"] == pytest.approx(cagr(curvas["Composite"]))
+
+
+def test_the_risk_table_agrees_with_the_picker_and_has_no_number_without_meaning():
+    curvas, selic = _curvas_e_selic()
+    risco = alepha.risco_do_periodo(curvas, selic)
+    assert list(risco.columns) == alepha.CURVAS and list(risco.index) == list(alepha.RISCO)
+    for nome, linha in (("Volatilidade", "Volatilidade ao ano"), ("Sharpe", "Sharpe"), ("Sortino", "Sortino"),
+                        ("Queda máxima", "Queda máxima")):
+        medida = alepha.MEDIDAS[nome]
+        valores = alepha.valores_do_periodo(curvas, selic, alepha.valores_por_ano(curvas, selic, None, medida), medida)
+        escrever = formato.percentual if medida.percentual else formato.decimal
+        assert risco.loc[linha].tolist() == [escrever(valores[curva]) for curva in alepha.CURVAS], nome
+    assert risco.loc["Beta", "BOVA11"] == "1,00" and risco.loc["Beta", "Selic"] == "0,00"
+    assert risco.loc["Perda média nos 5% piores dias", "Selic"] == "0,00%"           # it never has a losing day
+    assert risco.loc["Anos acima do BOVA11"].tolist() == ["4 de 4", formato.TRACO, "4 de 4"]
+
+
+def test_the_block_shows_both_tables_and_explains_every_measure():
+    tela = AppTest.from_function(_bloco, args=(_quadro(),), default_timeout=TIMEOUT_S).run()
+    assert not tela.exception and len(tela.table) == 2
+    assert [list(t.value.columns) for t in tela.table] == [alepha.CURVAS] * 2
+    explicacao = tela.expander[0].markdown[0].value
+    assert all(f"**{nome}**" in explicacao for nome in alepha.RISCO)
 
 
 def test_without_the_curves_file_the_block_says_so():

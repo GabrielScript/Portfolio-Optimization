@@ -303,7 +303,9 @@ def test_the_market_panel_shows_the_central_bank_indicators_the_risk_measures_an
     assert inadimplencia.value == "4,98%" and inadimplencia.help == macro_bcb.EXPLICACOES[macro_bcb.INADIMPLENCIA]
     assert any("Ata da 281ª reunião do Copom" in m.value for m in at.markdown)
     tabela = [df.value for df in at.dataframe if {"Retorno 12m", "Sharpe"} <= set(df.value.columns)][0]
-    assert tabela.set_index("Ticker").loc["PETR4", ["Sharpe", "t do alfa"]].tolist() == ["0,80", "2,30"]
+    assert tabela.set_index("Ticker").loc["PETR4", ["Sharpe", "t do alfa"]].tolist() == [0.8, 2.3]
+    datas = tabela.set_index("Ticker")["Data do fato"]                  # a date, so it sorts by day and not by its text
+    assert datas["PETR4"] == pd.Timestamp("2026-10-30") and pd.isna(datas["ITUB4"])
     na_tela = [df.value for df in at.dataframe if "tom_do_fato" in df.value.columns][0]
     assert na_tela["tom_do_fato"].tolist() == ["ruim", painel.SEM_NOTA]
     assert not [c for c in at.caption if "lago" in c.value.lower()]
@@ -433,7 +435,7 @@ def test_the_explanation_says_how_the_stocks_are_bought_beside_the_four_cards_of
     sobre = next(m.value for m in app_padrao.markdown if "ferramenta de decisão" in m.value)
     assert "fracionário" in sobre and "lote padrão da B3 tem 100 ações" in sobre
     assert [(m.label, m.value) for m in app_padrao.metric][:4] == [
-        ("Valorização", "+5,36%"), ("Tempo de validação", "01m e 13d"),
+        ("Valorização", "+5,36%"), ("Tempo de validação", "01m 13d"),
         ("Patrimônio inicial (R$)", "10.000,00"), ("Patrimônio atual (R$)", "10.536,40")]
 
 
@@ -538,6 +540,7 @@ def test_every_table_has_its_filters(monkeypatch):
     mostradas = [tuple(df.value.columns) for df in at.dataframe]
     sem_filtro = [colunas[:3] for colunas in mostradas if colunas not in filtradas]
     assert mostradas and not sem_filtro, sem_filtro      # every table shown, with or without a category column
+    assert {df.proto.placeholder for df in at.dataframe} == {"—"}       # gaps read a dash while the column stays a number
     assert len(at.get("popover")) >= len(mostradas)
     # the user, 2026-11-06: every table of stocks filters by the stock and by sector, always
     assert {"filtro_fatos_categoria", "filtro_manchetes_fonte", "filtro_acoes_Tipo", "filtro_acoes_Setor",

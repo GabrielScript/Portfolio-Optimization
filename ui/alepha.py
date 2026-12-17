@@ -1,7 +1,7 @@
 """
 alepha.py - The past results block of the Aleph Quant page: the Composite rerun without survivorship bias up to the
-last close (``scripts/curvas_ao_vivo.py``) next to BOVA11 and the Selic, as curves and in one risk or return measure at
-a time. The tables by period, by year and by measure left on 2026-12-17 (the user).
+last close (``scripts/curvas_ao_vivo.py``) next to BOVA11 and the Selic, as curves, in two tables (return by window, risk
+over the whole period) and in one measure at a time by year (the user, 2026-12-17).
 
 Advice boundary (prediction-market-risk-review): backtest numbers appear as measured past; nothing is promised in R$.
 UI strings are Portuguese, like the rest of the app.
@@ -9,6 +9,7 @@ UI strings are Portuguese, like the rest of the app.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import pandas as pd
@@ -53,6 +54,33 @@ MEDIDAS = {
 }
 
 
+@dataclass(frozen=True)
+class MedidaDeRisco:
+    """One row of the risk table: its name in ``core.periodos.resumo_do_periodo``, how it is written and what it says."""
+    no_periodo: str
+    escrever: Callable[[object], str]
+    ajuda: str
+
+
+RISCO = {
+    "Volatilidade ao ano": MedidaDeRisco("Vol", formato.percentual, MEDIDAS["Volatilidade"].ajuda),
+    "Queda máxima": MedidaDeRisco("Queda máx.", formato.percentual, MEDIDAS["Queda máxima"].ajuda),
+    "Pior ano": MedidaDeRisco("Pior ano", formato.percentual, "O pior retorno de um ano do calendário, contando os incompletos."),
+    "Perda média nos 5% piores dias": MedidaDeRisco("CVaR 95% diário", formato.percentual,
+                                                    "O tamanho típico de um dia muito ruim (CVaR de 95%)."),
+    "Sharpe": MedidaDeRisco("Sharpe", formato.decimal, MEDIDAS["Sharpe"].ajuda),
+    "Sortino": MedidaDeRisco("Sortino", formato.decimal, MEDIDAS["Sortino"].ajuda),
+    "Calmar": MedidaDeRisco("Calmar", formato.decimal, "Retorno ao ano dividido pela queda máxima."),
+    "Beta": MedidaDeRisco("Beta (BOVA11)", formato.decimal, "Quanto acompanha o BOVA11: com 0,70, uma alta de 1% do "
+                                                             "BOVA11 costuma vir com 0,70%."),
+    "Alfa ao ano": MedidaDeRisco("Alfa a.a. (BOVA11)", formato.percentual,
+                                 "O retorno que sobra depois de descontar o que o BOVA11 explica."),
+    "Anos acima do BOVA11": MedidaDeRisco("Anos acima do BOVA11", str, "Em quantos anos rendeu mais que o BOVA11, "
+                                                                       "contando os incompletos."),
+}
+JANELAS = {"Últimos 12 meses": 1, "Últimos 3 anos": 3, "Últimos 5 anos": 5}
+
+
 def selic_diaria(parte: pd.DataFrame, juros: pd.DataFrame | None) -> pd.Series:
     """The Selic of each session of ``parte`` (decimal per day), from the published rates (``juros``). Without the
     file, the curves' own CDI stands in (CDI and Selic differ by about 0.1 point a year)."""
@@ -90,10 +118,43 @@ def valores_do_periodo(curvas: pd.DataFrame, selic: pd.Series, anos: pd.DataFram
     return periodo
 
 
+def retornos_por_janela(curvas: pd.DataFrame) -> pd.DataFrame:
+    """The yearly compound return of each curve over each of ``JANELAS`` the curves cover, from the last close on or
+    before its start, and over the whole period."""
+    fim = curvas.index[-1]
+    inicios = {nome: curvas.index[curvas.index <= fim - pd.DateOffset(years=anos)] for nome, anos in JANELAS.items()}
+    trechos = {nome: curvas.loc[datas[-1]:] for nome, datas in inicios.items() if len(datas)}
+    trechos[f"Desde {curvas.index[0]:%d/%m/%Y}"] = curvas
+    return pd.DataFrame({nome: trecho.apply(lambda curva: cagr(curva.dropna())) for nome, trecho in trechos.items()}).T
+
+
+def risco_do_periodo(curvas: pd.DataFrame, selic: pd.Series) -> pd.DataFrame:
+    """``RISCO`` x ``CURVAS`` over the whole period, written in pt-BR. The Selic is the base of Sharpe and Sortino (zero,
+    as in the picker) and never has a losing day; BOVA11 is not counted against itself."""
+    resumo = _medidas(curvas, selic)[1].loc[CURVAS].copy()
+    resumo.loc[SELIC, ["Sharpe", "Sortino"]] = 0.0
+    resumo["CVaR 95% diário"] = resumo["CVaR 95% diário"].astype(float).clip(lower=0.0)
+    resumo.loc[BOVA11, "Anos acima do BOVA11"] = formato.TRACO
+    return pd.DataFrame({nome: resumo[medida.no_periodo].map(medida.escrever) for nome, medida in RISCO.items()}).T
+
+
+def tabelas_de_medidas(curvas: pd.DataFrame, selic: pd.Series) -> None:
+    """Return by window and risk over the whole period, three curves side by side. Static tables: each row has its own
+    unit, so there is nothing to sort."""
+    st.markdown("**Retorno ao ano**")
+    st.table(retornos_por_janela(curvas).map(formato.percentual), border="horizontal",
+             alt="Retorno ao ano da Composite, do BOVA11 e da Selic em 12 meses, 3 anos, 5 anos e no período inteiro")
+    st.markdown(f"**Risco, desde {curvas.index[0]:%d/%m/%Y}**")
+    st.table(risco_do_periodo(curvas, selic), border="horizontal",
+             alt="Medidas de risco da Composite, do BOVA11 e da Selic no período inteiro")
+    with st.expander("O que cada medida quer dizer"):
+        st.markdown("\n".join(f"- **{nome}**: {medida.ajuda}" for nome, medida in RISCO.items()))
+
+
 @st.fragment
 def comparacao(curvas: pd.DataFrame, selic: pd.Series, juros: pd.DataFrame | None) -> None:
     """The picker, the whole period's three numbers and the chart by year; a pick redraws only this block."""
-    st.markdown(TITULO_DA_COMPARACAO)
+    st.markdown("**Ano a ano, uma medida por vez**")
     escolha, *cartoes = st.columns([1.4, 1, 1, 1], gap="medium", vertical_alignment="bottom")
     nome = escolha.selectbox("Medida", list(MEDIDAS), key="medida_da_comparacao")
     medida = MEDIDAS[nome]
@@ -132,4 +193,6 @@ def resultados(quadro: pd.DataFrame | None, juros: pd.DataFrame | None = None) -
         f"{curvas.index[-1]:%d/%m/%Y}. A Composite é a média de três datas de troca da carteira, com 21 pregões de "
         f"distância, para que a sorte de uma data não decida o número. Ao ano no período inteiro: Composite "
         f"{ao_ano[COMPOSITE]}, BOVA11 {ao_ano[BOVA11]} e Selic {ao_ano[SELIC]}. Passado não garante futuro.")
+    st.markdown(TITULO_DA_COMPARACAO)
+    tabelas_de_medidas(curvas, selic)
     comparacao(curvas, selic, juros)

@@ -1,8 +1,8 @@
 """
 formato.py - Every table in fixed Brazilian decimals (the whole-page finish review of 2026-11-06) and "—" instead of
-"None" (the user, 2026-11-04). Streamlit 1.66's dataframe writes "None" for any null, even through a pandas Styler's
-``na_rep``, and its printf formats write a decimal point. So a column with gaps is written as text ("23,21%" or "—",
-right-aligned like numbers) and a complete column stays a number under a Styler that shows it in pt-BR, sorted by value.
+"None" (the user, 2026-11-04). Streamlit 1.66's printf formats write a decimal point, so a pandas Styler writes the
+numbers in pt-BR. Every column stays a number, gaps included, so a click on its header sorts it by value: as text,
+"9,97%" came after "90,10%" (the user, 2026-12-17). The dash in a gap is ``st.dataframe``'s ``placeholder=TRACO``.
 """
 
 from __future__ import annotations
@@ -62,19 +62,16 @@ def com_sinal(valor) -> str:
 
 
 def br(tabela: pd.DataFrame, colunas: Mapping[str, Callable], ajuda: Mapping[str, str] | None = None):
-    """``(Styler, column_config)``: each of ``colunas`` written by its function; a column with a gap becomes text with
-    "—", a complete one stays a number. The config carries only alignment and ``ajuda``, never a format, which would
-    override the Styler."""
+    """``(Styler, column_config)``: each of ``colunas`` is a number written by its function; show it with
+    ``placeholder=TRACO``. The config carries only ``ajuda``, never a format, which would override the Styler."""
     ajuda = ajuda or {}
     saida, config, formatos = tabela.copy(), {}, {}
     for coluna, escrever in colunas.items():
         if coluna not in saida.columns:
             continue
-        if saida[coluna].isna().any():
-            saida[coluna] = [escrever(v) for v in saida[coluna]]
-            config[coluna] = st.column_config.TextColumn(alignment="right", help=ajuda.get(coluna))
-        else:
-            formatos[coluna] = escrever
-            if coluna in ajuda:
-                config[coluna] = st.column_config.NumberColumn(help=ajuda[coluna])
+        if saida[coluna].dtype == object:               # numbers beside None: the browser would sort them as text
+            saida[coluna] = pd.to_numeric(saida[coluna])
+        formatos[coluna] = escrever
+        if coluna in ajuda:
+            config[coluna] = st.column_config.NumberColumn(help=ajuda[coluna])
     return saida.style.format(formatos), config

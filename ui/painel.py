@@ -117,7 +117,7 @@ def _noticias(diario: pd.DataFrame | None, manchetes: pd.DataFrame | None) -> No
     if manchetes is not None and not manchetes.empty:
         estilo, config = formato.br(filtrar(manchetes_com_link(manchetes).rename(columns={"tom": "Tom"}), "manchetes"),
                                     {"Tom": formato.com_sinal})
-        st.dataframe(estilo, width="stretch", hide_index=True, height=320,
+        st.dataframe(estilo, width="stretch", hide_index=True, height=320, placeholder=formato.TRACO,
                      column_config={**config, "quando": st.column_config.DatetimeColumn("Quando", format="DD/MM HH:mm"),
                                     "fonte": "Fonte", "tema": "Tema",
                                     "titulo": st.column_config.LinkColumn("Manchete", display_text=TEXTO_DA_MANCHETE,
@@ -215,14 +215,17 @@ def _acoes(precos: pd.DataFrame, info: dict, fundamentos: pd.DataFrame | None, f
                              referencia, desempenho).rename_axis("Ticker").reset_index()
     tabela.insert(1, "Tipo", [info.get(f"{ticker}.SA", {}).get("tipo", "") for ticker in tabela["Ticker"]])
     if fatos is not None and not fatos.empty:
-        tabela["Último fato relevante"] = tabela["Ticker"].map(ultimo_fato(fatos)).fillna("")
+        ultimos = ultimo_fato(fatos).reindex(tabela["Ticker"])
+        tabela["Data do fato"] = ultimos["data"].to_numpy()             # its own column: "30/11 ..." sorted above "11/12 ..."
+        tabela["Último fato relevante"] = ultimos["assunto"].to_numpy()
     tabela = filtrar(tabela, "acoes", so_para_filtro=["Tipo"])     # the type is a filter, not a column (2026-11-03)
     st.caption(f"{len(tabela)} papéis na tabela.")
     estilo, config = formato.br(tabela, {"Preço (R$)": formato.decimal, "P/L": formato.uma_casa,
                                          **dict.fromkeys(COLUNAS_COM_DUAS_CASAS, formato.decimal),
                                          **dict.fromkeys(PERCENTUAIS, formato.percentual)}, ajuda=AJUDA_DAS_MEDIDAS)
-    st.dataframe(estilo, width="stretch", hide_index=True, height=420,
-                 column_config={**config, "Fechamento de": st.column_config.DateColumn(format="DD/MM/YYYY")},
+    st.dataframe(estilo, width="stretch", hide_index=True, height=420, placeholder=formato.TRACO,
+                 column_config={**config, **dict.fromkeys(("Fechamento de", "Data do fato"),
+                                                          st.column_config.DateColumn(format="DD/MM/YYYY"))},
                  alt="Todas as ações da lista: preço, risco, múltiplos do balanço e o último fato relevante")
     st.caption("Preços com dividendos reinvestidos (B3 e CVM), até o último pregão. Retorno, volatilidade e beta: 12 "
                "meses; CAGR, Sharpe, Sortino, Calmar, CVaR e alfa: 3 anos, contra a Selic e o BOVA11. Balanço: último "
@@ -238,7 +241,7 @@ def _acoes(precos: pd.DataFrame, info: dict, fundamentos: pd.DataFrame | None, f
                                         dict.fromkeys(chances.values(), formato.percentual),
                                         ajuda={"Chance de ruim": AJUDA_P_RUIM, "Chance de bom": AJUDA_P_BOM,
                                                "Chance de impacto forte": AJUDA_P_FORTE})
-            st.dataframe(estilo, width="stretch", hide_index=True, height=360,
+            st.dataframe(estilo, width="stretch", hide_index=True, height=360, placeholder=formato.TRACO,
                          column_config={**config, "ticker": "Ticker", "empresa": "Empresa", "categoria": "Categoria",
                                         "assunto": "Assunto", "data": st.column_config.DateColumn(
                                             "Entregue em", format="DD/MM/YYYY"),

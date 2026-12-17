@@ -137,7 +137,7 @@ screen readers, visually hidden.
 One long single column in Streamlit's centered layout, no sidebar, 2.5rem above the first row. Order: nameplate block
 (eagle 104px, gold wordmark, the author's line), the full-width quote band, then one panel per section
 in story order. The first panel splits 6/5: "O que é o Aleph Quant" left, four cards two by two right
-(`ui/destaques.py`: the live validation's gain, its duration as "01m e 13d", the starting and the current balance, all
+(`ui/destaques.py`: the live validation's gain, its duration as "01m 13d" over the number of sessions, the starting and the current balance, all
 from the simulator's account) with their period and terms in a caption. Order: sobre, cotacoes, bolsa, backtest,
 simulador, mt5, (eua when enabled), mercado. Panels are 1.25rem apart with fluid padding; Markdown dividers take 2.2rem.
 
@@ -189,8 +189,11 @@ widgets and buttons at Streamlit's `medium` radius. All borders are hairlines; n
 - Colors follow the column order, never the alphabet: the Composite is always the first color.
 
 ### Tables
-- Dataframes stay native (canvas; CSS cannot restyle them) inside a 12px hairline frame. Percent columns are pt-BR
-  text, right-aligned, with an em dash where an account has no history for the window.
+- Dataframes stay native (canvas; CSS cannot restyle them) inside a 12px hairline frame. Every number column stays a
+  number under a pt-BR Styler (`ui/formato.br`), gaps included, so a header click sorts by value; the em dash in a gap is
+  `placeholder=formato.TRACO`. Never write numbers as text in a sortable table.
+- Measures of the three curves (`ui/alepha.py`): static `st.table`, one row per measure, horizontal rules, right-aligned,
+  with what each measure means in an expander below.
 
 ## Do's and Don'ts
 

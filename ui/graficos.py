@@ -1,5 +1,5 @@
 """
-graficos.py - The live accounts' curves and return tables in Brazilian format (the finish review of 2026-11-06).
+graficos.py - The live accounts' curves in Brazilian format (the finish review of 2026-11-06).
 
 ``st.line_chart`` starts every axis at zero (R$ 10,000 to R$ 10,067 drew a flat line), writes "10,000" and English
 dates, and shows drawdowns as raw fractions. These Altair charts keep Streamlit's theme colors (no color range is set)
@@ -10,8 +10,6 @@ from __future__ import annotations
 
 import altair as alt
 import pandas as pd
-
-from ui import formato
 
 # Vega's d3 locale for Brazil: decimal comma, dot for thousands, R$ before the amount, Portuguese month names
 LOCALE = {
@@ -72,19 +70,6 @@ def tom_por_dia(tom: pd.Series) -> alt.Chart:
                     tooltip=[alt.Tooltip("Data:T", format="%d/%m/%Y"), alt.Tooltip("Tom:Q", format="+.2f")])
             .properties(height=260)
             .configure(locale=LOCALE))
-
-
-def percentuais_em_texto(tabela: pd.DataFrame) -> pd.DataFrame:
-    """A table of fractions as pt-BR percent strings, with a dash where the account has no history for the window
-    (the dataframe printed "None" there)."""
-    return tabela.apply(lambda coluna: coluna.map(formato.percentual))
-
-
-def colunas_de_texto(tabela: pd.DataFrame) -> dict:
-    """Right-aligned text columns, so the pt-BR percent strings line up like numbers."""
-    import streamlit as st
-
-    return {coluna: st.column_config.TextColumn(alignment="right") for coluna in tabela.columns}
 
 
 def medida_por_ano(anos: pd.DataFrame, medida: str, percentual: bool, selic_e_zero: bool) -> alt.LayerChart:

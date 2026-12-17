@@ -64,5 +64,6 @@ def secao(painel: PainelMT5 | None, composto: pd.Series | None) -> None:
         estilo, config = formato.br(filtrar(painel.posicoes, "mt5_posicoes"),
                                     dict.fromkeys(("Preço médio (R$)", "Custo (R$)"), formato.decimal))
         st.dataframe(estilo, width="stretch", hide_index=True, column_config={**config, **QUANTIDADE},
+                     placeholder=formato.TRACO,
                      alt="Ações da conta demo: quantidade, preço médio de compra e custo")
     st.caption(f"Último fechamento marcado: {pd.Timestamp(painel.curva.index[-1]):%d/%m/%Y}.")

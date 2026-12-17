@@ -78,7 +78,7 @@ def secao(tickers: tuple[str, ...], fechamentos: pd.DataFrame, carregar, descart
     estilo, config = formato.br(filtrar(tabela, "cotacoes"), {
         PESO: formato.percentual, QUANTIDADE: formato.inteiro, "Cotação (R$)": formato.decimal,
         "Fechamento anterior (R$)": formato.decimal, "Variação no dia": formato.percentual})
-    st.dataframe(estilo, width="stretch", hide_index=True,
+    st.dataframe(estilo, width="stretch", hide_index=True, placeholder=formato.TRACO,
                  column_config={**config, "Horário": st.column_config.DatetimeColumn(format="DD/MM HH:mm")},
                  alt="Peso, quantidade, cotação de agora, fechamento anterior e variação no dia de cada ação da Composite")
     st.caption("Último negócio na B3 com atraso de cerca de 15 minutos; depois do pregão, o fechamento oficial. "

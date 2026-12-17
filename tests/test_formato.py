@@ -1,7 +1,6 @@
 """Every table in fixed Brazilian decimals (the whole-page finish review of 2026-11-06: "0.38", "R$ 0.82", "10%" beside
-"1,1%", "None" cells). Empty cells read "—", not "None" (the user, 2026-11-04). Streamlit 1.66's dataframe writes "None"
-for any null, even through a pandas Styler's na_rep (seen on the screen), so only the columns with gaps become text; the
-complete ones stay numbers under a Styler, so they sort by value."""
+"1,1%", "None" cells). Empty cells read "—", not "None" (the user, 2026-11-04), through ``st.dataframe``'s placeholder:
+every column stays a number, so a click on its header sorts it by value."""
 
 import numpy as np
 import pandas as pd
@@ -10,14 +9,19 @@ from ui import formato
 from ui.formato import TRACO
 
 
-def test_a_column_with_gaps_becomes_text_with_a_dash_and_the_brazilian_comma():
-    tabela = pd.DataFrame({"Ano": ["2010", "2025"], "Composto": [0.2321, -0.0512], "BITH11": [np.nan, 0.4]})
-    estilo, config = formato.br(tabela, dict.fromkeys(["Composto", "BITH11"], formato.percentual))
-    assert estilo.data["BITH11"].tolist() == [TRACO, "40,00%"]
-    assert estilo.data["Composto"].dtype == float                     # complete: still a number, sorted by value
+def test_a_column_with_gaps_stays_a_number_so_it_sorts_by_value_and_reads_a_dash_in_the_gap():
+    # seen by the user on 2026-12-17: "Retorno 12m" has gaps, was text, and sorted 98,78% ... 90,10%, 9,97%, with 125,55% lost
+    tabela = pd.DataFrame({"Ticker": ["A", "B", "C", "D"], "Retorno 12m": [0.0997, np.nan, 1.2555, 0.9878]})
+    estilo, _ = formato.br(tabela, {"Retorno 12m": formato.percentual})
+    assert estilo.data["Retorno 12m"].dtype == float
+    assert estilo.data.sort_values("Retorno 12m", ascending=False)["Ticker"].tolist() == ["C", "D", "A", "B"]
     html = estilo.to_html()
-    assert "23,21%" in html and "−5,12%" in html and "None" not in html
-    assert config["BITH11"]["alignment"] == "right"                   # text, aligned like the numbers beside it
+    assert "125,55%" in html and TRACO in html and "nan" not in html and "None" not in html
+
+
+def test_numbers_kept_as_objects_become_numbers_too():
+    estilo, _ = formato.br(pd.DataFrame({"P/L": pd.Series([107.2, None, 4.1], dtype=object)}), {"P/L": formato.uma_casa})
+    assert estilo.data["P/L"].dtype == float and estilo.data["P/L"].isna().tolist() == [False, True, False]
 
 
 def test_every_kind_keeps_fixed_decimals_and_a_thousands_dot():
@@ -35,7 +39,7 @@ def test_the_help_rides_on_each_formatted_column_without_a_format_that_would_ove
     _, config = formato.br(tabela, dict.fromkeys(["Sharpe", "Beta"], formato.decimal), ajuda={"Sharpe": "Retorno/risco"})
     assert config["Sharpe"]["help"] == "Retorno/risco"
     assert config["Sharpe"]["type_config"].get("format") is None
-    assert config["Beta"]["alignment"] == "right"
+    assert "Beta" not in config                                      # nothing to say about it, gaps or not
 
 
 def test_a_missing_number_outside_a_table_is_a_dash():

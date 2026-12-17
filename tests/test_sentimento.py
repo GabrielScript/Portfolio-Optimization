@@ -178,14 +178,16 @@ def test_the_log_reader_skips_stray_file_names_and_score_files_older_than_the_wi
     assert "velho" not in notas.index
 
 
-def test_the_last_filing_of_each_stock_keeps_its_own_date_and_subject_and_an_empty_subject_reads_blank():
+def test_the_last_filing_of_each_stock_keeps_its_own_date_and_subject_and_an_empty_subject_is_a_gap():
     # review finding 4: groupby().last() skipped the NaN subject and paired the newest date with an older subject
     from datetime import date
     from core.sentimento import ultimo_fato
     fatos = pd.DataFrame({"ticker": ["PETR4", "PETR4", "VALE3"],
                           "data": [date(2026, 10, 16), date(2026, 10, 10), date(2026, 10, 15)],
                           "assunto": [None, "Produção 3T26", "Esclarecimento"]})
-    assert ultimo_fato(fatos).to_dict() == {"PETR4": "16/10", "VALE3": "15/10 Esclarecimento"}
+    ultimos = ultimo_fato(fatos)
+    assert ultimos["data"].to_dict() == {"PETR4": pd.Timestamp("2026-10-16"), "VALE3": pd.Timestamp("2026-10-15")}
+    assert pd.isna(ultimos.loc["PETR4", "assunto"]) and ultimos.loc["VALE3", "assunto"] == "Esclarecimento"
 
 
 def _nota_de_fato(link: str, tom: dict, intensidade: dict, versao: str = "filings-v1") -> dict:

@@ -140,6 +140,16 @@ def css(tipo_nativo: str) -> str:
 [data-testid="stVegaLiteChart"] svg, [data-testid="stArrowVegaLiteChart"] svg {{ background-color: transparent !important; }}
 [data-testid="stDataFrame"] {{ border: 1px solid {p.fio}; border-radius: 12px; overflow: hidden; }}
 [data-testid="stDataFrame"] canvas {{ mix-blend-mode: {mistura}; }}
+/* static tables: equal columns, so two tables line up, and figures to the right (Streamlit sets text to the left inline) */
+[data-testid="stTable"] table {{ table-layout: fixed; width: 100%; font-variant-numeric: tabular-nums; }}
+[data-testid="stTable"] :is(td, th[scope="col"]) {{ text-align: right !important; }}
+[data-testid="stTable"] th[scope="col"] {{ font-size: {RAMPA[3]}; }}
+[data-testid="stTable"] th:first-child {{ width: 27%; }}
+[data-testid="stTable"] :is(td, th) {{ padding-inline: 6px; }}
+@media (min-width: 640px) {{
+  [data-testid="stTable"] th:first-child {{ width: 40%; }}
+  [data-testid="stTable"] :is(td, th) {{ padding-inline: 8px; }}
+}}
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * {{ color: {p.texto_secundario}; opacity: 1; }}
 [data-testid="stCaptionContainer"] a {{ color: {p.foco}; }}
 ::selection {{ background: {p.selecao}; }}

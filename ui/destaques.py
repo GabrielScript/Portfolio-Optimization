@@ -20,13 +20,14 @@ class Numero:
     rotulo: str
     texto: str
     ajuda: str
+    detalhe: str = ""        # a second line under the value
 
 
 def duracao(inicio: pd.Timestamp, fim: pd.Timestamp) -> str:
-    """Calendar time between two dates, years only once there is one: "01m e 13d", "01a, 02m e 13d"."""
+    """Calendar time between two dates, years only once there is one: "01m 13d", "01a 02m 13d"."""
     passado = relativedelta(fim, inicio)
-    anos = f"{passado.years:02d}a, " if passado.years else ""
-    return f"{anos}{passado.months:02d}m e {passado.days:02d}d"
+    anos = f"{passado.years:02d}a " if passado.years else ""
+    return f"{anos}{passado.months:02d}m {passado.days:02d}d"
 
 
 def numeros(conta: pd.Series | None, capital: float) -> list[Numero]:
@@ -39,7 +40,8 @@ def numeros(conta: pd.Series | None, capital: float) -> list[Numero]:
                    "Valorização da estratégia Composite no período da validação: patrimônio atual dividido pelo inicial, já "
                    "com os custos de compra."),
             Numero("Tempo de validação", duracao(inicio, fim),
-                   f"Anos, meses e dias entre {inicio:%d/%m/%Y} e {fim:%d/%m/%Y}."),
+                   f"Anos, meses e dias entre {inicio:%d/%m/%Y} e {fim:%d/%m/%Y}, e os pregões da B3 nesse período.",
+                   f"{len(conta)} {'pregão' if len(conta) == 1 else 'pregões'}"),
             Numero("Patrimônio inicial (R$)", formato.decimal(capital), f"Dinheiro fictício investido em {inicio:%d/%m/%Y}."),
             Numero("Patrimônio atual (R$)", formato.decimal(atual), f"Ações e caixa no fechamento de {fim:%d/%m/%Y}.")]
 
@@ -49,7 +51,7 @@ def legenda(conta: pd.Series | None) -> str:
     if conta is None or conta.empty:
         return "A conta de validação da Composite está indisponível agora."
     return (f"Validação ao vivo da Composite em conta fictícia, de {conta.index[0]:%d/%m/%Y} a "
-            f"{conta.index[-1]:%d/%m/%Y} ({len(conta)} pregões), com custos e antes do Imposto de Renda. Período curto: ainda não prova a "
+            f"{conta.index[-1]:%d/%m/%Y}, com custos e antes do Imposto de Renda. Período curto: ainda não prova a "
             "estratégia.")
 
 
@@ -61,6 +63,7 @@ def mostrar(itens: list[Numero], nota: str = "") -> None:
         for linha in range(0, len(itens), 2):
             colunas = st.columns(2)
             for coluna, numero in zip(colunas, itens[linha:linha + 2]):
-                coluna.metric(numero.rotulo, numero.texto, help=numero.ajuda, border=True)
+                coluna.metric(numero.rotulo, numero.texto, numero.detalhe or None, delta_color="off", delta_arrow="off",
+                              help=numero.ajuda, border=True, height="stretch")
     if nota:
         st.caption(nota)

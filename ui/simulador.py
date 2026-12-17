@@ -67,9 +67,9 @@ def secao(painel: Painel | None) -> None:
     for coluna, nome in zip(st.columns(len(curvas.columns)), curvas, strict=True):
         coluna.metric(f"Patrimônio: {nome}", _reais(curvas[nome].iloc[-1]),
                       f"{_variacao(tabela.loc[nome, 'Desde o início'])} desde o início", border=True, height="stretch")
-    texto = graficos.percentuais_em_texto(tabela)
-    st.dataframe(filtrar(texto.rename_axis("Carteira"), "retornos_simulador"), width="stretch",
-                 column_config=graficos.colunas_de_texto(texto),
+    estilo, config = formato.br(filtrar(tabela.rename_axis("Carteira"), "retornos_simulador"),
+                                dict.fromkeys(tabela.columns, formato.percentual))
+    st.dataframe(estilo, width="stretch", column_config=config, placeholder=formato.TRACO,
                  alt="Retorno do dia, da semana, do mês e desde o início, e queda máxima da Composite, do BOVA11 e da Selic")
     grafico, queda = st.columns(2)
     grafico.altair_chart(graficos.curvas_em_reais(curvas), alt="Patrimônio da Composite, do BOVA11 e da Selic, em reais, dia a dia")
@@ -78,7 +78,7 @@ def secao(painel: Painel | None) -> None:
     visivel = filtrar(posicoes_da_composite(painel).rename_axis("Ativo"), "posicoes_composite")
     estilo, config = formato.br(visivel, {**dict.fromkeys(REAIS_DAS_POSICOES, formato.decimal),
                                           **dict.fromkeys(PERCENTUAIS_DAS_POSICOES, formato.percentual)})
-    st.dataframe(estilo, width="stretch", column_config={**config, **COLUNAS_DAS_POSICOES},
+    st.dataframe(estilo, width="stretch", column_config={**config, **COLUNAS_DAS_POSICOES}, placeholder=formato.TRACO,
                  alt="Ações e caixa da Composite no último fechamento")
     st.markdown(f"**Posição no BOVA11:** {_reais(curvas[BOVA11].iloc[-1])}, o valor inteiro no ETF do Ibovespa, sem custos.")
     st.markdown(f"**Posição na Selic:** {_reais(curvas[JURO].iloc[-1])}, o valor inteiro rendendo a taxa diária.")

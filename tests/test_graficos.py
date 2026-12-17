@@ -1,5 +1,5 @@
-"""The live accounts' charts and return tables in Brazilian format (the finish review of 2026-11-06): R$ axes that do
-not start at zero, dd/mm dates, drawdowns in percent, and a dash where an account is too young for the window."""
+"""The live accounts' charts in Brazilian format (the finish review of 2026-11-06): R$ axes that do not start at zero,
+dd/mm dates and drawdowns in percent."""
 
 from pathlib import Path
 
@@ -27,14 +27,6 @@ def test_the_drawdown_chart_reads_in_percent():
     spec = graficos.quedas_em_percentual(quedas).to_dict()
     assert spec["encoding"]["y"]["axis"]["format"] == ".1%"
     assert "(%)" in spec["encoding"]["y"]["title"]
-
-
-def test_return_tables_show_a_dash_for_a_window_the_account_has_not_lived():
-    retornos = pd.DataFrame({"Dia": [0.0046, -0.0109], "Semana": [0.0089, None]}, index=["Composto", "Controle"])
-    texto = graficos.percentuais_em_texto(retornos)
-    assert texto.loc["Composto", "Dia"] == "0,46%" and texto.loc["Controle", "Dia"] == "\u22121,09%"
-    assert texto.loc["Controle", "Semana"] == "\u2014"
-    assert "None" not in texto.to_string()
 
 
 def test_the_news_tone_chart_reads_in_brazilian_numbers_and_dates():

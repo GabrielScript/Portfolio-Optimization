@@ -23,9 +23,10 @@ class Numero:
 
 
 def duracao(inicio: pd.Timestamp, fim: pd.Timestamp) -> str:
-    """Calendar years, months and days between two dates: "00a/01m/13d"."""
+    """Calendar time between two dates, years only once there is one: "01m e 13d", "01a, 02m e 13d"."""
     passado = relativedelta(fim, inicio)
-    return f"{passado.years:02d}a/{passado.months:02d}m/{passado.days:02d}d"
+    anos = f"{passado.years:02d}a, " if passado.years else ""
+    return f"{anos}{passado.months:02d}m e {passado.days:02d}d"
 
 
 def numeros(conta: pd.Series | None, capital: float) -> list[Numero]:
@@ -48,7 +49,7 @@ def legenda(conta: pd.Series | None) -> str:
     if conta is None or conta.empty:
         return "A conta de validação da Composite está indisponível agora."
     return (f"Validação ao vivo da Composite em conta fictícia, de {conta.index[0]:%d/%m/%Y} a "
-            f"{conta.index[-1]:%d/%m/%Y}, com custos e antes do Imposto de Renda. Período curto: ainda não prova a "
+            f"{conta.index[-1]:%d/%m/%Y} ({len(conta)} pregões), com custos e antes do Imposto de Renda. Período curto: ainda não prova a "
             "estratégia.")
 
 

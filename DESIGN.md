@@ -124,7 +124,7 @@ Plotly template; fewer and Plotly drops the theme colors. Light: #2A4FC8, #5A647
 ### Named Rules
 **The Magnitude Ramp Rule.** Numbers take one of four sizes: 2rem (headline figure), 1.25rem (price), 1rem
 (ticker), 0.8125rem (change and labels). No fifth size; tabular numerals on all of them. The one fluid case: the four
-headline cards cap 2rem at 11.5% of the card's width, so "00a/01m/13d" is never cut.
+headline cards cap 2rem at 11.5% of the card's width, so a long duration is never cut.
 
 **The Produced Gold Rule.** The name's metal is a raster asset, never CSS gradient text (which read as a grey fade at
 review). `marca/nome-dourado-escuro.webp` and `-claro.webp` (@2x, lossless) come from `scripts/nome_dourado.py`: Manrope
@@ -137,7 +137,7 @@ screen readers, visually hidden.
 One long single column in Streamlit's centered layout, no sidebar, 2.5rem above the first row. Order: nameplate block
 (eagle 104px, gold wordmark, the author's line), the full-width quote band, then one panel per section
 in story order. The first panel splits 6/5: "O que é o Aleph Quant" left, four cards two by two right
-(`ui/destaques.py`: the live validation's gain, its duration as 00a/00m/00d, the starting and the current balance, all
+(`ui/destaques.py`: the live validation's gain, its duration as "01m e 13d", the starting and the current balance, all
 from the simulator's account) with their period and terms in a caption. Order: sobre, cotacoes, bolsa, backtest,
 simulador, mt5, (eua when enabled), mercado. Panels are 1.25rem apart with fluid padding; Markdown dividers take 2.2rem.
 

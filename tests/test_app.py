@@ -10,8 +10,9 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from assets import get_tickers_by_setor
+from assets import BENCHMARK_ACOES, get_tickers_by_setor
 from core import market_data
+from core.simulador import Painel
 from ui import servicos
 
 APP = Path(__file__).resolve().parent.parent / "app.py"
@@ -54,7 +55,6 @@ def _painel_sem_rede(monkeypatch) -> None:
     monkeypatch.setattr(servicos, "carregar_manchetes", lambda: (None, None))
     monkeypatch.setattr(servicos, "carregar_ata_copom", lambda dia: None)
     monkeypatch.setattr(servicos, "carregar_dolar", lambda dia, quarto: None)
-    monkeypatch.setattr(servicos, "carregar_comparacao", lambda: None)
     monkeypatch.setattr(servicos, "carregar_desempenho", lambda tickers, dia, versao, referencia: None)
     monkeypatch.setattr(servicos, "carregar_precos_da_tabela", lambda tickers, dia, versao: _precos_sinteticos(
         tickers, 3, dia, versao).precos)
@@ -71,7 +71,8 @@ def _servicos_sinteticos(monkeypatch) -> None:
     """Every loader of ``ui.servicos`` on synthetic data: registrations, sectors, prices, CDI, Selic and quotes."""
     monkeypatch.setattr(servicos, "carregar_satelite_registrado", _satelite_sintetico)
     monkeypatch.setattr(servicos, "carregar_plano_registrado", _conservadora_sintetica)
-    monkeypatch.setattr(servicos, "setores_do_lago", _setores_sinteticos)
+    monkeypatch.setattr(servicos, "carregar_simulador", lambda dia, versao: _simulador_sintetico())
+    monkeypatch.setattr(servicos, "carregar_conta_mt5", lambda assinatura: None)
     monkeypatch.setattr(servicos, "carregar_liquidez", lambda: None)
     monkeypatch.setattr(servicos, "carregar_precos", _precos_sinteticos)
     monkeypatch.setattr(servicos, "carregar_cdi", _cdi_sintetico)
@@ -98,8 +99,15 @@ def _conservadora_sintetica() -> tuple[date, pd.Series]:
     return date(2026, 10, 19), pd.Series(0.2, index=tickers)
 
 
-def _setores_sinteticos(tickers: tuple[str, ...], _pasta=None) -> dict[str, str]:
-    return {ticker: f"Setor {posicao}" for posicao, ticker in enumerate(tickers)}
+def _simulador_sintetico() -> Painel:
+    """The fictitious account holding the registered portfolio, next to a portfolio that stays off the screen."""
+    dias = pd.to_datetime(["2026-11-03", "2026-11-04", "2026-12-16"])
+    curvas = pd.DataFrame({"Composto": [9978.53, 10050.0, 10536.4], "DeepSeek": [9980.0, 9000.0, 8000.0],
+                           "BOVA11": [10000.0, 9950.0, 9880.0], "Selic": [10000.0, 10005.0, 10153.0]}, index=dias)
+    _, alvo = _conservadora_sintetica()
+    posicoes = pd.DataFrame({"Qtd.": 73.0, "Fechamento na troca (R$)": 9.0, "Valor (R$)": 700.0, "Desde a troca": 0.05,
+                             "Peso": 0.07}, index=[ticker.removesuffix(".SA") for ticker in alvo.index])
+    return Painel(curvas, {"Composto": posicoes}, True)
 
 
 @pytest.fixture
@@ -148,7 +156,6 @@ def test_the_registered_plan_is_the_composites_last_record(tmp_path):
                        "2026-10-27,ITSA4,0.5,13.33\n", encoding="utf-8")
     data, alvo = carregar_plano_registrado(arquivo)
     assert data == date(2026, 10, 27) and alvo.to_dict() == {"PETR4.SA": 0.5, "ITSA4.SA": 0.5}
-
 
 
 def test_no_screen_text_call_has_two_bare_dollar_signs():
@@ -212,18 +219,6 @@ def test_the_efficient_frontier_section_is_gone(app_padrao):
     assert "fronteira" not in next(m.value for m in app_padrao.markdown if "ferramenta de decisão" in m.value)
 
 
-def test_the_composites_weight_by_sector_sits_right_under_its_quotes_table(app_padrao):
-    assert not app_padrao.exception
-    ordem = [(no.type, no) for no in app_padrao.main
-             if no.type in ("dataframe", "vega_lite_chart", "markdown")]
-    cotacoes = next(i for i, (tipo, no) in enumerate(ordem)
-                    if tipo == "dataframe" and "Variação no dia" in no.value.columns)
-    tipo, grafico = ordem[cotacoes + 1]
-    assert tipo == "vega_lite_chart" and "Peso na Composite" in str(grafico.proto)
-    pesos = [no for tipo, no in ordem if tipo == "vega_lite_chart" and "Peso na Composite" in str(no.proto)]
-    assert len(pesos) == 1
-
-
 def test_the_screen_drops_the_crypto_block_and_the_cvm_light_table(app_padrao):
     titulos = [m.value for m in app_padrao.markdown]
     assert "### BOVA11 e os ETFs de cripto da B3" not in titulos
@@ -233,7 +228,6 @@ def test_the_screen_drops_the_crypto_block_and_the_cvm_light_table(app_padrao):
 
 SECAO_SEM_VIES = "## Backtest sem viés de sobrevivência da Composite (BOVA11 como régua)"
 SECAO_COTACOES = "## Cotações de agora: as ações da Composite"
-SECAO_COMPARACAO = "## Comparação das estratégias"
 
 
 def _curvas_sinteticas() -> pd.DataFrame:
@@ -248,172 +242,6 @@ def _curvas_sinteticas() -> pd.DataFrame:
                                     "BITH11": cripto, "QBTC11": cripto / 4, "CDI": 0.0004}).iloc[fase:]
                       for fase in (0, 21, 42)],
                      ignore_index=True)
-
-
-def test_the_composite_tile_quotes_the_mean_of_the_three_phases(monkeypatch):
-    # the page's headline "Composite ao ano" is the same number as the backtest block's (the user, 2026-11-29)
-    from core.metrics import cagr
-    from core.periodos import media_das_fases
-    from ui.destaques import _br
-    _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_curvas_conservadora", _curvas_sinteticas)
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    at.run()
-    media = cagr(media_das_fases(_curvas_sinteticas(), ["Composto"])["Composto"])
-    assert [m.value for m in at.metric if m.label == "Composite ao ano"] == [_br(media * 100, 1) + "%"]
-
-
-def test_the_fundo_alepha_section_shows_the_live_results_by_period_and_year_with_the_composite_and_crypto(monkeypatch):
-    # A2 (2026-10-23) made live (user's request of 2026-10-30, DECISOES 188): the registered Conservadora and the
-    # composite rerun to the last close, by period and by calendar year, next to BOVA11, BITH11 and QBTC11, with the
-    # risk measures of an aggressive investor; one rebalance phase and the Selic beside them (the user, 2026-11-04)
-    _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_curvas_conservadora", _curvas_sinteticas)
-    monkeypatch.setattr(servicos, "carregar_juros", lambda: None)             # no file: the table without them
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    at.run()
-    assert not at.exception
-    # the user's UI list of 2026-11-03: the survivorship-free backtest replaces the biased walk-forward, with its
-    # curves, right below the real plan and above the simulator
-    titulos = [m.value for m in at.markdown]
-    assert titulos.index(SECAO_SEM_VIES) < titulos.index("## Simulador")
-    # the Conservadora left the main line (the user, 2026-11-05, DECISOES 261): out of the chart, still in the tables
-    assert any(all(nome in figura for nome in ("Composto", "BOVA11", "Selic")) for figura in _figuras(at))
-    assert not [figura for figura in _figuras(at) if "Conservadora" in figura]
-    assert not [s for s in at.segmented_control if s.key == "fase_das_curvas"]          # no phase picker
-    periodos = [df.value for df in at.dataframe if "Período" in df.value.columns]
-    assert len(periodos) == 1
-    assert list(periodos[0]["Período"]) == ["Período inteiro", "Últimos 5 anos", "Últimos 3 anos"]
-    assert {"Retorno a.a. Conservadora", "Retorno a.a. Composto", "Retorno a.a. BOVA11", "Retorno a.a. Selic"} <= set(
-        periodos[0].columns)
-    anos = [df.value for df in at.dataframe if {"Ano", "BITH11"} <= set(df.value.columns)]
-    assert len(anos) == 1 and anos[0]["Ano"].tolist()[-1] == "2026 (até 29/10)"
-    # the Selic beside the strategies in every table (the user, 2026-11-05)
-    assert ["Conservadora", "Composto", "BOVA11", "Selic", "BITH11", "QBTC11"] == list(anos[0].columns[1:7])
-    # the block measures the mean of the three phases, from the latest phase's start (the user, 2026-11-29)
-    inicio = _curvas_sinteticas().query("fase == 42")["date"].min()
-    primeiro_ano = f"2019 (desde {inicio:%d/%m})"
-    assert anos[0].set_index("Ano").loc[primeiro_ano, "BITH11"] == "—"   # before its listing: a dash, not "None"
-    resumo = [df.value for df in at.dataframe if "Sortino" in df.value.columns]
-    assert len(resumo) == 1 and list(resumo[0]["Estratégia"]) == ["Conservadora", "Composto", "BOVA11", "Selic",
-                                                                   "BITH11", "QBTC11"]
-    assert {"Alfa a.a. (BOVA11)", "Queda máx.", "Calmar", "CVaR 95% diário"} <= set(resumo[0].columns)
-    na_selic = resumo[0].set_index("Estratégia").loc["Selic"]
-    # the risk-free rate has no premium over itself: a dash, not a huge Sharpe from rounding noise
-    assert (na_selic[["Sharpe", "Sortino", "Beta (BOVA11)", "Alfa a.a. (BOVA11)", "t do alfa"]] == "—").all()
-    assert na_selic["CAGR"] != "—"
-    at.selectbox(key="medida_por_ano").set_value("Queda máx.").run()
-    assert not at.exception
-    anos = [df.value for df in at.dataframe if {"Ano", "BITH11"} <= set(df.value.columns)][0]
-    assert (anos[["Conservadora", "BOVA11"]].dropna() <= 0).all().all()
-
-
-def test_the_page_shows_the_composites_quotes_now_with_the_days_change_and_a_refresh_button(monkeypatch):
-    # the user, 2026-11-05: the current quotes table left with the buy plan on 2026-11-04; bring it back
-    _servicos_sinteticos(monkeypatch)
-    descartadas = []
-    monkeypatch.setattr(servicos, "descartar_cotacoes", lambda tickers, janela: descartadas.append(tickers))
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    at.run()
-    assert not at.exception
-    titulos = [m.value for m in at.markdown]
-    assert titulos.index("## O que é o Aleph Quant") < titulos.index(SECAO_COTACOES) < titulos.index(SECAO_SEM_VIES)
-    cotacoes = [df.value for df in at.dataframe if "Variação no dia" in df.value.columns]
-    assert len(cotacoes) == 1
-    tabela = cotacoes[0].set_index("Ticker")
-    _, alvo = _conservadora_sintetica()
-    assert sorted(tabela.index) == sorted(ticker.removesuffix(".SA") for ticker in alvo.index)
-    assert {"Empresa", "Setor", "Cotação (R$)", "Horário"} <= set(tabela.columns)
-    assert "Fonte" not in tabela.columns                     # the user, 2026-11-06
-    precos = _precos_sinteticos(tuple(alvo.index), 1, date.today(), 0).precos
-    primeiro = alvo.index[0]
-    assert tabela.loc[primeiro.removesuffix(".SA"), "Cotação (R$)"] == pytest.approx(precos[primeiro].iloc[-1])
-    assert tabela.loc[primeiro.removesuffix(".SA"), "Variação no dia"] == pytest.approx(
-        precos[primeiro].iloc[-1] / precos[primeiro].iloc[-2] - 1)
-    at.button(key="atualizar_cotacoes").click().run()
-    assert not at.exception and descartadas == [tuple(alvo.index)]
-
-
-ESTRATEGIAS_DA_COMPARACAO = ["Composite", "Conservadora", "Markowitz (média-variância)", "Bayes-Stein (Jorion)",
-                             "Mínima variância", "Kelly (λ = 2)", "Reamostrada (Michaud)", "Paridade de risco (ERC)",
-                             "HRP", "HRP em árvore (grafo)", "1/N", "Quântica (QUBO)"]
-REFERENCIAS_DA_COMPARACAO = ["BOVA11 (Ibovespa)", "SMAL11 (small caps)", "DIVO11 (dividendos)", "Tesouro IPCA+"]
-
-
-def _comparacao_sintetica() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """scripts/comparacao_estrategias.py's two files: curves (date x curve, CDI) and turnover per strategy."""
-    datas = pd.bdate_range("2010-06-01", "2026-10-30")
-    gerador = np.random.default_rng(11)
-    curvas = pd.DataFrame({nome: 10_000 * np.cumprod(1 + gerador.normal(0.0004 + i / 1e5, 0.012, len(datas)))
-                           for i, nome in enumerate(ESTRATEGIAS_DA_COMPARACAO + REFERENCIAS_DA_COMPARACAO)},
-                          index=datas)
-    curvas.loc[:"2012-01-30", "DIVO11 (dividendos)"] = np.nan                   # listed later
-    curvas["CDI"] = 0.0004
-    giro = pd.DataFrame({"giro_anual": 1.5, "nomes_medios": 12.0, "recusas": 0, "falhas": 0},
-                        index=pd.Index(ESTRATEGIAS_DA_COMPARACAO, name="estrategia"))
-    return curvas, giro
-
-
-def test_the_strategies_comparison_shows_every_method_and_reference_with_every_risk_measure(monkeypatch):
-    # the user's item 15 (2026-11-05): HRP, graph HRP, mean-variance, Markowitz, Kelly, 1/N, risk parity, Bayes,
-    # quantum, the Conservadora and the Composite, the dividend, debt and Ibovespa indices and the Selic, same run
-    _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_comparacao", _comparacao_sintetica)
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    at.run()
-    assert not at.exception
-    titulos = [m.value for m in at.markdown]
-    assert titulos.index(SECAO_SEM_VIES) < titulos.index(SECAO_COMPARACAO) < titulos.index("## Simulador")
-    resumo = [df.value for df in at.dataframe if "Giro anual" in df.value.columns]
-    assert len(resumo) == 1
-    tabela = resumo[0].set_index("Estratégia")
-    assert list(tabela.index) == ESTRATEGIAS_DA_COMPARACAO + REFERENCIAS_DA_COMPARACAO + ["Selic"]
-    assert {"CAGR", "Vol", "Sharpe", "Sortino", "Queda máx.", "Calmar", "CVaR 95% diário", "Beta (BOVA11)",
-            "Alfa a.a. (BOVA11)", "t do alfa", "Information Ratio", "Nomes médios"} <= set(tabela.columns)
-    assert (tabela.loc["Selic", ["Sharpe", "Sortino", "Beta (BOVA11)"]] == "—").all()
-    assert tabela.loc["BOVA11 (Ibovespa)", "Giro anual"] == "—"                  # bought and held
-    assert tabela.loc["DIVO11 (dividendos)", "Desde"] != tabela.loc["Composite", "Desde"]
-    assert any(all(nome in figura for nome in ("Composite", "BOVA11", "Selic")) for figura in _figuras(at))
-    assert not [figura for figura in _figuras(at) if "Conservadora" in figura]      # off the main line (261)
-    # the user, 2026-11-06: the "Curvas no gráfico" picker and its blue chips leave; the capital curve stays
-    assert not [m for m in at.multiselect if m.key == "curvas_comparacao" or m.label == "Curvas no gráfico"]
-    # "IR" read as income tax: the measure is "Information Ratio" in full and no screen text says a bare "IR"
-    textos = [*(m.value for m in at.markdown), *(c.value for c in at.caption), *_figuras(at)]
-    assert not [texto for texto in textos if re.search(r"\bIR\b", texto)]
-    anos = [df.value for df in at.dataframe if {"Ano", "Paridade de risco (ERC)"} <= set(df.value.columns)]
-    assert len(anos) == 1 and "Selic" in anos[0].columns
-    at.selectbox(key="medida_comparacao").set_value("Sharpe").run()
-    assert not at.exception
-
-
-def test_without_the_comparison_file_the_section_says_so(monkeypatch):
-    _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_comparacao", lambda: None)
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    at.run()
-    assert not at.exception
-    assert any("Sem a comparação" in c.value for c in at.caption)
-
-
-def test_the_year_table_has_the_selic_next_to_the_returns_and_only_there(monkeypatch):
-    # the user's request of 2026-11-01, then 2026-11-04: each year's return next to the Selic only (no CDI)
-    _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_curvas_conservadora", _curvas_sinteticas)
-    dias = pd.date_range("2015-01-01", "2026-10-30", freq="D")
-    monkeypatch.setattr(servicos, "carregar_juros", lambda: pd.DataFrame({"CDI": 0.0004, "Selic": 0.00041}, index=dias))
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    at.run()
-    assert not at.exception
-    anos = [df.value for df in at.dataframe if {"Ano", "BITH11"} <= set(df.value.columns)][0]
-    assert list(anos.columns[1:5]) == ["Conservadora", "Composto", "BOVA11", "Selic"] and "CDI" not in anos.columns
-    assert anos.set_index("Ano").loc["2020", "Selic"] == pytest.approx(1.00041 ** 366 - 1)
-    at.selectbox(key="medida_por_ano").set_value("Queda máx.").run()
-    assert not at.exception                                     # the Selic in every measure (the user, 2026-11-05)
-    anos = [df.value for df in at.dataframe if {"Ano", "BITH11"} <= set(df.value.columns)][0]
-    assert "CDI" not in anos.columns and anos.set_index("Ano").loc["2020", "Selic"] == pytest.approx(0.0)
-    at.selectbox(key="medida_por_ano").set_value("Sharpe").run()
-    anos = [df.value for df in at.dataframe if {"Ano", "BITH11"} <= set(df.value.columns)][0]
-    assert (anos["Selic"] == "—").all()
 
 
 def test_the_market_panel_shows_news_the_dollar_and_every_stock_without_the_election(monkeypatch):
@@ -577,113 +405,6 @@ def test_online_without_a_valid_token_the_panel_says_the_headlines_are_unavailab
     assert any(c.value == "Manchetes indisponíveis agora." for c in at.caption)
 
 
-# ---------------------------------------------------------------- the DeepSeek adviser (DECISOES 136)
-
-def _app_do_assessor(monkeypatch, chave: str | None) -> tuple[AppTest, list]:
-    """The page with the adviser's model call stubbed: it answers an opinion on the first plan stock that cites the
-    pack's Selic three times, and one claim with a number the evidence does not hold."""
-    from core import assessor
-    _servicos_sinteticos(monkeypatch)
-    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-    pedidos, esforcos = [], []
-    _app_do_assessor.esforcos = esforcos
-
-    def pedir_parecer(pacote, universo, ferramentas, chave, agora, post=None, carteira=None, esforco=assessor.ESFORCO,
-                      partes=1):
-        assert carteira == assessor.CARTEIRA_COMPOSTA          # the plan the screen judges is the Composite (DECISOES 242)
-        pedidos.append((pacote, universo, chave))
-        esforcos.append((esforco, partes))
-        selic = next(e for e in pacote if e.texto.startswith("Selic meta"))
-        contra = [{"afirmacao": "Selic de 13,75%", "evidencia": selic.id, "citacao": "13,75%"}] * 3
-        primeira = universo[0].removesuffix(".SA")
-        bruto = {"cenario_macro": [], "ranking": [primeira], "resumo": "Cenário de juros altos.", "limitacoes": [],
-                 "acoes": [{"ticker": primeira, "tese": [{"afirmacao": "Juro de 13,75%", "evidencia": selic.id,
-                                                         "citacao": "13,75%"}],
-                            "contra_tese_macro": contra, "postura": "neutra", "confianca": 0.4,
-                            "riscos": [{"afirmacao": "Queda de 99%", "evidencia": selic.id, "citacao": "13,75%"}]}]}
-        validacao = assessor.validar_parecer(bruto, {e.id: e for e in pacote}, universo)
-        return assessor.Resultado(validacao, None, assessor.Uso(entrada=1000, cache=600, saida=200, raciocinio=100,
-                                                                requisicoes=2, custo_usd=0.00042), ["buscar_web"])
-    monkeypatch.setattr(assessor, "pedir_parecer", pedir_parecer)
-    st.cache_data.clear()
-    servicos.contador_de_pareceres().clear()           # the daily cap is per process: earlier tests must not use it up
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    if chave is not None:
-        at.secrets["deepseek"] = {"api_key": chave}
-    at.run()
-    return at, pedidos
-
-
-def test_without_the_deepseek_key_the_adviser_says_it_is_unavailable_and_the_page_still_renders(monkeypatch):
-    at, pedidos = _app_do_assessor(monkeypatch, None)
-    assert not at.exception and not pedidos
-    assert any("Assessor indisponível" in c.value for c in at.caption)
-    assert not [b for b in at.button if b.key == "gerar_parecer"]
-
-
-def test_the_adviser_judges_only_the_plan_stocks_shows_checked_claims_and_its_cost(monkeypatch):
-    at, pedidos = _app_do_assessor(monkeypatch, "chave-de-teste")
-    assert not at.exception and not pedidos                       # nothing is paid before the click
-    at.button(key="gerar_parecer").click().run()
-    assert not at.exception and len(pedidos) == 1
-    pacote, universo, chave = pedidos[0]
-    _, plano = _conservadora_sintetica()
-    assert chave == "chave-de-teste" and sorted(universo) == sorted(plano.index)
-    tabela = next(df.value for df in at.dataframe if "Postura" in df.value.columns)
-    primeira = plano.index[0].removesuffix(".SA")
-    assert tabela["Ticker"].tolist()[0] == primeira and tabela["Postura"].tolist()[0] == "🟡 neutra"
-    assert any("1 afirmação descartada" in e.label for e in at.expander)
-    assert any("cache 60%" in c.value and "US$ 0,0004" in c.value for c in at.caption)
-    assert any("não muda os pesos" in c.value for c in at.caption)
-
-
-def test_the_opinion_always_runs_at_max_effort_with_no_depth_or_effort_control_on_the_screen(monkeypatch):
-    # the user, 2026-11-06: the opinion is run before a presentation or on the spot, always at max effort (the
-    # default); the "Profundidade do parecer" block and its effort buttons leave the screen
-    at, pedidos = _app_do_assessor(monkeypatch, "chave-de-teste")
-    esforcos = _app_do_assessor.esforcos
-    assert not [c for c in at.segmented_control if c.key == "esforco_do_parecer" or "Profundidade" in c.label]
-    at.button(key="gerar_parecer").click().run()
-    assert not at.exception and esforcos == [("max", 1)]
-    at.button(key="gerar_parecer").click().run()
-    assert esforcos == [("max", 1)]                                  # the opinion of the day comes from the cache
-
-
-def test_with_an_access_code_in_the_secrets_only_the_right_code_pays_for_an_opinion(monkeypatch):
-    # the user, 2026-11-06: US$ 5 of DeepSeek credit went in 3 days; the public app must not let a visitor spend it
-    at, pedidos = _app_do_assessor(monkeypatch, None)
-    at.secrets["deepseek"] = {"api_key": "chave-de-teste", "codigo": "aguia-2026"}
-    at.run()
-    at.button(key="gerar_parecer").click().run()
-    assert not at.exception and not pedidos                       # no code typed: nothing is paid
-    assert any("Código de acesso" in w.value for w in at.warning)
-    at.text_input(key="codigo_do_parecer").input("errado").run()
-    at.button(key="gerar_parecer").click().run()
-    assert not pedidos
-    at.text_input(key="codigo_do_parecer").input("aguia-2026").run()
-    at.button(key="gerar_parecer").click().run()
-    assert not at.exception and len(pedidos) == 1
-
-
-def test_the_daily_cap_of_paid_opinions_is_three():
-    assert servicos.PARECERES_POR_DIA == 3
-
-
-def test_paid_opinions_stop_at_the_daily_cap_for_every_visitor_of_the_process(monkeypatch):
-    # the deployed app is public: the owner's key pays, so a cleared cache or many visitors cannot run up the bill
-    from core import assessor
-    pagos = []
-    monkeypatch.setattr(assessor, "pedir_parecer", lambda *argumentos, **nomeados: pagos.append(1) or
-                        assessor.Resultado(None, None, assessor.Uso(), []))
-    monkeypatch.setattr(servicos, "PARECERES_POR_DIA", 2)
-    st.cache_data.clear()
-    servicos.contador_de_pareceres().clear()
-    resultados = [servicos.gerar_parecer(f"pacote {i}", ("PETR4.SA",), date(2026, 10, 26), (), None, "k")
-                  for i in range(3)]
-    assert len(pagos) == 2 and "limite diário" in resultados[2].erro
-    assert servicos.gerar_parecer("pacote 9", ("PETR4.SA",), date(2026, 10, 27), (), None, "k").erro is None
-
-
 def test_the_us_stocks_screen_is_on_standby_while_the_b3_listed_us_assets_stay(app_alepha):
     # the user's decision of 2026-11-03 (DECISOES 240): B3 only; US stocks off the screen, code and data kept; the
     # B3-listed BDRs and ETFs are in the frontier's universe by default (UI list of 2026-11-03)
@@ -691,74 +412,107 @@ def test_the_us_stocks_screen_is_on_standby_while_the_b3_listed_us_assets_stay(a
     assert not any(m.value == "## Ações americanas" for m in app_alepha.markdown)
 
 
-SECAO_OPCOES = "## Conta de opções (fictícia)"
+# ---------------------------------------------------------------- appearance (the user's design request, 2026-11-06)
+
+def _estilos(at: AppTest) -> str:
+    return "".join(str(bloco.proto) for bloco in at.get("html"))
 
 
-def _painel_de_opcoes(deep=False):
-    from core import simulador_opcoes as so
-    dias = pd.DatetimeIndex(["2026-11-06", "2026-11-09"])
-    livro = pd.DataFrame([{"data": dias[0], "ideia": "A", "ticker": "PETRW285", "ativo": "PETR4", "tipo": "put",
-                           "strike": 28.5, "vencimento": pd.Timestamp("2026-12-04"), "quantidade": 900,
-                           "preco": 0.55, "custo": 0.15, "motivo": ""},
-                          {"data": dias[0], "ideia": "B", "ticker": None, "ativo": None, "tipo": "call",
-                           "strike": None, "vencimento": None, "quantidade": 0, "preco": None, "custo": 0.0,
-                           "motivo": "nenhum ativo passou na regra"}])
-    marcas = pd.DataFrame({"data": [dias[1]], "ticker": ["PETRW285"], "valor": [0.6], "vencida": [False]})
-    return so.painel(livro, marcas, pd.Series(0.0005, index=dias), conta=so.DEEP if deep else so.OPCOES)
+def test_the_page_opens_with_the_gold_name_the_authors_line_and_the_quote_band(app_padrao):
+    # the user, 2026-12-17: one appearance, no picker
+    assert not app_padrao.exception
+    assert not app_padrao.get("button_group") and not app_padrao.segmented_control
+    estilos = _estilos(app_padrao)
+    assert "st-key-aq-nome" in estilos and "aq-aurora" in estilos      # the royal stylesheet is on
+    assert "aq-vaivem" in estilos and "R$ " in estilos                  # the Composite's prices drift under the name
+    assert app_padrao.title[0].value == "Aleph Quant"                    # kept for screen readers
+    assert app_padrao.caption[0].value == "Desenvolvido por Gabriel Estrela"
 
 
-def test_the_options_account_shows_after_the_simulator_with_its_orders_and_open_options(monkeypatch):
-    # DECISOES 259 (user, 2026-11-05): the fictitious money trades options
+def test_the_switch_stops_the_quote_band(app_padrao):
+    assert "alternate running" in _estilos(app_padrao)
+    app_padrao.toggle(key="faixa_em_movimento").set_value(False).run()
+    assert not app_padrao.exception and "alternate paused" in _estilos(app_padrao)
+
+
+def test_the_explanation_says_how_the_stocks_are_bought_beside_the_four_cards_of_the_validation(app_padrao):
+    sobre = next(m.value for m in app_padrao.markdown if "ferramenta de decisão" in m.value)
+    assert "fracionário" in sobre and "lote padrão da B3 tem 100 ações" in sobre
+    assert [(m.label, m.value) for m in app_padrao.metric][:4] == [
+        ("Ganho na validação", "+5,36%"), ("Tempo de validação", "00a/01m/13d"),
+        ("Patrimônio inicial (R$)", "10.000,00"), ("Patrimônio atual (R$)", "10.536,40")]
+
+
+def test_the_composites_table_has_the_quotes_the_weight_and_the_number_of_shares(monkeypatch):
+    # quotes back by the user's request of 2026-11-05; weight and quantity on 2026-12-17, the sector chart gone
     _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_opcoes", lambda dia, versao: _painel_de_opcoes())
+    descartadas = []
+    monkeypatch.setattr(servicos, "descartar_cotacoes", lambda tickers, janela: descartadas.append(tickers))
     at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
     at.run()
     assert not at.exception
-    titulos = [m.value for m in at.markdown]
-    assert titulos.index("## Simulador") < titulos.index(SECAO_OPCOES)
-    colunas = [tuple(df.value.columns) for df in at.dataframe]
-    assert any("Motivo" in c for c in colunas) and any("Valor (R$)" in c and "Strike" in c for c in colunas)
+    cotacoes = [df.value for df in at.dataframe if "Variação no dia" in df.value.columns]
+    assert len(cotacoes) == 1
+    tabela = cotacoes[0].set_index("Ticker")
+    _, alvo = _conservadora_sintetica()
+    assert sorted(tabela.index) == sorted(ticker.removesuffix(".SA") for ticker in alvo.index)      # BOVA11 stays out
+    assert (tabela["Peso na carteira"] == 0.07).all() and (tabela["Quantidade de ações"] == 73).all()
+    assert {"Empresa", "Setor", "Horário"} <= set(tabela.columns) and "Fonte" not in tabela.columns
+    precos = _precos_sinteticos((*alvo.index, BENCHMARK_ACOES), 1, date.today(), 0).precos
+    primeiro = alvo.index[0]
+    linha = tabela.loc[primeiro.removesuffix(".SA")]
+    assert linha["Cotação (R$)"] == pytest.approx(precos[primeiro].iloc[-1])
+    assert linha["Variação no dia"] == pytest.approx(precos[primeiro].iloc[-1] / precos[primeiro].iloc[-2] - 1)
+    assert "Peso na Composite" not in str(at._tree)
+    at.button(key="atualizar_cotacoes").click().run()
+    assert not at.exception and descartadas == [(*alvo.index, BENCHMARK_ACOES)]
 
 
-def test_the_options_account_says_when_it_starts_before_its_first_cycle(monkeypatch):
+def test_the_days_main_headline_explains_the_market(monkeypatch):
     _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_opcoes", lambda dia, versao: None)
+    alvo = (*_conservadora_sintetica()[1].index, BENCHMARK_ACOES)
+    precos = _precos_sinteticos(alvo, 1, date.today(), 0).precos[BENCHMARK_ACOES]
+    sobe = precos.iloc[-1] > precos.iloc[-2]
+    titulo = f"Ibovespa {'sobe' if sobe else 'cai'} com bancos"
+    manchetes = pd.DataFrame({"quando": [pd.Timestamp(precos.index[-1]).normalize() + pd.Timedelta(hours=18)],
+                              "fonte": ["valor"], "titulo": [titulo], "tema": ["Outros"],
+                              "tom": [0.9 if sobe else -0.9], "link": ["https://valor.com.br/a"]})
+    monkeypatch.setattr(servicos, "carregar_manchetes", lambda: (manchetes, None))
     at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
     at.run()
     assert not at.exception
-    assert any("06/11/2026" in nota.value for nota in at.caption)    # prose, not a blue box
+    textos = [m.value for m in at.markdown]
+    assert [t for t in textos if t.startswith("## Por que a bolsa ")] and f"### [{titulo}](https://valor.com.br/a)" in textos
 
 
-SECAO_DEEP = "## Conta de opções deep OTM (fictícia)"
-
-
-def test_the_deep_options_account_shows_under_the_first_one_with_its_own_curve(monkeypatch):
-    # the user, 2026-11-08: a second fictitious options account, deep out of the money
+def test_the_page_keeps_only_the_composite_and_the_selic_in_its_story_order(monkeypatch):
+    # the user's list of 2026-12-17: the tables by period, year and strategy, the second comparison chart, the 28
+    # formulas, the options accounts, the Sentinela and every mention of DeepSeek leave the page
     _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_opcoes", lambda dia, versao: _painel_de_opcoes())
-    monkeypatch.setattr(servicos, "carregar_opcoes_deep", lambda dia, versao: _painel_de_opcoes(deep=True))
+    monkeypatch.setattr(servicos, "carregar_curvas_conservadora", _curvas_sinteticas)
+    monkeypatch.setattr(servicos, "carregar_juros", lambda: None)
     at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
     at.run()
     assert not at.exception
-    titulos = [m.value for m in at.markdown]
-    assert titulos.index(SECAO_OPCOES) < titulos.index(SECAO_DEEP)
-    assert any("Patrimônio da conta de opções deep OTM" in metrica.label for metrica in at.metric)
-
-
-def test_the_deep_options_account_says_when_it_starts_before_its_first_cycle(monkeypatch):
-    _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_opcoes", lambda dia, versao: None)
-    monkeypatch.setattr(servicos, "carregar_opcoes_deep", lambda dia, versao: None)
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    at.run()
-    assert not at.exception
-    assert any("09/11/2026" in nota.value and "0,85" in nota.value for nota in at.caption)
+    titulos = [m.value for m in at.markdown if m.value.startswith("## ")]
+    ordem = ["## O que é o Aleph Quant", SECAO_COTACOES, SECAO_SEM_VIES, "## Simulador: Composite e Selic",
+             "## Mercado agora: notícias, macro e ações"]
+    assert [t for t in titulos if t in ordem] == ordem
+    arvore = str(at._tree)
+    assert not re.findall(r"deepseek|sentinela|conta de opções|deep otm|as 28 fórmulas|comparação das estratégias|"
+                          r"grafite|padrão do streamlit", arvore, re.IGNORECASE)
+    assert not [df for df in at.dataframe if {"Período", "Ano", "Estratégia", "Fórmula"} & set(df.value.columns)]
+    assert len(at.get("plotly_chart")) == 1                                # one capital curve: Composite, BOVA11, Selic
+    assert all(nome in _figuras(at)[0] for nome in ("Composite", "BOVA11", "Selic"))
+    retornos = next(df.value for df in at.dataframe if "Desde o início" in df.value.columns)
+    assert list(retornos.index) == ["Composite", "Selic"]
 
 
 def test_every_table_has_its_filters(monkeypatch):
     # the user's UI list of 2026-11-03: a "Filtros" button above each table, one multiselect per category column
-    from ui import alepha, cotacoes, filtros, formulas, painel, sentinela, simulador, simulador_opcoes
-    from ui import assessor as ui_assessor
+    from core.sentimento import TOPICOS_DO_PAINEL
+    from ui import cotacoes, filtros, painel, simulador
+    _servicos_sinteticos(monkeypatch)
     filtradas = []
 
     def gravar(tabela, chave, so_para_filtro=()):
@@ -766,7 +520,7 @@ def test_every_table_has_its_filters(monkeypatch):
         filtradas.append(tuple(saida.columns))
         return saida
 
-    for modulo in (alepha, cotacoes, formulas, painel, sentinela, simulador, simulador_opcoes, ui_assessor):
+    for modulo in (cotacoes, painel, simulador):
         monkeypatch.setattr(modulo, "filtrar", gravar)
     _, alvo = _conservadora_sintetica()
     hoje = date.today()
@@ -779,93 +533,25 @@ def test_every_table_has_its_filters(monkeypatch):
                               "fonte": ["valor", "infomoney", "valor"], "titulo": ["a", "b", "c"],
                               "tema": ["Juros e inflação", "Empresas", "Empresas"], "tom": [0.1, -0.2, 0.3],
                               "link": ["https://valor.com.br/a", "https://infomoney.com.br/b", "https://valor.com.br/c"]})
-    registro = {"quando": "2026-11-03T20:37:00+00:00", "base_do_composto": "2026-10-27", "modelo": "deepseek-flash",
-                "esforco": "max", "universo": ["PETR4", "VALE3", "ITSA4", "BBSE3"],
-                "parecer": {"acoes": [{"ticker": "PETR4", "postura": "favoravel", "confianca": 0.7},
-                                      {"ticker": "BBSE3", "postura": "favoravel", "confianca": 0.6},
-                                      {"ticker": "VALE3", "postura": "neutra", "confianca": 0.5}]}}
-    from core.sentimento import TOPICOS_DO_PAINEL
     diario = pd.DataFrame({"dia": ["2026-11-02", "2026-11-03"], "itens": [40, 50], "relevantes": [10, 12],
                            "tom": [0.1, -0.2], "eleicao": [0.3, 0.2], **dict.fromkeys(TOPICOS_DO_PAINEL, 0.1)})
-    at, _ = _app_do_assessor(monkeypatch, "chave-de-teste")
     monkeypatch.setattr(servicos, "carregar_painel", lambda: (diario, fatos, None))
     monkeypatch.setattr(servicos, "carregar_manchetes", lambda: (manchetes, None))
-    monkeypatch.setattr(servicos, "carregar_parecer_deepseek", lambda: registro)
     monkeypatch.setattr(servicos, "carregar_curvas_conservadora", _curvas_sinteticas)
+    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
     at.run()
-    at.button(key="gerar_parecer").click().run()
     assert not at.exception
     mostradas = [tuple(df.value.columns) for df in at.dataframe]
     sem_filtro = [colunas[:3] for colunas in mostradas if colunas not in filtradas]
     assert mostradas and not sem_filtro, sem_filtro      # every table shown, with or without a category column
     assert len(at.get("popover")) >= len(mostradas)
-    chaves = {m.key for m in at.multiselect}
-    assert {"filtro_fatos_categoria", "filtro_manchetes_fonte",
-            "filtro_parecer_deepseek_Parecer do DeepSeek", "filtro_acoes_Tipo", "filtro_acoes_Setor"} <= chaves
     # the user, 2026-11-06: every table of stocks filters by the stock and by sector, always
-    assert {"filtro_acoes_Ticker", "filtro_cotacoes_Ticker", "filtro_cotacoes_Setor", "filtro_assessor_Ticker",
-            "filtro_assessor_Setor", "filtro_parecer_deepseek_Ticker", "filtro_parecer_deepseek_Setor"} <= chaves
-
-
-SECAO_FORMULAS = "## As 28 fórmulas testadas contra a Composite"
-
-
-def test_the_page_lists_the_28_tested_formulations_none_passing_with_the_references(monkeypatch):
-    # the user's list of 2026-11-05 (low priority): the book's 25 formulations and the 3 optimizers fed the
-    # Composite's alpha on the screen, read once each (DECISOES 265 and 268)
-    _servicos_sinteticos(monkeypatch)
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    at.run()
-    assert not at.exception
-    titulos = [m.value for m in at.markdown]
-    assert titulos.index(SECAO_COMPARACAO) < titulos.index(SECAO_FORMULAS) < titulos.index("## Simulador")
-    tabela = [df.value for df in at.dataframe if "Fórmula" in df.value.columns][0]
-    assert "Grupo" not in tabela.columns                     # the user, 2026-11-06
-    formulas = tabela[tabela["Passou no portão"] != "—"]
-    assert len(formulas) == 28 and (formulas["Passou no portão"] == "não").all()
-    assert {"Composite", "Conservadora"} <= set(tabela.loc[tabela["Passou no portão"] == "—", "Fórmula"])
-    assert at.multiselect(key="filtro_formulas_testadas_Fórmula").placeholder == "Todos"
-    assert {"CAGR (pior fase)", "CAGR (melhor fase)", "Queda máx.", "P[> Composite]", "DSR"} <= set(tabela.columns)
-
-
-def test_the_sentinela_section_follows_the_options_account_and_says_when_it_has_not_run(monkeypatch):
-    _servicos_sinteticos(monkeypatch)
-    monkeypatch.setattr(servicos, "carregar_sentinela", lambda dia, versao: None)
-    at = AppTest.from_file(str(APP), default_timeout=TIMEOUT_S)
-    at.run()
-    assert not at.exception
-    titulos = [m.value for m in at.markdown]
-    secao = "## Sentinela (agente DeepSeek, conta fictícia)"
-    assert titulos.index("## Conta de opções (fictícia)") < titulos.index(secao)
-    assert any("Ainda não rodou" in nota.value for nota in at.caption)
-
-
-# ---------------------------------------------------------------- appearance (the user's design request, 2026-11-06)
-
-def _estilos(at: AppTest) -> str:
-    return "".join(str(bloco.proto) for bloco in at.get("html"))
-
-
-def test_the_page_opens_in_royal_chrome_with_the_picker_and_the_quote_band(app_padrao):
-    from ui import aparencia
-    assert not app_padrao.exception
-    seletor = app_padrao.get("button_group")[0]
-    assert seletor.value == aparencia.ROYAL                               # the default appearance
-    estilos = _estilos(app_padrao)
-    assert "st-key-aq-nome" in estilos and "aq-aurora" in estilos      # the royal stylesheet is on
-    assert "aq-fita" in estilos and "R$ " in estilos                    # the Composite's prices drift under the name
-    assert app_padrao.title[0].value == "Aleph Quant"                    # the chrome comes from CSS, not markdown
-
-
-def test_streamlit_default_drops_the_stylesheet_but_keeps_the_band(app_padrao):
-    from ui import aparencia
-    app_padrao.session_state[aparencia.CHAVE] = aparencia.PADRAO
-    app_padrao.run()
-    estilos = _estilos(app_padrao)
-    assert not app_padrao.exception
-    assert "aq-aurora" not in estilos and "aq-fita" in estilos
+    assert {"filtro_fatos_categoria", "filtro_manchetes_fonte", "filtro_acoes_Tipo", "filtro_acoes_Setor",
+            "filtro_acoes_Ticker", "filtro_cotacoes_Ticker", "filtro_cotacoes_Setor"} <= {m.key for m in at.multiselect}
 
 
 def test_the_sections_are_panels_not_rules():
     fonte = APP.read_text(encoding="utf-8")
-    assert 'st.markdown("---")' not in fonte and fonte.count("aparencia.painel(") >= 9
+    assert 'st.markdown("---")' not in fonte
+    assert set(re.findall(r'aparencia\.painel\("(\w+)"\)', fonte)) == {"sobre", "cotacoes", "bolsa", "backtest",
+                                                                      "simulador", "mt5", "eua", "mercado"}

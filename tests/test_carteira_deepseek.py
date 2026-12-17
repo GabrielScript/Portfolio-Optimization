@@ -32,17 +32,6 @@ def test_the_record_is_dated_the_day_after_the_opinion():
     assert set(registro["data"]) == {pd.Timestamp("2026-11-04")} and list(registro["peso"]) == [1.0, 0.0]
 
 
-def test_the_screen_table_shows_each_composite_name_with_its_light_favorable_first():
-    from ui.simulador import tabela_do_parecer
-    registro = {"universo": ["PETR4", "VALE3", "ITSA4"], "parecer": {"acoes": [
-        {"ticker": "VALE3", "postura": "desfavoravel", "confianca": 0.4},
-        {"ticker": "PETR4", "postura": "favoravel", "confianca": 0.7}]}}
-    tabela = tabela_do_parecer(registro)
-    assert tabela["Ticker"].tolist() == ["PETR4", "ITSA4", "VALE3"]
-    assert tabela["Parecer do DeepSeek"].tolist() == ["🟢 compra", "🟡 fora (sem parecer)", "🔴 fora"]
-    assert tabela["Confiança"].iloc[[0, 2]].tolist() == [0.7, 0.4] and pd.isna(tabela["Confiança"].iloc[1])
-
-
 def test_an_opinion_is_due_first_after_a_new_composite_record_and_then_every_28_days():
     composto = pd.DataFrame({"data": pd.to_datetime(["2026-10-27"] * 2), "ticker": ["PETR4", "VALE3"]})
     vazio = pd.DataFrame(columns=["data", "ticker", "peso"])

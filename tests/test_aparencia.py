@@ -1,5 +1,5 @@
-"""The appearance picker (the user's design request of 2026-11-06): royal blue, graphite and silver with chrome shine,
-a slow flow and perfect contrast, plus Streamlit's own light and dark. Contrast is held to WCAG 2.1 AA."""
+"""The page's one appearance, Royal cromado with the name in gold (the user, 2026-12-17): a slow flow and perfect contrast
+over Streamlit's own light and dark. Contrast is held to WCAG 2.1 AA."""
 
 import pandas as pd
 import pytest
@@ -9,10 +9,9 @@ from ui import aparencia
 
 
 @pytest.mark.parametrize("tipo", ["dark", "light"])
-@pytest.mark.parametrize("nome", [aparencia.ROYAL, aparencia.GRAFITE])
-def test_every_palette_keeps_the_native_text_readable_on_its_ground_and_panels(nome, tipo):
+def test_every_palette_keeps_the_native_text_readable_on_its_ground_and_panels(tipo):
     # the CSS repaints grounds and panels only; Streamlit still writes the text, so both must agree
-    paleta = aparencia.paleta(nome, tipo)
+    paleta = aparencia.paleta(tipo)
     texto = tema_nativo(tipo)["textColor"]
     for fundo in (*paleta.fundo, paleta.painel):
         assert contraste(texto, fundo) >= 4.5, (fundo, texto)
@@ -21,46 +20,22 @@ def test_every_palette_keeps_the_native_text_readable_on_its_ground_and_panels(n
 
 
 @pytest.mark.parametrize("tipo", ["dark", "light"])
-@pytest.mark.parametrize("nome", [aparencia.ROYAL, aparencia.GRAFITE])
-def test_chart_colors_stay_visible_on_every_ground_of_the_palette(nome, tipo):
-    paleta = aparencia.paleta(nome, tipo)
+def test_chart_colors_stay_visible_on_every_ground_of_the_palette(tipo):
+    paleta = aparencia.paleta(tipo)
     for cor in tema_nativo(tipo)["chartCategoricalColors"]:
         for fundo in (*paleta.fundo, paleta.painel):
             assert contraste(cor, fundo) >= 3.0, (cor, fundo)
 
 
-def test_royal_is_royal_blue_and_graphite_is_gray():
-    def azul_domina(cor):
-        r, g, b = (int(cor.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
-        return b - max(r, g)
-    assert all(azul_domina(c) > 20 for c in aparencia.paleta(aparencia.ROYAL, "dark").fundo)
-    assert all(abs(azul_domina(c)) < 16 for c in aparencia.paleta(aparencia.GRAFITE, "dark").fundo)
-
-
-def test_the_streamlit_default_injects_no_css():
-    assert aparencia.css(aparencia.PADRAO, "dark") == "" and aparencia.css(aparencia.PADRAO, "light") == ""
-
-
 def test_the_css_moves_slowly_and_stops_for_reduced_motion():
-    css = aparencia.css(aparencia.ROYAL, "dark")
+    css = aparencia.css("dark")
     assert "@keyframes" in css and "prefers-reduced-motion: reduce" in css
     assert "::selection" in css and ":focus-visible" in css and "scrollbar-color" in css
-    assert aparencia.css(aparencia.ROYAL, "light") != css       # the light variant has its own ground
+    assert aparencia.css("light") != css       # the light variant has its own ground
 
 
 def test_an_unknown_or_missing_theme_type_falls_back_to_dark():
     assert aparencia.tipo(None) == "dark" and aparencia.tipo("light") == "light" and aparencia.tipo("x") == "dark"
-
-
-def test_the_quote_band_shows_each_ticker_price_and_change_in_brazilian_format():
-    tabela = pd.DataFrame({"Ticker": ["JHSF3", "UGPA3", "XPTO3"], "Cotação (R$)": [9.91, 29.95, 1234.5],
-                           "Variação no dia": [0.0498, -0.0212, float("nan")]})
-    html = aparencia.fita(tabela, "dark")
-    assert "JHSF3" in html and "R$ 9,91" in html and "+4,98%" in html
-    assert "−2,12%" in html                                 # a real minus sign, not a hyphen
-    assert "R$ 1.234,50" in html and html.count("XPTO3") == 2     # no change, no badge; the set repeats for the loop
-    assert 'aria-hidden="true"' in html                           # the repeated set is hidden from screen readers
-    assert aparencia.paleta(aparencia.ROYAL, "dark").alta in html
 
 
 def test_the_quote_band_escapes_the_ticker():
@@ -85,21 +60,15 @@ def test_the_equity_chart_follows_the_theme_with_the_highlight_first_and_a_clear
     assert fig.layout.template == go.Figure().layout.template             # the default: no plotly_dark under it
 
 
-def test_the_picked_segment_reads_white_on_royal_in_every_appearance():
-    # Streamlit draws the picked segment as royal text on a 10% royal tint (about 3:1 on the night grounds)
-    assert 'button[aria-checked="true"]' in aparencia.SELETOR_CSS and "#FFFFFF" in aparencia.SELETOR_CSS
-    assert contraste("#FFFFFF", "#3A5FD9") >= 4.5
-
-
 def test_the_top_bar_keeps_a_ground_so_the_page_does_not_scroll_under_the_logo():
-    css = aparencia.css(aparencia.ROYAL, "dark")
+    css = aparencia.css("dark")
     barra = css[css.index('[data-testid="stHeader"] {'):]
-    assert f"background: {aparencia.paleta(aparencia.ROYAL, 'dark').fundo[0]};" in barra.split("}")[0]   # opaque
+    assert f"background: {aparencia.paleta('dark').fundo[0]};" in barra.split("}")[0]   # opaque
 
 
 def test_every_section_is_a_lit_panel_with_a_silver_top_edge_that_never_moves():
     # the whole page, not just the first viewport (the user's /goal, 2026-11-06): each section a panel on the floor
-    css = aparencia.css(aparencia.ROYAL, "dark")
+    css = aparencia.css("dark")
     assert '[class*="st-key-aq-secao-"]' in css and 'st-key-aq-secao-"]::before' not in css   # no stripe
     assert '[data-testid="stHeader"] { z-index: 999990' in css or "z-index: 999990" in css   # the bar stays on top
     assert "translate" not in css.split("@keyframes aq-aurora")[0]        # hover feedback never shifts layout
@@ -121,32 +90,26 @@ def test_the_panel_helper_keys_each_section():
 def test_native_charts_drop_their_black_ground_and_keep_their_width():
     # Streamlit paints the Vega svg with the native background (a black block on the royal panel, seen 2026-11-06);
     # padding on the chart box pushed the chart past the panel's right edge
-    css = aparencia.css(aparencia.ROYAL, "dark")
+    css = aparencia.css("dark")
     assert '[data-testid="stVegaLiteChart"] svg' in css and "background-color: transparent !important" in css
     regras = [r.split("{", 1) for r in css.split("}") if "{" in r]
     assert not [sel for sel, corpo in regras if "VegaLiteChart" in sel and "padding" in corpo]
-
-
-def test_the_picker_wraps_on_a_phone_instead_of_cutting_the_last_option():
-    import inspect
-    assert "wrap=True" in inspect.getsource(aparencia.escolher)
 
 
 def test_finish_review_the_nameplate_is_solid_type_and_the_grid_has_one_alpha():
     # the finish review (2026-11-06): the gradient "chrome" read as a grey fade, not metal; hover on panels taller
     # than the screen signals nothing and broke the one-alpha hairline grid
     for tipo in ("dark", "light"):
-        css = aparencia.css(aparencia.ROYAL, tipo)
+        css = aparencia.css(tipo)
         assert "background-clip: text" not in css and ":hover" not in css
-    escuro = aparencia.paleta(aparencia.ROYAL, "dark").fio
-    assert aparencia.paleta(aparencia.GRAFITE, "dark").fio == escuro
+    escuro = aparencia.paleta("dark").fio
     tabela = pd.DataFrame({"Ticker": ["JHSF3"], "Cotação (R$)": [9.91], "Variação no dia": [0.05]})
     assert escuro in aparencia.fita(tabela, "dark")
 
 
 def test_numbers_follow_one_four_step_magnitude_ramp():
     assert aparencia.RAMPA == ("2rem", "1.25rem", "1rem", "0.8125rem")
-    css = aparencia.css(aparencia.ROYAL, "dark")
+    css = aparencia.css("dark")
     assert '[data-testid="stMetricValue"]' in css and "2rem" in css and '[data-testid="stMetricDelta"]' in css
 
 
@@ -156,9 +119,8 @@ def test_the_band_focus_ring_is_visible_on_every_ground(tipo):
     tabela = pd.DataFrame({"Ticker": ["JHSF3"], "Cotação (R$)": [9.91], "Variação no dia": [0.05]})
     anel = aparencia.FOCO_DA_FITA[tipo]
     assert f"outline: 2px solid {anel}" in aparencia.fita(tabela, tipo)
-    for nome in (aparencia.ROYAL, aparencia.GRAFITE):
-        for fundo in aparencia.paleta(nome, tipo).fundo:
-            assert contraste(anel, fundo) >= 3.0, (anel, fundo)
+    for fundo in aparencia.paleta(tipo).fundo:
+        assert contraste(anel, fundo) >= 3.0, (anel, fundo)
 
 
 @pytest.mark.parametrize("tipo", ["dark", "light"])
@@ -169,11 +131,10 @@ def test_neutrals_snap_to_one_seven_step_silver_ramp(tipo):
     assert len(rampa) == 7 and len(set(rampa)) == 7
     brilhos = [_luminancia(cor) for cor in rampa]
     assert brilhos == sorted(brilhos, reverse=True)                       # lightest to darkest
-    for nome in (aparencia.ROYAL, aparencia.GRAFITE):
-        p = aparencia.paleta(nome, tipo)
-        assert p.texto_secundario in rampa
-        r, g, b = (int(x) for x in p.fio.removeprefix("rgba(").split(",")[:3])
-        assert f"#{r:02X}{g:02X}{b:02X}" in rampa                          # the hairline is a ramp step at one alpha
+    p = aparencia.paleta(tipo)
+    assert p.texto_secundario in rampa
+    r, g, b = (int(x) for x in p.fio.removeprefix("rgba(").split(",")[:3])
+    assert f"#{r:02X}{g:02X}{b:02X}" in rampa                              # the hairline is a ramp step at one alpha
 
 
 def test_no_black_and_gold_chart_code_is_left_behind():
@@ -185,25 +146,9 @@ def test_no_black_and_gold_chart_code_is_left_behind():
     assert "plotly_dark" not in fonte and "#0B0B0E" not in fonte and "#D4AF37" not in fonte
 
 
-@pytest.mark.parametrize("tipo", ["dark", "light"])
-def test_the_chrome_nameplate_is_a_real_raster_wordmark_with_the_text_kept_for_screen_readers(tipo):
-    # the finish review: CSS gradient text read as a grey fade; chrome is a produced asset (marca/, made by
-    # scripts/nome_cromado.py), shown in the royal and graphite appearances only
-    from PIL import Image
-    for nome in (aparencia.ROYAL, aparencia.GRAFITE):
-        arquivo = aparencia.nome_cromado(nome, tipo)
-        assert arquivo is not None and arquivo.exists() and arquivo.suffix == ".webp"
-        imagem = Image.open(arquivo)
-        assert imagem.mode == "RGBA" and imagem.height >= 120                 # @2x of a ~64 px nameplate
-        assert 4 < imagem.width / imagem.height < 9                            # one line: "Aleph Quant"
-    assert aparencia.nome_cromado(aparencia.PADRAO, tipo) is None
-    css = aparencia.css(aparencia.ROYAL, tipo)
-    assert "clip: rect(0 0 0 0)" in css                                        # the h1 stays, visually hidden
-
-
 def test_the_eagle_keeps_clear_space_above_the_wordmark():
     # the second finish review: the eagle's tail touched the top of "Quant"
-    css = aparencia.css(aparencia.ROYAL, "dark")
+    css = aparencia.css("dark")
     # each image sits in its own element container: the eagle is the container's first child
     assert '.st-key-aq-nome > [data-testid="stElementContainer"]:first-child {{ margin-bottom: 14px; }}'.replace(
         "{{", "{").replace("}}", "}") in css
@@ -214,6 +159,61 @@ def test_tables_take_the_panel_tone_through_blending_their_canvas(tipo, modo):
     # dataframes are drawn on a canvas in the native ground color, which CSS cannot repaint; blending the canvas with
     # the panel behind it (lighten on night grounds, darken on platinum) gives the table the panel's tone while the
     # native text, lighter (dark) or darker (light) than the ground, stays as it is
-    css = aparencia.css(aparencia.ROYAL, tipo)
+    css = aparencia.css(tipo)
     assert f'[data-testid="stDataFrame"] canvas {{ mix-blend-mode: {modo}; }}' in css
-    assert aparencia.css(aparencia.PADRAO, tipo) == ""                 # Streamlit's default keeps native tables
+
+
+def _tabela(**colunas) -> pd.DataFrame:
+    return pd.DataFrame({"Ticker": ["JHSF3", "UGPA3", "XPTO3", "MLAS3"], "Cotação (R$)": [9.91, 29.95, 1234.5, 2.18],
+                         "Variação no dia": [0.0498, -0.0212, float("nan"), -0.00001]} | colunas)
+
+
+def test_the_quote_band_shows_each_ticker_price_and_change_in_brazilian_format():
+    html = aparencia.fita(_tabela(), "dark")
+    assert "JHSF3" in html and "R$ 9,91" in html and "+4,98%" in html
+    assert "−2,12%" in html                                 # a real minus sign, not a hyphen
+    assert "R$ 1.234,50" in html and html.count("XPTO3") == 1     # no change, no badge; one set, nothing repeated
+    assert ">0,00%<" in html                                      # a move that rounds to zero has no sign
+    assert aparencia.paleta("dark").alta in html
+
+
+def test_the_band_drifts_to_the_last_quote_and_back_slowly_even_with_the_systems_animations_off():
+    # the user, 2026-12-17: back and forth, slow and progressive; the owner's Windows has animations off, and the
+    # reduced-motion rule had left the band still there
+    html = aparencia.fita(_tabela(), "dark", agora=0.0)
+    assert "alternate running" in html and "ease-in-out" in html and "calc(100cqw - 100%)" in html
+    assert "prefers-reduced-motion" not in html
+    assert f"aq-vaivem {aparencia.IDA_MINIMA}s" in html
+    quinze = pd.concat([_tabela()] * 4).head(15)
+    assert "aq-vaivem 90s" in aparencia.fita(quinze, "dark")
+
+
+def test_the_band_goes_on_from_where_it_was_and_stops_with_its_switch():
+    ida = aparencia.IDA_MINIMA
+    assert "-5.0s" in aparencia.fita(_tabela(), "dark", agora=2 * ida * 7 + 5)       # the same point of the cycle
+    parada = aparencia.fita(_tabela(), "dark", movendo=False)
+    assert "alternate paused" in parada and "alternate running" not in parada
+
+
+@pytest.mark.parametrize("tipo", ["dark", "light"])
+def test_the_name_is_a_gold_raster_wordmark_with_the_text_kept_for_screen_readers(tipo):
+    # the user, 2026-12-17: the big name in gold; the finish review: a produced asset (scripts/nome_dourado.py)
+    import numpy as np
+    from PIL import Image
+    imagem = Image.open(aparencia.nome_dourado(tipo))
+    assert imagem.mode == "RGBA" and imagem.height >= 120                     # @2x of a ~64 px nameplate
+    assert 4 < imagem.width / imagem.height < 9                                # one line: "Aleph Quant"
+    pixels = np.asarray(imagem).reshape(-1, 4).astype(float)
+    r, g, b = np.median(pixels[pixels[:, 3] > 250][:, :3], axis=0)
+    assert r > g > b and r - b > 60                                            # gold, not silver
+    assert "clip: rect(0 0 0 0)" in aparencia.css(tipo)                        # the h1 stays, visually hidden
+
+
+def test_there_is_one_appearance_and_no_picker():
+    assert not [nome for nome in ("OPCOES", "GRAFITE", "PADRAO", "escolher") if hasattr(aparencia, nome)]
+
+
+def test_captions_keep_their_full_contrast():
+    # Streamlit draws captions at 60% opacity, which took the silver under 4.5:1 on the royal ground (seen 2026-12-17)
+    css = aparencia.css("dark")
+    assert "opacity: 1" in css[css.index('[data-testid="stCaptionContainer"], '):].split("}")[0]

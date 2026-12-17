@@ -1,7 +1,7 @@
 """
-alepha.py - The past results block of the Aleph Quant page: the Composite and the Conservadora rerun without
-survivorship bias up to the last close (``scripts/curvas_ao_vivo.py``), next to BOVA11, the Selic and the B3's two
-bitcoin ETFs. The buy plan from the held positions left the page on 2026-11-04 (the user's UI list).
+alepha.py - The past results block of the Aleph Quant page: the Composite rerun without survivorship bias up to the
+last close (``scripts/curvas_ao_vivo.py``) next to BOVA11 and the Selic, and the Composite against the Selic in one
+risk or return measure at a time. The tables by period, by year and by measure left on 2026-12-17 (the user).
 
 Advice boundary (prediction-market-risk-review): backtest numbers appear as measured past; nothing is promised in R$.
 UI strings are Portuguese, like the rest of the app.
@@ -9,34 +9,47 @@ UI strings are Portuguese, like the rest of the app.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import pandas as pd
 import streamlit as st
 
-from core.periodos import (EXCESSO_DO_JURO, juro_por_ano, media_das_fases, medidas_por_ano, medidas_por_periodo,
-                           resumo_do_periodo, rotulo_do_ano)
+from core.metrics import cagr
+from core.periodos import (EXCESSO_DO_JURO, juro_por_ano, media_das_fases, medidas_por_ano, resumo_do_periodo,
+                           rotulo_do_ano)
+from ui import formato, graficos
 from visualizations import grafico_curvas_capital
-from ui.filtros import filtrar
-from ui import formato
 
 TITULO_SEM_VIES = "## Backtest sem viés de sobrevivência da Composite (BOVA11 como régua)"
-SESSOES_DO_SEMAFORO = 21           # the DeepSeek pack reads the CVM filings of the last 21 sessions
+TITULO_DA_COMPARACAO = "### Composite contra a Selic: risco e retorno"
+SESSOES_DO_SEMAFORO = 21           # the opinion pack (ui/parecer.py) reads the CVM filings of the last 21 sessions
+COMPOSITE, BOVA11, SELIC = "Composite", "BOVA11", "Selic"
+NO_ARQUIVO = "Composto"            # the Composite's column in the curves file
 
-BRACOS = ("Conservadora", "Composto", "BOVA11")              # the live rerun's arms (scripts/curvas_ao_vivo.py)
-# the Conservadora left the main line (the user, 2026-11-05, DECISOES 261): out of the chart and the caption, still in
-# the tables, as a silent ruler
-NO_GRAFICO = ("Composto", "BOVA11")
-SELIC = "Selic"
-CRIPTO = ("BITH11", "QBTC11")
-CURVAS_DA_TELA = (*BRACOS, SELIC, *CRIPTO)       # the Selic beside the strategies in every table (the user, 2026-11-05)
-EXCESSO_BOVA11 = "Excesso sobre o BOVA11"
-MEDIDAS_POR_ANO = ("Retorno", EXCESSO_BOVA11, EXCESSO_DO_JURO, "Vol", "Queda máx.", "Pior mês", "Sharpe", "Sortino",
-                   "Calmar", "Beta (BOVA11)")
-SEM_PORCENTO = {"Sharpe", "Sortino", "Calmar", "Beta (BOVA11)", "t do alfa", "Information Ratio"}
-# measures of a premium over the Selic or of market risk: the Selic itself has none (rounding noise would show a huge
-# Sharpe), so its cell is a dash
-SEM_SENTIDO_NA_SELIC = ("Sharpe", "Sortino", "Calmar", EXCESSO_DO_JURO, "Beta (BOVA11)", "Alfa a.a. (BOVA11)",
-                        "t do alfa", "Information Ratio")
-PRIMEIRO_ANO = 2010
+
+@dataclass(frozen=True)
+class Medida:
+    """One measure of the picker. ``no_ano`` and ``no_periodo``: its names in ``core.periodos``; ``no_periodo`` None
+    means the worst year's value. ``sobre_a_selic``: measured over the Selic, which is then zero by definition."""
+    no_ano: str
+    no_periodo: str | None
+    ajuda: str
+    percentual: bool = True
+    sobre_a_selic: bool = False
+
+
+MEDIDAS = {
+    "Retorno": Medida("Retorno", "CAGR", "Quanto rendeu em cada ano. No período inteiro, a média composta ao ano."),
+    "Volatilidade": Medida("Vol", "Vol", "Quanto o valor balança, ao ano. Quanto maior, mais risco no caminho."),
+    "Queda máxima": Medida("Queda máx.", "Queda máx.", "A maior perda entre um pico e o fundo seguinte."),
+    "Pior mês": Medida("Pior mês", None, "O pior retorno de um mês."),
+    "Excesso sobre a Selic": Medida(EXCESSO_DO_JURO, "CAGR", "Retorno da Composite menos o da Selic.",
+                                    sobre_a_selic=True),
+    "Sharpe": Medida("Sharpe", "Sharpe", "Retorno acima da Selic para cada ponto de volatilidade. Abaixo de zero, "
+                                         "perdeu da Selic.", percentual=False, sobre_a_selic=True),
+    "Sortino": Medida("Sortino", "Sortino", "Como o Sharpe, mas só conta a volatilidade das quedas.", percentual=False,
+                      sobre_a_selic=True),
+}
 
 
 def selic_diaria(parte: pd.DataFrame, juros: pd.DataFrame | None) -> pd.Series:
@@ -47,90 +60,75 @@ def selic_diaria(parte: pd.DataFrame, juros: pd.DataFrame | None) -> pd.Series:
     return parte["CDI"].fillna(0.0)
 
 
-def _tabela_por_ano(curvas: pd.DataFrame, selic: pd.Series, medida: str) -> pd.DataFrame:
-    """Years since ``PRIMEIRO_ANO`` x columns of ``curvas``: ``medida`` of ``core.periodos.medidas_por_ano``, or the
-    year's return minus BOVA11's."""
-    medidas = medidas_por_ano(curvas, selic)
-    if medida == EXCESSO_BOVA11:
-        retornos = medidas["Retorno"].unstack()
-        tabela = retornos.sub(retornos["BOVA11"], axis=0)
-    else:
-        tabela = medidas[medida].unstack()
-    tabela = tabela.reindex(columns=list(curvas.columns)).astype(float)
-    if medida in SEM_SENTIDO_NA_SELIC and SELIC in tabela:
-        tabela[SELIC] = float("nan")
-    return tabela.loc[tabela.index >= PRIMEIRO_ANO]
+@st.cache_data(show_spinner=False, max_entries=4)
+def _medidas(curvas: pd.DataFrame, selic: pd.Series) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Every measure by year and for the whole period, computed once: a pick only chooses a column."""
+    return medidas_por_ano(curvas, selic), resumo_do_periodo(curvas, selic)
 
 
-def resultados_da_conservadora(quadro: pd.DataFrame | None, juros: pd.DataFrame | None = None) -> None:
-    """The whole period, the last 5 and 3 years, each calendar year since 2010 in the measure picked, and an aggressive
-    investor's risk summary. No phase picker (the user found it meaningless for an investor, 2026-11-04): every
-    number is the mean of the three rebalance phases (``core.periodos.media_das_fases``; the user, 2026-11-29), so no
-    single rebalance date's luck sets it. ``juros``: the CDI and Selic of each published day (``scripts/juros_diarios.py``); the Selic
-    is the risk-free rate and a fourth line of the chart (the user, 2026-11-04: the Selic only, no CDI)."""
+def valores_por_ano(curvas: pd.DataFrame, selic: pd.Series, juros: pd.DataFrame | None, medida: Medida) -> pd.DataFrame:
+    """Year x (``Composite``, ``Selic``) in ``medida``; the Selic's own return comes from the published rate over the
+    calendar days when there is one, and is zero in a measure taken over it."""
+    anos = _medidas(curvas, selic)[0][medida.no_ano].unstack()[[COMPOSITE, SELIC]].astype(float)
+    if medida.sobre_a_selic:
+        return anos.assign(**{SELIC: 0.0})
+    if medida.no_ano == "Retorno" and juros is not None and SELIC in juros:
+        anos[SELIC] = juro_por_ano(juros[SELIC].dropna(), curvas.index).reindex(anos.index)
+    return anos
+
+
+def valores_do_periodo(curvas: pd.DataFrame, selic: pd.Series, anos: pd.DataFrame, medida: Medida) -> pd.Series:
+    """The whole period's value of ``medida`` for the Composite and the Selic."""
+    if medida.no_periodo is None:
+        return anos.min()
+    periodo = _medidas(curvas, selic)[1].loc[[COMPOSITE, SELIC], medida.no_periodo].astype(float)
+    if medida.no_ano == EXCESSO_DO_JURO:
+        periodo = periodo - periodo[SELIC]
+    elif medida.sobre_a_selic:
+        periodo[SELIC] = 0.0
+    return periodo
+
+
+@st.fragment
+def comparacao_com_selic(curvas: pd.DataFrame, selic: pd.Series, juros: pd.DataFrame | None) -> None:
+    """The picker, the whole period's two numbers and the chart by year; a pick redraws only this block."""
+    st.markdown(TITULO_DA_COMPARACAO)
+    escolha, da_composite, da_selic = st.columns([2, 1, 1], gap="medium", vertical_alignment="bottom")
+    nome = escolha.selectbox("Medida", list(MEDIDAS), key="medida_contra_selic")
+    medida = MEDIDAS[nome]
+    anos = valores_por_ano(curvas, selic, juros, medida)
+    periodo = valores_do_periodo(curvas, selic, anos, medida)
+    escrever = formato.percentual if medida.percentual else formato.decimal
+    da_composite.metric("Composite no período inteiro", escrever(periodo[COMPOSITE]), border=True)
+    da_selic.metric("Selic no período inteiro", escrever(periodo[SELIC]), border=True)
+    st.altair_chart(graficos.composite_contra_selic(anos, nome, medida.percentual, medida.sobre_a_selic),
+                    alt=f"{nome} da Composite e da Selic em cada ano, de {anos.index[0]} a {anos.index[-1]}")
+    parciais = [rotulo for ano in (anos.index[0], anos.index[-1])
+                if (rotulo := rotulo_do_ano(ano, curvas.index)) != str(ano)]
+    st.caption(" ".join([medida.ajuda,
+                         *(["A Selic é a base desta medida e por isso vale zero."] if medida.sobre_a_selic else []),
+                         *([f"Anos incompletos: {' e '.join(parciais)}."] if parciais else [])]))
+
+
+def resultados(quadro: pd.DataFrame | None, juros: pd.DataFrame | None = None) -> None:
+    """The capital curves and the comparison with the Selic. Every number is the mean of the three rebalance phases
+    (``core.periodos.media_das_fases``; the user, 2026-11-29), so no single rebalance date's luck sets it. ``juros``:
+    the Selic of each published day (``scripts/juros_diarios.py``), the risk-free rate."""
     st.markdown(TITULO_SEM_VIES)
     if quadro is None:
         st.caption("Sem as curvas do backtest.")
         return
-    parte = media_das_fases(quadro, ("Conservadora", "Composto"))
+    parte = media_das_fases(quadro, (NO_ARQUIVO,)).rename(columns={NO_ARQUIVO: COMPOSITE})
     selic = selic_diaria(parte, juros)
-    na_selic = (1.0 + selic).cumprod().rename(SELIC)
-    st.plotly_chart(grafico_curvas_capital({**{nome: parte[nome].dropna() for nome in NO_GRAFICO}, SELIC: na_selic},
-                                           destaque="Composto",
+    curvas = parte[[COMPOSITE, BOVA11]].assign(**{SELIC: (1.0 + selic).cumprod()})
+    st.plotly_chart(grafico_curvas_capital({nome: curvas[nome].dropna() for nome in curvas}, destaque=COMPOSITE,
                                            titulo="Curva de capital (base 100), depois de custos e antes do Imposto de Renda"),
-                    width="stretch")
-    com_selic = parte[list(BRACOS)].assign(**{SELIC: na_selic})
-    medidas = medidas_por_periodo(com_selic)
-    nomes = [*BRACOS, SELIC]
-    tabela = pd.DataFrame({
-        "Período": medidas.index,
-        "De": [f"{data:%d/%m/%Y}" for data in medidas[("Início", "")]],
-        "Até": [f"{data:%d/%m/%Y}" for data in medidas[("Fim", "")]],
-        **{f"{medida} {nome}": medidas[(nome, coluna)].astype(float).to_numpy()
-           for medida, coluna in (("Retorno a.a.", "CAGR"), ("Vol", "Vol anual"), ("Queda máx.", "MDD"))
-           for nome in nomes}})
-    estilo, config = formato.br(filtrar(tabela, "periodos"), dict.fromkeys(tabela.columns[3:], formato.percentual))
-    st.dataframe(estilo, width="stretch", hide_index=True, column_config=config,
-                 alt="Conservadora, Composto, BOVA11 e Selic no período inteiro e nos últimos 5 e 3 anos")
-
-    curvas = parte[list(BRACOS)].assign(**{SELIC: na_selic}).join(parte[list(CRIPTO)])[list(CURVAS_DA_TELA)]
-    medida = st.selectbox("Medida de cada ano", MEDIDAS_POR_ANO, key="medida_por_ano")
-    anos = _tabela_por_ano(curvas, selic, medida)
-    if juros is not None and SELIC in juros and medida == "Retorno":   # the published rate over the calendar days
-        anos[SELIC] = juro_por_ano(juros[SELIC].dropna(), parte.index).reindex(anos.index).to_numpy()
-    por_ano = pd.DataFrame({"Ano": [rotulo_do_ano(ano, parte.index) for ano in anos.index],
-                            **{nome: anos[nome].to_numpy() for nome in CURVAS_DA_TELA}})
-    filtrado = filtrar(por_ano, "por_ano")
-    # "—" for the years before a fund listed (the bitcoin ETFs), not Streamlit's "None" (the user, 2026-11-04)
-    escrever = formato.decimal if medida in SEM_PORCENTO else formato.percentual
-    tabela_do_ano, config_do_ano = formato.br(filtrado, dict.fromkeys(por_ano.columns[1:], escrever))
-    st.dataframe(tabela_do_ano, width="stretch", hide_index=True,
-                 column_config={**config_do_ano, "Ano": formato.COLUNA_DO_ANO},
-                 alt=f"{medida} de cada ano civil desde {PRIMEIRO_ANO}: {', '.join(por_ano.columns[1:])}")
-
-    inicio_cripto = curvas[list(CRIPTO)].dropna().index[0]
-    mesma_janela = st.toggle(f"Mesma janela para todos (desde {inicio_cripto:%d/%m/%Y}, quando os dois ETFs de "
-                             "bitcoin já negociavam)", key="mesma_janela")
-    resumo = resumo_do_periodo(curvas.loc[inicio_cripto:] if mesma_janela else curvas, selic)
-    resumo.loc[SELIC, [coluna for coluna in SEM_SENTIDO_NA_SELIC if coluna in resumo.columns]] = float("nan")
-    resumo = resumo.assign(Desde=[f"{data:%d/%m/%Y}" for data in resumo["Desde"]]).rename_axis(
-        "Estratégia").reset_index()
-    numericas = [coluna for coluna in resumo.columns if coluna not in ("Estratégia", "Desde", "Anos acima do BOVA11")]
-    filtrado = filtrar(resumo.astype({coluna: float for coluna in numericas}), "resumo")
-    filtrado, config = formato.br(filtrado, {c: formato.decimal if c in SEM_PORCENTO else formato.percentual
-                                             for c in numericas})       # BOVA11 against itself has no alpha: "—"
-    st.dataframe(filtrado, width="stretch", hide_index=True, column_config=config,
-                 alt="Retorno, risco e alfa de cada estratégia no período")
-    inteiro = medidas.iloc[0]
-
-    def ao_ano(nome: str) -> str:
-        return f"{inteiro[(nome, 'CAGR')]:.1%}".replace(".", ",")
+                    width="stretch", alt="Curva de capital da Composite, do BOVA11 e da Selic, base 100")
+    ao_ano = {nome: f"{cagr(curvas[nome].dropna()):.1%}".replace(".", ",") for nome in curvas}
     st.caption(
         f"Simulação no passado sem viés de sobrevivência (as empresas que saíram da bolsa continuam na conta), "
-        f"depois de custos (0,10% por lado) e antes do Imposto de Renda, de {parte.index[0]:%d/%m/%Y} até "
-        f"{parte.index[-1]:%d/%m/%Y}. A Composite e a Conservadora são a média de três datas de troca da carteira, "
-        f"com 21 pregões de distância, para que a sorte de uma data não decida o número. Ao ano no período inteiro: "
-        f"Composite {ao_ano('Composto')}, "
-        f"BOVA11 {ao_ano('BOVA11')} e Selic {ao_ano(SELIC)}; a Conservadora fica nas tabelas como régua. Sharpe e Sortino "
-        "usam a Selic. "
-        "BITH11 e QBTC11 (bitcoin) são só comparação. Passado não garante futuro.")
+        f"depois de custos (0,10% por lado) e antes do Imposto de Renda, de {curvas.index[0]:%d/%m/%Y} até "
+        f"{curvas.index[-1]:%d/%m/%Y}. A Composite é a média de três datas de troca da carteira, com 21 pregões de "
+        f"distância, para que a sorte de uma data não decida o número. Ao ano no período inteiro: Composite "
+        f"{ao_ano[COMPOSITE]}, BOVA11 {ao_ano[BOVA11]} e Selic {ao_ano[SELIC]}. Passado não garante futuro.")
+    comparacao_com_selic(curvas, selic, juros)

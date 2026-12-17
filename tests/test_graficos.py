@@ -44,8 +44,14 @@ def test_the_news_tone_chart_reads_in_brazilian_numbers_and_dates():
     assert spec["encoding"]["y"]["axis"]["format"] == "+.2f" and "Tom" in spec["encoding"]["y"]["title"]
 
 
-def test_sector_weights_read_in_percent_with_whole_sector_names():
-    pesos = pd.Series({"Petróleo, Gás e Biocombustíveis": 0.2, "Tecnologia da Informação": 0.067, "Bancos": 0.133})
-    spec = graficos.barras_por_setor(pesos).to_dict()
-    assert spec["encoding"]["x"]["axis"]["format"] == ".0%" and "Peso na Composite" in spec["encoding"]["x"]["title"]
-    assert spec["encoding"]["y"]["axis"]["labelLimit"] >= 280 and spec["encoding"]["y"]["title"] is None
+def test_the_composite_against_the_selic_is_a_pair_of_bars_a_year_or_a_zero_line_for_the_selic():
+    anos = pd.DataFrame({"Composite": [0.3, -0.1], "Selic": [0.1, 0.12]}, index=[2024, 2025])
+    pares = graficos.composite_contra_selic(anos, "Retorno", True, False).to_dict()
+    barras = pares["layer"][0]
+    assert barras["encoding"]["y"]["axis"]["format"] == ".0%" and barras["encoding"]["y"]["title"] == "Retorno"
+    assert barras["encoding"]["xOffset"]["field"] == "Curva"
+    assert pares["config"]["locale"]["number"]["decimal"] == ","
+    assert "range" not in barras["encoding"]["color"]["scale"]                 # the theme gives the colours
+    sobre_a_selic = graficos.composite_contra_selic(anos.assign(Selic=0.0), "Sharpe", False, True)
+    assert set(sobre_a_selic.layer[0].data["Curva"]) == {"Composite"}          # the Selic is the line, not empty bars
+    assert sobre_a_selic.layer[1].data["Curva"].tolist() == ["Selic"]

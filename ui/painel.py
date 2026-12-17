@@ -48,8 +48,7 @@ AJUDA_DO_TOM_DO_FATO = ("Leitura do documento pelo modelo Jev: bom, ruim, neutro
                         "ainda não lido.")
 AJUDA_P_RUIM = "Chance, segundo o Jev, de o fato ser ruim para a ação."
 AJUDA_P_BOM = "Chance, segundo o Jev, de o fato ser bom para a ação."
-AJUDA_P_FORTE = ("Chance, segundo o Jev, de o impacto ser grande ou extraordinário (e não pequeno ou rotineiro). Um "
-                 "fato com tom ruim e esta chance acima de 50% acende o alerta vermelho da ação para o assessor.")
+AJUDA_P_FORTE = "Chance, segundo o Jev, de o impacto ser grande ou extraordinário (e não pequeno ou rotineiro)."
 
 
 def secao_mercado(hoje: date, diario: pd.DataFrame | None, fatos: pd.DataFrame | None,

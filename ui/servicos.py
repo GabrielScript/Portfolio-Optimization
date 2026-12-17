@@ -12,9 +12,8 @@ from __future__ import annotations
 
 import json
 import os
-import threading
 from dataclasses import dataclass, replace
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -22,8 +21,8 @@ import requests
 import streamlit as st
 
 import ativos_tela
-from core import (assessor, bcb, cdi_lago, cotacao_b3, dolar_bcb, focus, indicadores, lago, macro_bcb,
-                  manchetes_online, market_data, precos_do_app, reamostragem, sentimento, simulador, simulador_opcoes)
+from core import (bcb, cdi_lago, cotacao_b3, dolar_bcb, focus, indicadores, macro_bcb, manchetes_online, market_data,
+                  precos_do_app, reamostragem, sentimento, simulador)
 from core.backtest import (ResultadoBacktest, estrategia_equiponderada, estrategia_hrp, estrategia_nucleo_satelite,
                            estrategia_otimizada, estrategia_reamostrada, walk_forward)
 from core.config import ConfigBacktest, ConfigOtimizacao, LimiteGrupo, Objetivo, limites_por_setor
@@ -61,9 +60,7 @@ class ParametrosOtimizacao:
 
 ARQUIVO_PAPER = Path(__file__).resolve().parents[1] / "paper" / "carteiras.csv"
 ARQUIVO_PAPER_V2 = Path(__file__).resolve().parents[1] / "paper-v2" / "carteiras.csv"
-PASTA_MARCOS_V2 = Path(__file__).resolve().parents[1] / "paper-v2" / "marcos"
 ARQUIVO_PAPER_V3 = Path(__file__).resolve().parents[1] / "paper-v3" / "composto.csv"
-PASTA_MARCOS_V3 = Path(__file__).resolve().parents[1] / "paper-v3" / "marcos"
 ARQUIVO_LIQUIDEZ = Path(__file__).resolve().parents[1] / "lago" / "liquidez.parquet"
 # the market panel (scripts/painel_do_app.py, refreshed by the daily upkeep) and the lake's log, local only
 ARQUIVOS_DO_PAINEL = tuple(Path(__file__).resolve().parents[1] / "lago" / nome for nome in (
@@ -76,24 +73,9 @@ ARQUIVO_CURVAS = Path(__file__).resolve().parents[1] / "docs" / "dados" / "curva
 ARQUIVO_JUROS = ARQUIVO_CURVAS.with_name("juros-diarios.parquet")
 # the fictitious account's ledger (core/simulador.py), written by the daily upkeep
 ARQUIVO_SIMULADOR = Path(__file__).resolve().parents[1] / "simulador" / "ordens.csv"
-PASTA_SIMULADOR = ARQUIVO_SIMULADOR.parent      # also the options account's ledger and marks (DECISOES 259)
+PASTA_SIMULADOR = ARQUIVO_SIMULADOR.parent
 # the derived results of the US test (scripts/us_avaliar.py)
 PASTA_EUA = Path(__file__).resolve().parents[1] / "docs" / "dados"
-# the DeepSeek portfolio's opinions (scripts/carteira_deepseek.py, DECISOES 240), one JSON per opinion
-PASTA_PARECERES_DEEPSEEK = Path(__file__).resolve().parents[1] / "deepseek" / "pareceres"
-
-
-def carregar_parecer_deepseek(pasta: Path = PASTA_PARECERES_DEEPSEEK) -> dict | None:
-    """The newest DeepSeek opinion on the Composite; None before the first one or when the file cannot be read."""
-    arquivos = sorted(pasta.glob("*.json")) if pasta.exists() else []
-    if not arquivos:
-        return None
-    try:
-        return json.loads(arquivos[-1].read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-
-
 def carregar_satelite_registrado(arquivo: Path = ARQUIVO_PAPER) -> tuple[date, pd.Series] | None:
     """O último satélite registrado no paper trading (``paper/carteiras.csv``): data e pesos com ".SA". None sem
     registro (arquivo ausente ou só com o cabeçalho)."""
@@ -119,15 +101,6 @@ def _ultimo_registro(arquivo: Path) -> tuple[date, pd.Series] | None:
         return None
     ultimo = registro[registro["data"] == registro["data"].max()]
     return ultimo["data"].iloc[0].date(), ultimo.set_index("ticker")["peso"].rename(lambda papel: papel + ".SA")
-
-
-def setores_do_lago(tickers: tuple[str, ...], pasta: Path = PASTA_MARCOS_V2) -> dict[str, str]:
-    """Ticker -> the lake's sector (by issuer, the ticker's first 4 letters) in the latest paper-v2 milestone: the
-    sectors the registered decision used. A ticker without a sector is left out (``checar_carteira``: no sector)."""
-    marcos = sorted(caminho for caminho in pasta.iterdir() if (caminho / "sectors.parquet").exists())
-    setores = lago.ler_setores(marcos[-1] / "sectors.parquet")
-    return {ticker: setores[ticker.removesuffix(".SA")[:4]] for ticker in tickers
-            if ticker.removesuffix(".SA")[:4] in setores.index}
 
 
 def carregar_eua(pasta: Path = PASTA_EUA) -> ResultadoEUA | None:
@@ -217,34 +190,6 @@ def carregar_simulador(dia: date, versao_dados: int, arquivo: Path = ARQUIVO_SIM
                             carregar_selic_diaria(dia.year - simulador.INICIO.year + 1, dia))
 
 
-def _painel_de_opcoes(dia: date, pasta: Path, conta: simulador_opcoes.Conta, nome: str
-                      ) -> simulador_opcoes.PainelOpcoes | None:
-    """An options account from its ledger ``nome.csv`` and marks ``nome_marcas.csv``; None before its first cycle.
-    Without the Selic the cash shows no interest (business days stand in for its sessions)."""
-    livro = simulador_opcoes.ler(pasta / f"{nome}.csv", simulador_opcoes.COLUNAS, ["data", "vencimento"])
-    if livro.empty:
-        return None
-    marcas = simulador_opcoes.ler(pasta / f"{nome}_marcas.csv", simulador_opcoes.COLUNAS_MARCAS, ["data"])
-    selic = carregar_selic_diaria(dia.year - conta.inicio.year + 1, dia)
-    if selic.empty:
-        selic = pd.Series(0.0, index=pd.bdate_range(livro["data"].min(), pd.Timestamp(dia)))
-    return simulador_opcoes.painel(livro, marcas, selic, conta=conta)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def carregar_opcoes(dia: date, versao_dados: int, pasta: Path = PASTA_SIMULADOR
-                    ) -> simulador_opcoes.PainelOpcoes | None:
-    """The first fictitious options account ("Opções", DECISOES 259)."""
-    return _painel_de_opcoes(dia, pasta, simulador_opcoes.OPCOES, "opcoes")
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def carregar_opcoes_deep(dia: date, versao_dados: int, pasta: Path = PASTA_SIMULADOR
-                         ) -> simulador_opcoes.PainelOpcoes | None:
-    """The deep out-of-the-money options account (spec ``2026-11-08-opcoes-deep-otm-design.md``)."""
-    return _painel_de_opcoes(dia, pasta, simulador_opcoes.DEEP, "opcoes_deep")
-
-
 PASTA_MT5 = Path(__file__).resolve().parents[1] / "paper-mt5"    # the MT5 demo book's published value and fills
 
 
@@ -260,15 +205,6 @@ def carregar_conta_mt5(assinatura: int, pasta: Path = PASTA_MT5):
     published value. ``assinatura``: ``assinatura_mt5``, the cache key only."""
     from core import conta_mt5
     return conta_mt5.ler(pasta)
-
-
-ARQUIVO_FORMULAS = Path(__file__).resolve().parents[1] / "docs" / "dados" / "formulas-testadas-b3.parquet"
-
-
-@st.cache_data(ttl=86400, show_spinner=False)
-def carregar_formulas(arquivo: Path = ARQUIVO_FORMULAS) -> pd.DataFrame | None:
-    """The 28 formulations tested against the Composite (``ui.formulas``); None without the file."""
-    return pd.read_parquet(arquivo) if arquivo.exists() else None
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
@@ -419,45 +355,6 @@ def chave_da_api(secao: str, variavel: str) -> str | None:
         return os.environ.get(variavel) or None
 
 
-def codigo_do_parecer() -> str | None:
-    """The access code that unlocks a paid opinion (``[deepseek] codigo`` in the deployed app's secrets, or
-    ``ALEPH_CODIGO_PARECER`` locally); None leaves the button open, as in a local run."""
-    try:
-        return st.secrets["deepseek"]["codigo"]
-    except Exception:       # noqa: BLE001 - no secrets file or no such entry
-        return os.environ.get("ALEPH_CODIGO_PARECER") or None
-
-
-PARECERES_POR_DIA = 3      # paid opinions per day per app process: the public app spends the owner's key (user, 2026-11-06)
-
-
-@st.cache_resource
-def contador_de_pareceres() -> dict[date, int]:
-    """Paid opinions per day, shared by every visitor of this process."""
-    return {}
-
-
-_TRAVA_DO_CONTADOR = threading.Lock()
-
-
-@st.cache_data(ttl=6 * 3600, show_spinner=False, max_entries=4)
-def gerar_parecer(texto_do_pacote: str, universo: tuple[str, ...], dia: date, _pacote: tuple[assessor.Evidencia, ...],
-                  _fontes: assessor.Fontes, _chave: str, esforco: str = assessor.ESFORCO,
-                  partes: int = 1) -> assessor.Resultado:
-    """The adviser's opinion (``core.assessor.pedir_parecer``), once per pack, plan and day: a second click on the
-    same day and depth (``esforco``, the thinking effort, and ``partes``, the parallel parts) costs nothing, and past ``PARECERES_POR_DIA`` paid ones a day the answer is the limit message. The pack
-    enters the cache key as its text; the tools' sources and the key stay out of it (the key is never hashed)."""
-    with _TRAVA_DO_CONTADOR:
-        contador = contador_de_pareceres()
-        if contador.get(dia, 0) >= PARECERES_POR_DIA:
-            return assessor.Resultado(None, f"limite diário de {PARECERES_POR_DIA} pareceres atingido; tente amanhã",
-                                      assessor.Uso(), [])
-        contador[dia] = contador.get(dia, 0) + 1
-    return assessor.pedir_parecer(list(_pacote), list(universo), assessor.Ferramentas(_fontes, {}), _chave,
-                                  datetime.now(timezone.utc), carteira=assessor.CARTEIRA_COMPOSTA, esforco=esforco,
-                                  partes=partes)
-
-
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
 def carregar_focus(dia: date) -> dict[str, pd.DataFrame] | None:
     """The Focus survey's annual indicators, live from the BCB (``core.focus``); None when the API fails."""
@@ -480,21 +377,6 @@ def carregar_indicadores_bcb(dia: date) -> dict[str, tuple[pd.Timestamp, float]]
     return {"IPCA 12 meses (%)": (ipca.index[-1], float(ipca.iloc[-1])),
             "Dólar PTAX (R$)": (ptax.index[-1], float(ptax.iloc[-1])),
             **macro_bcb.indicadores(bcb.baixar_serie, dia)}
-
-
-ARQUIVO_COMPARACAO = PASTA_EUA / "comparacao-estrategias.parquet"     # docs/dados
-ARQUIVO_GIRO = PASTA_EUA / "comparacao-giro.csv"
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def carregar_comparacao() -> tuple[pd.DataFrame, pd.DataFrame] | None:
-    """The strategies comparison of ``scripts/comparacao_estrategias.py``: curves (dates x curves, plus the CDI) and
-    the turnover per strategy; None before its first run."""
-    if not ARQUIVO_COMPARACAO.exists() or not ARQUIVO_GIRO.exists():
-        return None
-    curvas = pd.read_parquet(ARQUIVO_COMPARACAO)
-    curvas = curvas.set_index(pd.DatetimeIndex(pd.to_datetime(curvas.pop("date")), name=None))
-    return curvas, pd.read_csv(ARQUIVO_GIRO, index_col="estrategia")
 
 
 @st.cache_data(ttl=15 * 60, show_spinner=False, max_entries=4)

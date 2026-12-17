@@ -1,5 +1,5 @@
 # Aleph Quant's native theme (the user's design request of 2026-11-06): Streamlit's own light and dark stay as the
-# "Padrão do Streamlit" appearance and as the base under the royal and graphite appearances (ui/aparencia.py repaints
+# base under the Royal appearance (ui/aparencia.py repaints
 # grounds and panels on top). Defining both [theme.light] and [theme.dark] turns on the light/dark switch in the
 # menu > Settings. tests/test_tema.py and tests/test_aparencia.py hold every color to WCAG 2.1 AA.
 

@@ -18,6 +18,9 @@ from core.volatilidade import volatilidades
 
 EXCESSO_DO_JURO = "Excesso sobre a Selic"     # the risk-free rate is the Selic on the screen (the user, 2026-11-04)
 
+ULTIMO_PREGAO = (12, 27)        # B3's last session of a year falls on 28, 29 or 30 December
+
+
 def desde_inicio_comum(precos: pd.DataFrame) -> pd.DataFrame:
     """``precos`` (dates x securities) from the first session where every column has a price, each column divided by
     its price on that session (all start at 1); a missing day later keeps the last price."""
@@ -71,7 +74,7 @@ def rotulo_do_ano(ano: int, datas: pd.DatetimeIndex) -> str:
     do_ano = datas[datas.year == ano]
     if ano == datas[0].year and do_ano[0].month > 1:
         return f"{ano} (desde {do_ano[0]:%d/%m})"
-    if ano == datas[-1].year and do_ano[-1].month < 12:
+    if ano == datas[-1].year and (do_ano[-1].month, do_ano[-1].day) < ULTIMO_PREGAO:
         return f"{ano} (até {do_ano[-1]:%d/%m})"
     return str(ano)
 

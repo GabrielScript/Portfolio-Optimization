@@ -80,13 +80,22 @@ def colunas_de_texto(tabela: pd.DataFrame) -> dict:
     return {coluna: st.column_config.TextColumn(alignment="right") for coluna in tabela.columns}
 
 
-def barras_por_setor(pesos: pd.Series) -> alt.Chart:
-    """The Composite's weight by sector, in percent, with whole sector names."""
-    dados = pesos.sort_values(ascending=False).rename_axis("Setor").reset_index(name="Peso")
-    return (alt.Chart(dados)
-            .mark_bar(cornerRadiusEnd=3)
-            .encode(x=alt.X("Peso:Q", title="Peso na Composite (%)", axis=alt.Axis(format=".0%")),
-                    y=alt.Y("Setor:N", title=None, sort="-x", axis=alt.Axis(labelLimit=320)),
-                    tooltip=["Setor:N", alt.Tooltip("Peso:Q", format=".1%")])
-            .properties(height=alt.Step(26))
-            .configure(locale=LOCALE))
+def composite_contra_selic(anos: pd.DataFrame, medida: str, percentual: bool, selic_e_zero: bool) -> alt.LayerChart:
+    """``anos`` (year x ``Composite``, ``Selic``) as one bar per curve and year. With ``selic_e_zero`` the measure is
+    taken over the Selic itself, so the Selic is the zero line instead of a row of empty bars."""
+    cores = alt.Color("Curva:N", title=None, sort=list(anos.columns), scale=alt.Scale(domain=list(anos.columns)),
+                      legend=alt.Legend(orient="bottom"))
+    formato_do_numero = ".1%" if percentual else ".2f"
+    dados = (anos.drop(columns="Selic") if selic_e_zero else anos).rename_axis("Ano").reset_index().melt(
+        id_vars="Ano", var_name="Curva", value_name="Valor").dropna(subset=["Valor"])
+    barras = (alt.Chart(dados)
+              .mark_bar(cornerRadiusEnd=2)
+              .encode(x=alt.X("Ano:O", title=None, axis=alt.Axis(labelAngle=0, labelOverlap=True)),
+                      xOffset=alt.XOffset("Curva:N", sort=list(anos.columns)),
+                      y=alt.Y("Valor:Q", title=medida, axis=alt.Axis(format=".0%" if percentual else ".1f")),
+                      color=cores,
+                      tooltip=["Ano:O", "Curva:N", alt.Tooltip("Valor:Q", title=medida, format=formato_do_numero)]))
+    zero = alt.Chart(pd.DataFrame({"Curva": ["Selic"], "Valor": [0.0]}))
+    linha = (zero.mark_rule(strokeWidth=2).encode(y="Valor:Q", color=cores) if selic_e_zero
+             else zero.mark_rule(strokeWidth=1, opacity=0.4).encode(y="Valor:Q"))
+    return alt.layer(barras, linha).properties(height=340).configure(locale=LOCALE)

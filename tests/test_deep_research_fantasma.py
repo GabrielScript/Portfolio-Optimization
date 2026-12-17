@@ -32,15 +32,13 @@ def test_the_committed_record_file_matches_the_module():
     pd.testing.assert_frame_equal(gravado.reset_index(drop=True), fantasma.registro().reset_index(drop=True))
 
 
-def test_the_simulator_the_email_and_the_screen_know_the_account():
+def test_the_simulator_and_the_email_know_the_account():
     from core import alerta_email, simulador
     from core import deep_research_fantasma as fantasma
-    from ui import simulador as tela
     assert fantasma.CARTEIRA in simulador.CARTEIRAS and fantasma.CARTEIRA not in simulador.CARTEIRAS_COM_IR
     assert set(simulador.CARTEIRAS) <= set(alerta_email.CARTEIRAS)
     _, descricao = alerta_email.CARTEIRAS[fantasma.CARTEIRA]
     assert "relatório" in descricao and "14 ações" in descricao
-    assert "Deep Research" in tela.SOBRE_AS_CARTEIRAS and "02/12/2026" in tela.SOBRE_AS_CARTEIRAS
 
 
 def test_the_simulator_buys_the_record_at_its_close(tmp_path, monkeypatch):

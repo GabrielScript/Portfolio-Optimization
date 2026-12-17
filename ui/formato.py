@@ -38,12 +38,22 @@ def percentual(valor, casas: int = 2) -> str:
     return _numero(valor, casas, sufixo="%", escala=100.0)
 
 
+def percentual_com_sinal(valor) -> str:
+    """A change: 0.0536 -> "+5,36%", -0.0639 -> "−6,39%"."""
+    return _numero(valor, 2, sinal=True, sufixo="%", escala=100.0)
+
+
 def decimal(valor, casas: int = 2) -> str:
     return _numero(valor, casas)
 
 
 def uma_casa(valor) -> str:
     return _numero(valor, 1)
+
+
+def inteiro(valor) -> str:
+    """A count: 1364 -> "1.364"."""
+    return _numero(valor, 0)
 
 
 def com_sinal(valor) -> str:

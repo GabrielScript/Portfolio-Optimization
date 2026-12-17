@@ -48,15 +48,13 @@ def test_its_record_trades_from_the_first_session_after_the_registration():
     assert len(registro) == 15 and registro["peso"].sum() == pytest.approx(1.0)
 
 
-def test_the_simulator_the_email_and_the_screen_know_the_account():
+def test_the_simulator_and_the_email_know_the_account():
     from core import alerta_email, simulador
     from core import renyi2_fantasma as fantasma
-    from ui import simulador as tela
     assert fantasma.CARTEIRA in simulador.CARTEIRAS and fantasma.CARTEIRA not in simulador.CARTEIRAS_COM_IR
     assert set(simulador.CARTEIRAS) <= set(alerta_email.CARTEIRAS)
     nome, descricao = alerta_email.CARTEIRAS[fantasma.CARTEIRA]
     assert "15 ações da Composite" in descricao and "correla" in descricao
-    assert "Rényi-2" in tela.SOBRE_AS_CARTEIRAS and "30/11/2026" in tela.SOBRE_AS_CARTEIRAS
 
 
 def test_the_modules_the_app_imports_do_not_need_pyscipopt():

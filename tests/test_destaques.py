@@ -1,5 +1,5 @@
-"""The headline numbers beside "O que é o Aleph Quant" (the structural redesign of 2026-11-06): read from the same
-files the sections below show, each with its source, never typed in."""
+"""The four headline cards beside "O que é o Aleph Quant" (the user, 2026-12-17): the Composite's live validation, all
+four from the simulator's account."""
 
 import pandas as pd
 import pytest
@@ -7,46 +7,42 @@ import pytest
 from ui import destaques
 
 
-def _comparacao() -> pd.DataFrame:
-    dias = pd.to_datetime(["2010-01-04", "2015-01-05", "2020-01-06", "2026-01-05"])
-    return pd.DataFrame({"Composite": [100.0, 150.0, 120.0, 400.0], "BOVA11": [100.0, 90, 110, 150]}, index=dias)
+def _conta(valores=(9978.53, 10453.08, 10536.40)) -> pd.Series:
+    return pd.Series(list(valores), index=pd.to_datetime(["2026-11-03", "2026-12-15", "2026-12-16"]))
 
 
-def test_the_composite_return_a_year_and_its_worst_fall_come_from_the_comparison_curve():
-    numeros = destaques.numeros(_comparacao(), conta=10067.6, acoes=15)
-    # the same convention as the tables below (core.metrics, 252 trading days a year): one number, one value
-    from core.metrics import cagr
-    assert numeros[0].valor == pytest.approx(cagr(_comparacao()["Composite"]))
-    assert numeros[1].valor == pytest.approx(120 / 150 - 1)
-    assert [n.rotulo for n in numeros] == ["Composite ao ano", "Queda máxima", "Conta Composite (R$)",
-                                           "Ações na carteira"]
-    assert "2010" in numeros[0].fonte and "2026" in numeros[0].fonte
+def test_the_four_cards_are_the_gain_the_duration_and_the_two_balances_in_that_order():
+    cartoes = destaques.numeros(_conta(), 10_000.0)
+    assert [c.rotulo for c in cartoes] == ["Ganho na validação", "Tempo de validação", "Patrimônio inicial (R$)",
+                                           "Patrimônio atual (R$)"]
+    # the gain is the current over the starting balance, costs included: the cards agree with each other
+    assert [c.texto for c in cartoes] == ["+5,36%", "00a/01m/13d", "10.000,00", "10.536,40"]
 
 
-def test_the_numbers_read_in_brazilian_format():
-    textos = [n.texto for n in destaques.numeros(_comparacao(), conta=10067.6, acoes=15)]
-    assert textos[1].startswith("\u2212") and textos[1].endswith("%") and "," in textos[1]
-    assert textos[2] == "10.067,60" and textos[3] == "15"                   # the unit lives in the label
+def test_a_loss_reads_with_a_true_minus():
+    assert destaques.numeros(_conta((9978.53, 9800.0, 9750.0)), 10_000.0)[0].texto == "−2,50%"
 
 
-def test_missing_sources_drop_their_tiles_instead_of_inventing_numbers():
-    assert destaques.numeros(None, conta=None, acoes=None) == []
-    assert [n.rotulo for n in destaques.numeros(None, conta=None, acoes=15)] == ["Ações na carteira"]
+@pytest.mark.parametrize(("inicio", "fim", "texto"), [
+    ("2026-11-03", "2026-11-03", "00a/00m/00d"), ("2026-11-03", "2027-11-03", "01a/00m/00d"),
+    ("2026-11-03", "2039-01-05", "12a/02m/02d"), ("2027-01-31", "2027-02-28", "00a/01m/00d")])
+def test_the_duration_reads_in_calendar_years_months_and_days(inicio, fim, texto):
+    assert destaques.duracao(pd.Timestamp(inicio), pd.Timestamp(fim)) == texto
 
 
-def test_the_tiles_say_their_period_and_terms_on_screen_and_round_like_the_simulator():
-    # the second finish review: a real-money tool's first viewport keeps each claim's period and terms visible
-    itens = destaques.numeros(_comparacao(), conta=10067.62, acoes=15)
-    assert itens[2].texto == "10.067,62" and itens[2].rotulo == "Conta Composite (R$)"   # the simulator's rounding
-    legenda = destaques.legenda(_comparacao())
-    assert "04/01/2010" in legenda and "05/01/2026" in legenda
-    assert "depois de custos" in legenda and "antes do Imposto de Renda" in legenda and "03/11/2026" in legenda
-    assert destaques.legenda(None).startswith("Conta fictícia")
+def test_without_the_account_no_card_is_invented():
+    assert destaques.numeros(None, 10_000.0) == []
+    assert "indisponível" in destaques.legenda(None)
+
+
+def test_the_cards_say_their_period_and_terms_on_screen():
+    legenda = destaques.legenda(_conta())
+    assert "03/11/2026" in legenda and "16/12/2026" in legenda
+    assert "conta fictícia" in legenda and "com custos" in legenda and "antes do Imposto de Renda" in legenda
 
 
 def test_the_backtest_section_says_after_costs_like_the_engine_that_made_its_curves():
-    # the finish review's data check (2026-11-06): the live curves come from attempt 51's loop with CFG_BT, which charges
-    # 10 bps a side, yet the section said "antes de custos"; the comparison (same engine) said "depois"
+    # the finish review's data check (2026-11-06): the live curves charge 10 bps a side
     from pathlib import Path
     from scripts.avaliar_universo_dinamico import CFG_BT
     fonte = (Path(__file__).resolve().parents[1] / "ui" / "alepha.py").read_text(encoding="utf-8")

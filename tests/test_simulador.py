@@ -327,10 +327,11 @@ def test_the_screen_shows_the_account_value_returns_and_the_composites_positions
     assert not tela.exception
     assert "fictícia" in tela.caption[0].value
     assert len(tela.metric) == 4
-    assert tela.metric[0].label == "Patrimônio do Composto"
-    # the Conservadora runs silently (DECISOES 261): still in the returns table, no positions table of its own
+    assert tela.metric[0].label == "Patrimônio da Composite"
+    # the ledger's other portfolios stay off the screen (the user, 2026-12-17): only the Composite and the Selic
     assert len(tela.dataframe) == 2                              # returns, Composite positions
-    assert list(tela.dataframe[0].value.index[:2]) == ["Composto", "Conservadora"]
+    assert list(tela.dataframe[0].value.index) == ["Composite", "Selic"]
+    assert any(texto.value.startswith("**Posição na Selic:** R$ ") for texto in tela.markdown)
     assert not tela.warning
 
 
@@ -339,9 +340,9 @@ def test_each_simulator_table_has_its_filters_and_filters_by_portfolio():
     from streamlit.testing.v1 import AppTest
     tela = AppTest.from_function(_tela_com_conta, default_timeout=TIMEOUT_S).run()
     assert len(tela.get("popover")) == len(tela.dataframe) == 2
-    tela.multiselect(key="filtro_retornos_simulador_Carteira").set_value(["Composto"]).run()
+    tela.multiselect(key="filtro_retornos_simulador_Carteira").set_value(["Composite"]).run()
     assert not tela.exception
-    assert tela.dataframe[0].value.index.tolist() == ["Composto"]
+    assert tela.dataframe[0].value.index.tolist() == ["Composite"]
 
 
 def test_the_screen_warns_when_the_selic_is_missing():

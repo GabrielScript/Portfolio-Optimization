@@ -12,17 +12,10 @@ colors:
   platinum-ground: "#F4F7FC"
   platinum-mist: "#DCE4F3"
   royal-glass-light: "rgba(255,255,255,0.78)"
-  graphite-ground: "#0E1013"
-  graphite-slate: "#23272F"
-  graphite-glass-dark: "rgba(37,41,48,0.62)"
-  graphite-ground-light: "#F3F4F6"
-  graphite-glass-light: "rgba(255,255,255,0.80)"
   native-text-dark: "#FAFAFA"
   native-text-light: "#31333F"
   silver-secondary: "#B7C2DA"
   slate-secondary: "#44506B"
-  graphite-silver: "#B8BEC9"
-  graphite-secondary-light: "#474E5C"
   hairline-dark: "rgba(201,209,224,0.18)"
   hairline-light: "rgba(14,26,58,0.14)"
   up-dark: "#5BD69A"
@@ -52,7 +45,6 @@ spacing:
 components:
   section-panel: { backgroundColor: "{colors.royal-glass-dark}", rounded: "{rounded.panel}", padding: "{spacing.panel-pad}" }
   section-panel-light: { backgroundColor: "{colors.royal-glass-light}", rounded: "{rounded.panel}", padding: "{spacing.panel-pad}" }
-  picker-selected: { backgroundColor: "{colors.royal-action}", textColor: "{colors.on-royal}" }
   quote-item: { typography: "{typography.quote-price}", padding: "{spacing.band-item}" }
   quote-up: { textColor: "{colors.up-dark}", typography: "{typography.label}" }
   quote-down: { textColor: "{colors.down-dark}", typography: "{typography.label}" }
@@ -67,50 +59,47 @@ components:
 **Creative North Star: "The Pregão at Night"**
 
 The page is the B3 trading floor's quote board after dark, seen through royal-blue glass: the Composite's prices drift
-in one band under a chrome nameplate, and every section below is a lit panel on that floor. Streamlit's native theme
+in one band under a gold nameplate, and every section below is a lit panel on that floor. Streamlit's native theme
 (`.streamlit/config.toml`, light and dark) stays underneath and writes all text, widgets and dataframes; the
-appearances in `ui/aparencia.py` repaint only grounds, panels, hairlines and the nameplate. No code API sets the native
-theme, so each appearance ships a light and a dark variant and follows whichever type the native menu reports.
-
-Three appearances, picked top right and kept in the URL (`?aparencia=`): **Royal cromado** (default), **Grafite
-prateado** (the same system on graphite), and **Padrão do Streamlit** (native colors, no injected stylesheet). In the
-native appearance the quote band and the bordered section panels stay, because they carry content, not decoration.
+one appearance in `ui/aparencia.py`, **Royal cromado**, repaints only grounds, panels, hairlines and the nameplate. No
+code API sets the native theme, so it ships a light and a dark variant and follows whichever type the native menu
+reports. The picker, the graphite appearance and Streamlit's own look left on 2026-12-17 (the user).
 Contrast is WCAG 2.1 AA in every pairing, held by `tests/test_tema.py` and `tests/test_aparencia.py`.
 
 **Key Characteristics:**
-- Dark royal or graphite gradient ground (160deg, fixed) with a slow two-spot aurora behind the content.
+- Dark royal gradient ground (160deg, fixed) with a slow two-spot aurora behind the content.
 - Translucent glass panels with one 1px hairline and a lit silver top edge.
 - One four-step magnitude ramp for every number; tabular numerals throughout.
 - Colour quarantined to the shell, data series and states; prose stays neutral.
 
 ## Colors
 
-Night royal and graphite grounds with silver neutrals; one royal action color and a green/coral pair for direction.
+Night royal grounds with silver neutrals, gold for the name alone, one royal action color and a green/coral pair for
+direction.
 
 ### Primary
-- **Royal Action** (royal-action): the native `primaryColor` and the picked segment of the appearance picker, always
-  with white text (5.5:1). Links use **Royal Link** (dark / light variants), also the dark focus ring.
+- **Royal Action** (royal-action): the native `primaryColor` (the band's switch, buttons), always with white text (5.5:1). Links use **Royal Link** (dark / light variants), also the dark focus ring.
 
 ### Neutral
 - **Royal Abyss to Royal Midnight**: the Royal dark ground, four stops (#060E27, #0A1A4D, #0B1F5C, #071233); light
-  variant runs **Platinum Ground** to **Platinum Mist**. Graphite runs #0E1013 to **Graphite Slate** and back.
-- **Royal / Graphite Glass**: section panels, the panel color drawn at 0.62 alpha on dark, 0.78-0.80 on light.
-- **Silver / Slate Secondary**: captions and secondary text per appearance and type; also the source of the lit edge.
+  variant runs **Platinum Ground** to **Platinum Mist**.
+- **Royal Glass**: section panels, the panel color drawn at 0.62 alpha on dark, 0.78 on light.
+- **Silver / Slate Secondary**: captions and secondary text per native type, at full opacity (Streamlit's
+  0.6 took them under 4.5:1); also the source of the lit edge.
 - **Hairline** (dark / light): every divider, panel edge, band rule, chart frame, header rule and scrollbar thumb.
 - **Native Text**: Streamlit's own text colors, never overridden.
 - **Silver Ramp** (`PRATA` in `ui/aparencia.py`): seven steps per native type, lightest to darkest. Dark: #EEF2FA,
   #DCE3F0, #C9D1E0, #B7C2DA, #8E9BB8, #5A6A90, #2A3556. Light: #E3E8F1, #C3CAD8, #8A94A8, #5A6478, #44506B, #26324F,
-  #0E1A3A. Every neutral of the royal and graphite appearances (secondary text, hairline base, lit edge) is a step;
-  graphite shares the ramp (tested).
+  #0E1A3A. Every neutral (secondary text, hairline base, lit edge) is a step (tested).
 
 ### States
-- **Up / Down** (green / coral on dark, deep green / brick on light): day change in the quote band only.
+- **Up / Down** (green / coral on dark, deep green / brick on light): day change in the quote band only; a change that rounds to zero has no
+  sign and no color.
 
 ### Named Rules
-**The One Hairline Rule.** Every edge on the page is 1px at one alpha: 0.18 on dark, 0.14 on light. The quote band
-uses the Royal hairline in every appearance. The only exception is a panel's top edge (see Elevation).
+**The One Hairline Rule.** Every edge on the page is 1px at one alpha: 0.18 on dark, 0.14 on light. The only exception is a panel's top edge (see Elevation).
 
-**The Quarantined Colour Rule.** Prose stays in native neutrals. Colour lives in the shell (ground, aurora, picker),
+**The Quarantined Colour Rule.** Prose stays in native neutrals. Colour lives in the shell (ground, aurora, gold name),
 the data series and the up/down states.
 
 **The Ten Slots Rule.** Each native type carries exactly ten `chartCategoricalColors`, one per slot of Streamlit's
@@ -127,31 +116,30 @@ Plotly template; fewer and Plotly drops the theme colors. Light: #2A4FC8, #5A647
 **Character:** A geometric, heavy Manrope for names and headings over a quiet Inter that does the reading and counting.
 
 ### Hierarchy
-- **Display**: the nameplate "Aleph Quant" only, centered under the eagle: a produced chrome wordmark in the royal
-  and graphite appearances, the native title in Streamlit's default.
+- **Display**: the nameplate "Aleph Quant" only, centered under the eagle: a produced gold wordmark.
 - **Headline**: section titles; native heading weights 800, 700, 700, 600, 600, 600 (h1-h6).
 - **Metric figure / Quote price / Quote ticker / Label**: the magnitude ramp, largest to smallest.
 - **Body**: prose capped at 78ch.
 
 ### Named Rules
 **The Magnitude Ramp Rule.** Numbers take one of four sizes: 2rem (headline figure), 1.25rem (price), 1rem
-(ticker), 0.8125rem (change and labels). No fifth size; tabular numerals on all of them.
+(ticker), 0.8125rem (change and labels). No fifth size; tabular numerals on all of them. The one fluid case: the four
+headline cards cap 2rem at 11.5% of the card's width, so "00a/01m/13d" is never cut.
 
-**The Produced Chrome Rule.** Chrome is a raster asset, never CSS gradient text (which read as a grey fade at
-review). `marca/nome-cromado-escuro.webp` and `-claro.webp` (908x150, @2x, lossless) come from
-`scripts/nome_cromado.py`: Manrope 800 (OFL), a horizon chrome anchored on the cap height, a top-edge bevel and a thin
-navy outline. Shown at 520px (max 86vw) with 14px of clear space under the eagle; the h1 stays in the page for
+**The Produced Gold Rule.** The name's metal is a raster asset, never CSS gradient text (which read as a grey fade at
+review). `marca/nome-dourado-escuro.webp` and `-claro.webp` (@2x, lossless) come from `scripts/nome_dourado.py`: Manrope
+800 (OFL), the eagle's gold in a horizon gradient anchored on the cap height, a top-edge bevel and a thin outline. Gold
+is the name's and the eagle's alone. Shown at 520px (max 86vw) with 14px of clear space under the eagle; the h1 stays in the page for
 screen readers, visually hidden.
 
 ## Layout
 
-One long single column in Streamlit's centered layout, no sidebar, 2.5rem above the first row. Order: picker
-(right-aligned row), nameplate block (eagle 104px, chrome wordmark, two caption lines), the full-width quote band,
-then one panel per section in story order. The first panel splits 7/5 like the Claude Design comp: "O que é o
-Aleph Quant" left, four headline tiles right (`ui/destaques.py`: Composite a year and max drawdown via
-`core.metrics`, the account balance, stocks in the Composite) with their period and terms in a caption. Order: sobre, cotacoes, backtest, comparacao, formulas, simulador, opcoes, sentinela,
-(eua when enabled), mercado, assessor. Panels are 1.25rem apart with fluid padding; Markdown dividers take 2.2rem.
-On a phone the picker wraps to two rows and the band keeps scrolling at full width.
+One long single column in Streamlit's centered layout, no sidebar, 2.5rem above the first row. Order: nameplate block
+(eagle 104px, gold wordmark, the author's line), the full-width quote band with its switch, then one panel per section
+in story order. The first panel splits 6/5: "O que é o Aleph Quant" left, four cards two by two right
+(`ui/destaques.py`: the live validation's gain, its duration as 00a/00m/00d, the starting and the current balance, all
+from the simulator's account) with their period and terms in a caption. Order: sobre, cotacoes, bolsa, backtest,
+simulador, mt5, (eua when enabled), mercado. Panels are 1.25rem apart with fluid padding; Markdown dividers take 2.2rem.
 
 ## Elevation & Depth
 
@@ -165,8 +153,10 @@ shadow per panel. Nothing lifts on interaction.
 **The Still Panel Rule.** Panels have no hover state and never translate. The "chrome" is one lit top edge: the
 secondary text color at 0.42 alpha on the 1px border, a hairline, never a stripe or pseudo-element bar.
 
-**The Slow Flow Rule.** Motion is ambient and slow: the aurora drifts on a 38s ease-in-out loop; the band moves
-linearly over max(30s, 5s per ticker), pauses on hover and keyboard focus, and both stop under reduced motion.
+**The Slow Flow Rule.** Motion is ambient and slow: the aurora drifts on a 38s ease-in-out loop; the band
+goes to its last quote and back with ease-in-out, max(40s, 6s per ticker) each way, and pauses on hover and keyboard
+focus. The aurora stops under reduced motion. The band does not (the user asked for motion and the owner's Windows has
+animations off), so it carries a visible switch, "Faixa em movimento" (WCAG 2.2.2).
 
 ## Shapes
 
@@ -175,23 +165,26 @@ widgets and buttons at Streamlit's `medium` radius. All borders are hairlines; n
 
 ## Components
 
-### Appearance picker
-- Native segmented control, label hidden, `bind="query-params"`, `wrap=True`. Picked segment: royal fill, white text
-  and white border color in every appearance, Padrão included.
-
 ### Section panels
 - Native bordered containers keyed `aq-secao-<name>`; restyled as glass with the lit top edge, ambient shadow and
-  18px corners in Royal and Grafite; plain native bordered cards in Padrão.
+  18px corners.
 
 ### Quote band (signature)
 - Full-width strip between hairlines on a 3% (dark) or 3.5% (light) tint, edge-masked at 6%/94%. Each item:
-  ticker, "R$ 1.234,56", signed change with a true minus; items divided by hairlines. The set renders twice for the
-  loop, the copy `aria-hidden`. Focusable region; scrolls by hand under reduced motion. Empty quotes, no band.
+  ticker, "R$ 1.234,56", signed change with a true minus; items divided by hairlines. One set, nothing repeated: the
+  band drifts back and forth. Focusable region. Its place in the cycle follows the clock, so a redraw does not restart
+  it. Empty quotes, no band.
+
+### The market's day
+- BOVA11's price and change in one metric, the day's main headline as a linked h3 and its source in a caption. "Por que
+  a bolsa sobe/cai" only over a headline about the index; any other says it does not prove the cause (`ui/bolsa.py`).
 
 ### Charts
 - Altair account charts (`ui/graficos.py`): pt-BR locale, R$ axis zoomed off zero, dd/mm daily ticks, drawdown in
   percent from zero, legend at the bottom, 2px lines, 320px tall, theme colors. Plotly equity curves: theme colorway,
   highlighted curve first (first color, 2.8px solid, others 1.5px dashed), transparent paper and plot.
+- Composite against the Selic: one measure at a time from a select box, two metrics for the whole period and paired bars
+  by year; the Selic becomes the zero line in measures taken over it.
 - Vega svgs drop the native black ground; chart frames get the hairline but no padding (it overflowed the panel).
 
 ### Tables
@@ -205,12 +198,12 @@ widgets and buttons at Streamlit's `medium` radius. All borders are hairlines; n
 - **Do** size numbers from the magnitude ramp only (2 / 1.25 / 1 / 0.8125 rem), with tabular numerals.
 - **Do** draw edges with the one hairline alpha (0.18 dark / 0.14 light).
 - **Do** let charts take the theme colorway; put the highlighted series first.
-- **Do** add a light and a dark variant for any new appearance and test it for WCAG AA.
+- **Do** keep the light and the dark variant together and test both for WCAG AA.
 
 ### Don't:
 - **Don't** add hover states, lifts or translations to panels.
-- **Don't** set gradient or clipped-background text anywhere; chrome comes only from the produced wordmark.
+- **Don't** set gradient or clipped-background text anywhere; metal comes only from the produced wordmark.
 - **Don't** show a headline number without its period and terms on screen, or round it differently from its section.
 - **Don't** override native text, widget or dataframe colors; repaint grounds, panels and hairlines only.
 - **Don't** shorten or lengthen a chart colorway from ten.
-- **Don't** inject appearance CSS in Padrão do Streamlit beyond the picked-segment rule; the band keeps its own styles.
+- **Don't** use gold outside the name, the eagle and the chart slot that holds it.

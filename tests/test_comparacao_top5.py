@@ -45,14 +45,3 @@ def test_running_it_again_replaces_the_curve_instead_of_adding_a_second_one():
     duas, giro_dois = juntar_curva(uma, giro_um, "Composite top-5", composite, composite * 0.8, giro_novo)
     assert list(duas.columns) == list(uma.columns) and duas["Composite top-5"].iloc[0] == pytest.approx(80.0)
     assert list(giro_dois.index) == list(giro_um.index)
-
-
-def test_the_comparisons_legend_says_what_the_top5_is():
-    from ui.comparacao import LEGENDA
-    assert "Composite top-5" in LEGENDA and "uma por setor" in LEGENDA
-
-
-def test_the_comparisons_legend_says_the_quantum_row_ranks_on_the_conservadora_score():
-    # review finding QPO-3 (DECISOES 382, docs/teoremas-qpo-2026-11-28.md): the row is attempt 46, not the Composite's
-    from ui.comparacao import LEGENDA
-    assert "nota da Conservadora" in LEGENDA and "não a da Composite" in LEGENDA

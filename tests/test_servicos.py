@@ -67,16 +67,6 @@ def test_cdi_of_the_screen_comes_from_the_lake_copy_without_asking_the_bcb(tmp_p
     assert cdi.index.tolist() == days[1:].tolist()
 
 
-def test_the_conservadoras_sectors_come_from_the_lakes_sectors_of_the_latest_paper_v2_milestone(tmp_path):
-    # the registered decision checked the 4-per-sector rule with these (CVM) sectors, not the assets.py ones
-    from ui.servicos import setores_do_lago
-    for marco, setor in (("2026-10-19", "Antigo"), ("2027-01-20", "Financeiro")):
-        (tmp_path / marco).mkdir()
-        pd.DataFrame({"issuer": ["ITSA", "PETR"], "code_cvm": [1, 2], "setor_ativ": ["x", "y"],
-                      "sector": [setor, None]}).to_parquet(tmp_path / marco / "sectors.parquet")
-    assert setores_do_lago(("ITSA4.SA", "PETR4.SA"), tmp_path) == {"ITSA4.SA": "Financeiro"}
-
-
 def test_the_plan_s_quotes_come_from_b3_and_the_lake_s_official_close_wins_for_a_closed_session(monkeypatch):
     # the user's UI list of 2026-11-03: quotes consistent and up to date, no Yahoo; B3's service is ~15 min late and
     # its last print of a closed session equals the COTAHIST close the lake holds

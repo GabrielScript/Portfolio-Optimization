@@ -56,10 +56,8 @@ def test_its_record_trades_from_the_first_session_after_the_registration():
     assert "P0" in set(registro["ticker"]) and "MUTC34" in set(registro["ticker"])
 
 
-def test_the_email_and_the_screen_say_what_the_12_3_is():
+def test_the_email_says_what_the_12_3_is():
     from core import alerta_email, simulador
-    from ui import simulador as tela
     assert set(simulador.CARTEIRAS) <= set(alerta_email.CARTEIRAS)          # every account has a name in the email
     nome, descricao = alerta_email.CARTEIRAS["12/3"]
     assert "BDR" in descricao and "Imposto de Renda" in descricao
-    assert "12/3" in tela.SOBRE_AS_CARTEIRAS and "09/11/2026" in tela.SOBRE_AS_CARTEIRAS

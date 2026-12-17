@@ -433,7 +433,7 @@ def test_the_explanation_says_how_the_stocks_are_bought_beside_the_four_cards_of
     sobre = next(m.value for m in app_padrao.markdown if "ferramenta de decisão" in m.value)
     assert "fracionário" in sobre and "lote padrão da B3 tem 100 ações" in sobre
     assert [(m.label, m.value) for m in app_padrao.metric][:4] == [
-        ("Ganho na validação", "+5,36%"), ("Tempo de validação", "00a/01m/13d"),
+        ("Valorização", "+5,36%"), ("Tempo de validação", "00a/01m/13d"),
         ("Patrimônio inicial (R$)", "10.000,00"), ("Patrimônio atual (R$)", "10.536,40")]
 
 

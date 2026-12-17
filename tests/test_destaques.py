@@ -13,7 +13,7 @@ def _conta(valores=(9978.53, 10453.08, 10536.40)) -> pd.Series:
 
 def test_the_four_cards_are_the_gain_the_duration_and_the_two_balances_in_that_order():
     cartoes = destaques.numeros(_conta(), 10_000.0)
-    assert [c.rotulo for c in cartoes] == ["Ganho na validação", "Tempo de validação", "Patrimônio inicial (R$)",
+    assert [c.rotulo for c in cartoes] == ["Valorização", "Tempo de validação", "Patrimônio inicial (R$)",
                                            "Patrimônio atual (R$)"]
     # the gain is the current over the starting balance, costs included: the cards agree with each other
     assert [c.texto for c in cartoes] == ["+5,36%", "00a/01m/13d", "10.000,00", "10.536,40"]

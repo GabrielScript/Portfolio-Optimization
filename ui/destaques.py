@@ -34,8 +34,9 @@ def numeros(conta: pd.Series | None, capital: float) -> list[Numero]:
     if conta is None or conta.empty:
         return []
     inicio, fim, atual = conta.index[0], conta.index[-1], float(conta.iloc[-1])
-    return [Numero("Ganho na validação", formato.percentual_com_sinal(atual / capital - 1),
-                   "Patrimônio atual dividido pelo inicial, já com os custos de compra."),
+    return [Numero("Valorização", formato.percentual_com_sinal(atual / capital - 1),
+                   "Valorização da estratégia Composite no período da validação: patrimônio atual dividido pelo inicial, já "
+                   "com os custos de compra."),
             Numero("Tempo de validação", duracao(inicio, fim),
                    f"Anos, meses e dias entre {inicio:%d/%m/%Y} e {fim:%d/%m/%Y}."),
             Numero("Patrimônio inicial (R$)", formato.decimal(capital), f"Dinheiro fictício investido em {inicio:%d/%m/%Y}."),

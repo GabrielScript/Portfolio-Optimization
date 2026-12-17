@@ -898,3 +898,7 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-17T08:20:16,JHSF3,varredura,sem_evento,,,,cvm-ab32e0c80b49,,"O Fato Relevante apenas confirma a conclusão de transação de venda de estoques a um FII, já anunciada em fatos relevantes anteriores, com recebimento de tranche previsto. Trata-se de evento societário recorrente e positivo para a estrutura de capital, sem indício de fraude, inadimplência ou deterioração de valor.",[],1628,384.0,352.0,0.00039895,
 2026-12-17T08:20:16,JHSF3,juiz:d1.1,,,,0.8309195546206698,cvm-ab32e0c80b49,,p_nova=0.6297,,1020,,,2.04e-05,
 2026-12-17T08:20:16,JHSF3,juiz:d1-ultra,,,,0.8220510037035875,cvm-ab32e0c80b49,,p_nova=0.5370,,1020,,,4.284e-05,
+2026-12-17T19:20:11,ALLD3,varredura,sem_evento,,,,cvm-2e9c10791f64,,"O único item novo é a aprovação de um programa de recompra de ações, divulgação rotineira e sem indício de comprometimento do valor da companhia.",[],1653,384.0,88.0,0.0002443,
+2026-12-17T19:20:11,ALLD3,juiz:d1.1,,,,0.7221788025156348,cvm-2e9c10791f64,,p_nova=0.9692,,1008,,,2.016e-05,
+2026-12-17T19:20:11,ALLD3,juiz:d1-ultra,,,,0.8781030246259028,cvm-2e9c10791f64,,p_nova=0.9679,,1008,,,4.2336e-05,
+2026-12-17T19:20:11,,resumo,,,,,,,,,,,,,

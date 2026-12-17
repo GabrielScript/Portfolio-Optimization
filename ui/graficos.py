@@ -31,13 +31,20 @@ def _longo(curvas: pd.DataFrame, valor: str) -> pd.DataFrame:
             .melt(id_vars="Data", var_name="Curva", value_name=valor).dropna(subset=[valor]))
 
 
+def _cores(curvas: pd.DataFrame) -> alt.Color:
+    """The theme's colors in column order: Vega's alphabetical order gave BOVA11 the Composite's blue."""
+    nomes = list(curvas.columns)
+    return alt.Color("Curva:N", title=None, sort=nomes, scale=alt.Scale(domain=nomes),
+                     legend=alt.Legend(orient="bottom", columnPadding=2, symbolSize=50))     # three names fit a phone
+
+
 def _linhas(curvas: pd.DataFrame, valor: str, titulo: str, formato: str, zero: bool) -> alt.Chart:
     return (alt.Chart(_longo(curvas, valor))
             .mark_line(strokeWidth=2)
             .encode(x=alt.X("Data:T", title=None, axis=alt.Axis(format="%d/%m", labelAngle=0,
                                                                  tickCount={"interval": "day", "step": 1})),
                     y=alt.Y(f"{valor}:Q", title=titulo, scale=alt.Scale(zero=zero), axis=alt.Axis(format=formato)),
-                    color=alt.Color("Curva:N", title=None, legend=alt.Legend(orient="bottom")),
+                    color=_cores(curvas),
                     tooltip=[alt.Tooltip("Data:T", format="%d/%m/%Y"), "Curva:N",
                              alt.Tooltip(f"{valor}:Q", format=formato)])
             .properties(height=320)
@@ -80,11 +87,10 @@ def colunas_de_texto(tabela: pd.DataFrame) -> dict:
     return {coluna: st.column_config.TextColumn(alignment="right") for coluna in tabela.columns}
 
 
-def composite_contra_selic(anos: pd.DataFrame, medida: str, percentual: bool, selic_e_zero: bool) -> alt.LayerChart:
-    """``anos`` (year x ``Composite``, ``Selic``) as one bar per curve and year. With ``selic_e_zero`` the measure is
+def medida_por_ano(anos: pd.DataFrame, medida: str, percentual: bool, selic_e_zero: bool) -> alt.LayerChart:
+    """``anos`` (year x curve, one of them ``Selic``) as one bar per curve and year. With ``selic_e_zero`` the measure is
     taken over the Selic itself, so the Selic is the zero line instead of a row of empty bars."""
-    cores = alt.Color("Curva:N", title=None, sort=list(anos.columns), scale=alt.Scale(domain=list(anos.columns)),
-                      legend=alt.Legend(orient="bottom"))
+    cores = _cores(anos)
     formato_do_numero = ".1%" if percentual else ".2f"
     dados = (anos.drop(columns="Selic") if selic_e_zero else anos).rename_axis("Ano").reset_index().melt(
         id_vars="Ano", var_name="Curva", value_name="Valor").dropna(subset=["Valor"])

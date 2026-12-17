@@ -18,7 +18,6 @@ from ui.filtros import filtrar
 TITULO = "## Cotações de agora: as ações da Composite"
 PREGOES_PARA_FECHAMENTO = 10      # the window the last and the previous close come from
 PESO, QUANTIDADE = "Peso na carteira", "Quantidade de ações"
-CHAVE_DO_MOVIMENTO = "faixa_em_movimento"
 
 
 def fechamento_anterior(cotacao: pd.Series, fechamentos: pd.Series) -> float:
@@ -52,12 +51,9 @@ def tabela_de_cotacoes(cotacoes: pd.DataFrame, fechamentos: pd.DataFrame, info: 
 
 
 def _faixa(lugar, tabela: pd.DataFrame, nativo: str) -> None:
-    """The quote band and the switch that stops it, in the place kept for them under the name."""
-    with lugar:
-        if band := aparencia.fita(tabela, nativo, movendo=st.session_state.get(CHAVE_DO_MOVIMENTO, True)):
-            st.html(band)
-            with st.container(horizontal=True, horizontal_alignment="right"):
-                st.toggle("Faixa em movimento", value=True, key=CHAVE_DO_MOVIMENTO)
+    """The quote band, in the place kept for it under the name."""
+    if band := aparencia.fita(tabela, nativo):
+        lugar.html(band)
 
 
 def secao(tickers: tuple[str, ...], fechamentos: pd.DataFrame, carregar, descartar, info: dict,

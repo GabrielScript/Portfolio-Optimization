@@ -326,12 +326,13 @@ def test_the_screen_shows_the_account_value_returns_and_the_composites_positions
     tela = AppTest.from_function(_tela_com_conta, default_timeout=TIMEOUT_S).run()
     assert not tela.exception
     assert "fictícia" in tela.caption[0].value
-    assert len(tela.metric) == 4
-    assert tela.metric[0].label == "Patrimônio da Composite"
-    # the ledger's other portfolios stay off the screen (the user, 2026-12-17): only the Composite and the Selic
+    assert len(tela.metric) == 3
+    assert tela.metric[0].label == "Patrimônio: Composite"
+    # the ledger's other portfolios stay off the screen (the user, 2026-12-17): only the Composite, BOVA11 and the Selic
     assert len(tela.dataframe) == 2                              # returns, Composite positions
-    assert list(tela.dataframe[0].value.index) == ["Composite", "Selic"]
-    assert any(texto.value.startswith("**Posição na Selic:** R$ ") for texto in tela.markdown)
+    assert list(tela.dataframe[0].value.index) == ["Composite", "BOVA11", "Selic"]
+    assert all(any(texto.value.startswith(posicao) for texto in tela.markdown)
+               for posicao in ("**Posição no BOVA11:** R$ ", "**Posição na Selic:** R$ "))
     assert not tela.warning
 
 

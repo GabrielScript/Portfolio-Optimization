@@ -5,7 +5,7 @@ Autor: Gabriel Estrela Lopes
 
 The page (the user's UI list of 2026-12-17): what Aleph Quant is, with the four cards of the live validation; the
 Composite's quotes, weights and quantities, refreshed on their own, and the headline behind the market's day; the
-survivorship-free backtest and the Composite against the Selic; the simulator; the MetaTrader 5 demo account; and the
+survivorship-free backtest and the Composite against BOVA11 and the Selic; the simulator; the MetaTrader 5 demo account; and the
 market panel. The comparison tables, the options accounts, the Sentinela and the AI opinions left the page that day:
 their routines and ledgers go on outside it.
 """
@@ -58,7 +58,7 @@ quantidade passa de 100, as centenas vão no lote padrão e o resto no fracioná
 Banco Central e da B3.
 
 Abaixo: as ações da Composite com peso e quantidade, a notícia por trás do dia da bolsa, o resultado no passado \
-comparado com a Selic, a conta simulada que segue a carteira desde 03/11/2026, a conta demo no MetaTrader 5 e o painel \
+comparado com o BOVA11 e a Selic, a conta simulada que segue a carteira desde 03/11/2026, a conta demo no MetaTrader 5 e o painel \
 do mercado. Informação para decidir, não promessa: passado não garante futuro."""
 
 

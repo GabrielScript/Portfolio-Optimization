@@ -430,7 +430,7 @@
       {
         "name": "band-flow",
         "value": "max(40s, 6s per ticker) ease-in-out infinite alternate; translateX(0) to calc(100cqw - 100%)",
-        "purpose": "Quote band drift, back and forth; paused on hover, focus-within and by its switch."
+        "purpose": "Quote band drift, back and forth; paused on hover and focus-within; off under reduced motion."
       }
     ],
     "breakpoints": []
@@ -519,7 +519,7 @@
       },
       {
         "name": "The Slow Flow Rule",
-        "body": "Motion is ambient and slow: the aurora drifts on a 38s ease-in-out loop; the band goes to its last quote and back with ease-in-out, max(40s, 6s per ticker) each way, and pauses on hover and keyboard focus. The aurora stops under reduced motion. The band does not (the user asked for motion and the owner's Windows has animations off), so it carries a visible switch, \"Faixa em movimento\" (WCAG 2.2.2).",
+        "body": "Motion is ambient and slow: the aurora drifts on a 38s ease-in-out loop; the band goes to its last quote and back with ease-in-out, max(40s, 6s per ticker) each way, and pauses on hover and keyboard focus. Both stop under reduced motion, where the band scrolls by hand.",
         "section": "elevation"
       }
     ],

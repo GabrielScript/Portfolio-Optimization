@@ -50,16 +50,16 @@ def _curvas_e_selic() -> tuple[pd.DataFrame, pd.Series]:
     return parte[["Composite", "BOVA11"]].assign(Selic=(1 + selic).cumprod()), selic
 
 
-def test_every_measure_of_the_picker_has_the_composite_and_the_selic_by_year_and_for_the_whole_period():
-    # the user, 2026-12-17: charts comparing the risk and portfolio measures of the Selic and the Composite
+def test_every_measure_of_the_picker_has_the_composite_bova11_and_the_selic_by_year_and_for_the_whole_period():
+    # the user, 2026-12-17: charts comparing the risk and portfolio measures of the Selic, the Composite and BOVA11
     curvas, selic = _curvas_e_selic()
     assert list(alepha.MEDIDAS) == ["Retorno", "Volatilidade", "Queda máxima", "Pior mês", "Excesso sobre a Selic",
                                     "Sharpe", "Sortino"]
     for nome, medida in alepha.MEDIDAS.items():
         anos = alepha.valores_por_ano(curvas, selic, None, medida)
         periodo = alepha.valores_do_periodo(curvas, selic, anos, medida)
-        assert list(anos.columns) == ["Composite", "Selic"] and anos.index.tolist() == [2020, 2021, 2022, 2023], nome
-        assert anos.notna().all().all() and periodo[["Composite", "Selic"]].notna().all(), nome
+        assert list(anos.columns) == alepha.CURVAS and anos.index.tolist() == [2020, 2021, 2022, 2023], nome
+        assert anos.notna().all().all() and periodo[alepha.CURVAS].notna().all(), nome
 
 
 def test_the_selic_is_zero_in_the_measures_taken_over_it_and_the_excess_is_the_difference_of_the_returns():
@@ -81,12 +81,12 @@ def test_the_selics_own_return_comes_from_the_published_rate_over_the_calendar_d
     assert anos.loc[2021, "Selic"] == pytest.approx(1.00041 ** 365 - 1, rel=2e-3)
 
 
-def test_the_picker_redraws_the_two_numbers_in_the_measure_picked():
+def test_the_picker_redraws_the_three_numbers_in_the_measure_picked():
     tela = AppTest.from_function(_bloco, args=(_quadro(),), default_timeout=TIMEOUT_S).run()
-    assert not tela.exception and len(tela.metric) == 2 and tela.metric[0].value.endswith("%")
-    tela.selectbox(key="medida_contra_selic").set_value("Sharpe").run()
+    assert not tela.exception and len(tela.metric) == 3 and tela.metric[0].value.endswith("%")
+    tela.selectbox(key="medida_da_comparacao").set_value("Sharpe").run()
     assert not tela.exception
-    assert tela.metric[1].label == "Selic no período inteiro" and tela.metric[1].value == "0,00"
+    assert [m.label for m in tela.metric] == alepha.CURVAS and tela.metric[2].value == "0,00"
     assert not tela.metric[0].value.endswith("%")
     assert any("A Selic é a base desta medida" in texto.value for texto in tela.caption)
 

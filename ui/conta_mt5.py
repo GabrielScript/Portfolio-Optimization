@@ -55,7 +55,7 @@ def secao(painel: PainelMT5 | None, composto: pd.Series | None) -> None:
         colunas[3].metric("Composite no simulador", "—", "sem o simulador", delta_color="off", delta_arrow="off")
     if painel.caixa < 0:
         st.warning(AVISO_CAIXA, title="Caixa negativo", icon=":material/warning:")
-    st.altair_chart(graficos.curvas_em_reais(curvas),
+    st.altair_chart(graficos.curvas_em_reais(curvas[sorted(curvas)]),          # the Composite first, in its blue
                     alt="Patrimônio da conta demo no MetaTrader 5 e da Composite no simulador, em reais, dia a dia")
     st.markdown("**Posições**")
     if painel.posicoes.empty:

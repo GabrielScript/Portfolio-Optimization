@@ -1,4 +1,4 @@
-"""The simulator's screen keeps the Composite and the Selic only (the user, 2026-12-17)."""
+"""The simulator's screen keeps the Composite, BOVA11 and the Selic only (the user, 2026-12-17)."""
 
 import pandas as pd
 import pytest
@@ -14,12 +14,12 @@ def _painel() -> Painel:
     return Painel(curvas, {"Composto": pd.DataFrame({"Qtd.": [73.0]}, index=["JHSF3"])}, True)
 
 
-def test_only_the_composite_and_the_selic_reach_the_screen():
-    assert list(simulador.composite_e_selic(_painel().curvas).columns) == ["Composite", "Selic"]
+def test_only_the_composite_bova11_and_the_selic_reach_the_screen():
+    assert list(simulador.curvas_da_tela(_painel().curvas).columns) == ["Composite", "BOVA11", "Selic"]
 
 
 def test_the_return_since_the_start_counts_the_first_buys_costs_like_the_headline_card():
-    tabela = simulador.retornos(simulador.composite_e_selic(_painel().curvas))
+    tabela = simulador.retornos(simulador.curvas_da_tela(_painel().curvas))
     assert tabela.loc["Composite", "Desde o início"] == pytest.approx(0.005)       # 10,050 over the 10,000 invested
     assert tabela.loc["Selic", "Desde o início"] == pytest.approx(0.0005)
 

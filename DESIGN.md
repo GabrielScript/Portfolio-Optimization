@@ -78,7 +78,7 @@ Night royal grounds with silver neutrals, gold for the name alone, one royal act
 direction.
 
 ### Primary
-- **Royal Action** (royal-action): the native `primaryColor` (the band's switch, buttons), always with white text (5.5:1). Links use **Royal Link** (dark / light variants), also the dark focus ring.
+- **Royal Action** (royal-action): the native `primaryColor` (buttons, focus), always with white text (5.5:1). Links use **Royal Link** (dark / light variants), also the dark focus ring.
 
 ### Neutral
 - **Royal Abyss to Royal Midnight**: the Royal dark ground, four stops (#060E27, #0A1A4D, #0B1F5C, #071233); light
@@ -135,7 +135,7 @@ screen readers, visually hidden.
 ## Layout
 
 One long single column in Streamlit's centered layout, no sidebar, 2.5rem above the first row. Order: nameplate block
-(eagle 104px, gold wordmark, the author's line), the full-width quote band with its switch, then one panel per section
+(eagle 104px, gold wordmark, the author's line), the full-width quote band, then one panel per section
 in story order. The first panel splits 6/5: "O que é o Aleph Quant" left, four cards two by two right
 (`ui/destaques.py`: the live validation's gain, its duration as 00a/00m/00d, the starting and the current balance, all
 from the simulator's account) with their period and terms in a caption. Order: sobre, cotacoes, bolsa, backtest,
@@ -155,8 +155,7 @@ secondary text color at 0.42 alpha on the 1px border, a hairline, never a stripe
 
 **The Slow Flow Rule.** Motion is ambient and slow: the aurora drifts on a 38s ease-in-out loop; the band
 goes to its last quote and back with ease-in-out, max(40s, 6s per ticker) each way, and pauses on hover and keyboard
-focus. The aurora stops under reduced motion. The band does not (the user asked for motion and the owner's Windows has
-animations off), so it carries a visible switch, "Faixa em movimento" (WCAG 2.2.2).
+focus. Both stop under reduced motion, where the band scrolls by hand.
 
 ## Shapes
 
@@ -183,9 +182,11 @@ widgets and buttons at Streamlit's `medium` radius. All borders are hairlines; n
 - Altair account charts (`ui/graficos.py`): pt-BR locale, R$ axis zoomed off zero, dd/mm daily ticks, drawdown in
   percent from zero, legend at the bottom, 2px lines, 320px tall, theme colors. Plotly equity curves: theme colorway,
   highlighted curve first (first color, 2.8px solid, others 1.5px dashed), transparent paper and plot.
-- Composite against the Selic: one measure at a time from a select box, two metrics for the whole period and paired bars
-  by year; the Selic becomes the zero line in measures taken over it.
-- Vega svgs drop the native black ground; chart frames get the hairline but no padding (it overflowed the panel).
+- Composite, BOVA11 and Selic, always in this order (so one color each): one measure at a time from a select box, three
+  metrics for the whole period and one bar each by year; the Selic becomes the zero line in measures taken over it.
+- Vega svgs drop the native black ground; chart frames get the hairline but no side padding (it overflowed the panel and
+  cut the last years of the Plotly curve on a phone).
+- Colors follow the column order, never the alphabet: the Composite is always the first color.
 
 ### Tables
 - Dataframes stay native (canvas; CSS cannot restyle them) inside a 12px hairline frame. Percent columns are pt-BR

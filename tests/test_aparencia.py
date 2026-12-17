@@ -177,22 +177,20 @@ def test_the_quote_band_shows_each_ticker_price_and_change_in_brazilian_format()
     assert aparencia.paleta("dark").alta in html
 
 
-def test_the_band_drifts_to_the_last_quote_and_back_slowly_even_with_the_systems_animations_off():
-    # the user, 2026-12-17: back and forth, slow and progressive; the owner's Windows has animations off, and the
-    # reduced-motion rule had left the band still there
+def test_the_band_drifts_to_the_last_quote_and_back_slowly_and_obeys_the_systems_animation_setting():
+    # the user, 2026-12-17: back and forth, slow and progressive; it had stood still only because the owner's Windows had
+    # animations off, so the system's setting rules again
     html = aparencia.fita(_tabela(), "dark", agora=0.0)
-    assert "alternate running" in html and "ease-in-out" in html and "calc(100cqw - 100%)" in html
-    assert "prefers-reduced-motion" not in html
+    assert "infinite alternate" in html and "ease-in-out" in html and "calc(100cqw - 100%)" in html
+    parado = html[html.index("prefers-reduced-motion: reduce"):]
+    assert "animation: none" in parado and "overflow-x: auto" in parado
     assert f"aq-vaivem {aparencia.IDA_MINIMA}s" in html
     quinze = pd.concat([_tabela()] * 4).head(15)
     assert "aq-vaivem 90s" in aparencia.fita(quinze, "dark")
 
 
-def test_the_band_goes_on_from_where_it_was_and_stops_with_its_switch():
-    ida = aparencia.IDA_MINIMA
-    assert "-5.0s" in aparencia.fita(_tabela(), "dark", agora=2 * ida * 7 + 5)       # the same point of the cycle
-    parada = aparencia.fita(_tabela(), "dark", movendo=False)
-    assert "alternate paused" in parada and "alternate running" not in parada
+def test_a_redraw_goes_on_from_where_the_band_was():
+    assert "-5.0s" in aparencia.fita(_tabela(), "dark", agora=2 * aparencia.IDA_MINIMA * 7 + 5)
 
 
 @pytest.mark.parametrize("tipo", ["dark", "light"])
@@ -211,6 +209,11 @@ def test_the_name_is_a_gold_raster_wordmark_with_the_text_kept_for_screen_reader
 
 def test_there_is_one_appearance_and_no_picker():
     assert not [nome for nome in ("OPCOES", "GRAFITE", "PADRAO", "escolher") if hasattr(aparencia, nome)]
+
+
+def test_the_plotly_frame_has_no_side_padding_because_the_chart_is_drawn_at_the_full_width():
+    # seen on a phone, 2026-12-17: 12 px a side cut the curve's last two years
+    assert '[data-testid="stPlotlyChart"] { padding: 10px 0; }' in aparencia.css("dark")
 
 
 def test_captions_keep_their_full_contrast():

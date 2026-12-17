@@ -429,12 +429,6 @@ def test_the_page_opens_with_the_gold_name_the_authors_line_and_the_quote_band(a
     assert app_padrao.caption[0].value == "Desenvolvido por Gabriel Estrela"
 
 
-def test_the_switch_stops_the_quote_band(app_padrao):
-    assert "alternate running" in _estilos(app_padrao)
-    app_padrao.toggle(key="faixa_em_movimento").set_value(False).run()
-    assert not app_padrao.exception and "alternate paused" in _estilos(app_padrao)
-
-
 def test_the_explanation_says_how_the_stocks_are_bought_beside_the_four_cards_of_the_validation(app_padrao):
     sobre = next(m.value for m in app_padrao.markdown if "ferramenta de decisão" in m.value)
     assert "fracionário" in sobre and "lote padrão da B3 tem 100 ações" in sobre
@@ -485,7 +479,7 @@ def test_the_days_main_headline_explains_the_market(monkeypatch):
     assert [t for t in textos if t.startswith("## Por que a bolsa ")] and f"### [{titulo}](https://valor.com.br/a)" in textos
 
 
-def test_the_page_keeps_only_the_composite_and_the_selic_in_its_story_order(monkeypatch):
+def test_the_page_keeps_only_the_composite_bova11_and_the_selic_in_its_story_order(monkeypatch):
     # the user's list of 2026-12-17: the tables by period, year and strategy, the second comparison chart, the 28
     # formulas, the options accounts, the Sentinela and every mention of DeepSeek leave the page
     _servicos_sinteticos(monkeypatch)
@@ -495,7 +489,7 @@ def test_the_page_keeps_only_the_composite_and_the_selic_in_its_story_order(monk
     at.run()
     assert not at.exception
     titulos = [m.value for m in at.markdown if m.value.startswith("## ")]
-    ordem = ["## O que é o Aleph Quant", SECAO_COTACOES, SECAO_SEM_VIES, "## Simulador: Composite e Selic",
+    ordem = ["## O que é o Aleph Quant", SECAO_COTACOES, SECAO_SEM_VIES, "## Simulador: Composite, BOVA11 e Selic",
              "## Mercado agora: notícias, macro e ações"]
     assert [t for t in titulos if t in ordem] == ordem
     arvore = str(at._tree)
@@ -505,7 +499,7 @@ def test_the_page_keeps_only_the_composite_and_the_selic_in_its_story_order(monk
     assert len(at.get("plotly_chart")) == 1                                # one capital curve: Composite, BOVA11, Selic
     assert all(nome in _figuras(at)[0] for nome in ("Composite", "BOVA11", "Selic"))
     retornos = next(df.value for df in at.dataframe if "Desde o início" in df.value.columns)
-    assert list(retornos.index) == ["Composite", "Selic"]
+    assert list(retornos.index) == ["Composite", "BOVA11", "Selic"]
 
 
 def test_every_table_has_its_filters(monkeypatch):

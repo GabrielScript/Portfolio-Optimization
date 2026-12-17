@@ -135,7 +135,8 @@ def css(tipo_nativo: str) -> str:
 [data-testid="stVegaLiteChart"], [data-testid="stArrowVegaLiteChart"] {{
   background: transparent; border: 1px solid {p.fio}; border-radius: 14px;
 }}
-[data-testid="stPlotlyChart"], [data-testid="stMetric"] {{ padding: 10px 12px; }}
+[data-testid="stMetric"] {{ padding: 10px 12px; }}
+[data-testid="stPlotlyChart"] {{ padding: 10px 0; }}   /* drawn at the full width: side padding hid the last years */
 [data-testid="stVegaLiteChart"] svg, [data-testid="stArrowVegaLiteChart"] svg {{ background-color: transparent !important; }}
 [data-testid="stDataFrame"] {{ border: 1px solid {p.fio}; border-radius: 12px; overflow: hidden; }}
 [data-testid="stDataFrame"] canvas {{ mix-blend-mode: {mistura}; }}
@@ -169,12 +170,10 @@ SEGUNDOS_POR_PAPEL = 6           # the band's pace: about 30 px a second on aver
 IDA_MINIMA = 40                  # seconds of one crossing, however few the quotes
 
 
-def fita(tabela: pd.DataFrame, tipo_nativo: str, movendo: bool = True, agora: float | None = None) -> str:
+def fita(tabela: pd.DataFrame, tipo_nativo: str, agora: float | None = None) -> str:
     """The quote band: each ``Ticker`` with its ``Cotação (R$)`` and ``Variação no dia``, drifting to the last quote and
-    back, slowly and easing at both ends (the user, 2026-12-17). Paused on hover or focus, or by ``movendo`` (the
-    switch under it). It also moves under the system's reduced-motion setting, by the user's decision: the owner's
-    Windows has animations off and the band stood still there; the switch is what WCAG 2.2.2 asks for. ``agora``
-    (seconds) sets the point of the cycle, so a redraw with new prices goes on from where the band was. Empty table, no
+    back, slowly and easing at both ends (the user, 2026-12-17). Paused on hover or focus; with the system's
+    animations off it stands still and scrolls by hand. ``agora`` (seconds) sets the point of the cycle, so a redraw with new prices goes on from where the band was. Empty table, no
     band."""
     if tabela.empty:
         return ""
@@ -186,14 +185,13 @@ def fita(tabela: pd.DataFrame, tipo_nativo: str, movendo: bool = True, agora: fl
     fundo = "rgba(255,255,255,0.03)" if t == "dark" else "rgba(14,26,58,0.035)"
     ida = max(IDA_MINIMA, SEGUNDOS_POR_PAPEL * len(tabela))
     decorrido = (time.time() if agora is None else agora) % (2 * ida)
-    estado = "running" if movendo else "paused"
     return f"""<style>
 .aq-fita {{ container-type: inline-size; overflow: hidden; border-top: 1px solid {fio}; border-bottom: 1px solid {fio};
   background: {fundo};
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }}
 .aq-trilho {{ display: flex; width: max-content; padding: 0 4cqw; will-change: transform;
-  animation: aq-vaivem {ida}s ease-in-out -{decorrido:.1f}s infinite alternate {estado}; }}
+  animation: aq-vaivem {ida}s ease-in-out -{decorrido:.1f}s infinite alternate; }}
 .aq-fita:hover .aq-trilho, .aq-fita:focus-within .aq-trilho, .aq-fita:focus .aq-trilho {{ animation-play-state: paused; }}
 .aq-fita:focus-visible {{ outline: 2px solid {FOCO_DA_FITA[t]}; outline-offset: -2px; }}
 .aq-q {{ display: inline-flex; align-items: baseline; gap: 10px; padding: 12px 24px; border-right: 1px solid {fio};
@@ -203,6 +201,9 @@ def fita(tabela: pd.DataFrame, tipo_nativo: str, movendo: bool = True, agora: fl
 .aq-p {{ font-size: {RAMPA[1]}; font-weight: 500; }}
 .aq-v {{ font-weight: 600; font-size: {RAMPA[3]}; }}
 @keyframes aq-vaivem {{ from {{ transform: translateX(0); }} to {{ transform: translateX(min(0px, calc(100cqw - 100%))); }} }}
+@media (prefers-reduced-motion: reduce) {{
+  .aq-fita {{ overflow-x: auto; }} .aq-trilho {{ animation: none; }}
+}}
 </style>
 <div class="aq-fita" role="region" tabindex="0" aria-label="Cotações das ações da Composite"><div class="aq-trilho">{itens}</div></div>"""
 

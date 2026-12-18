@@ -14,6 +14,8 @@ The one reading of three design choices of the Composite found in the code revie
     ... scripts/composto_variantes_avaliar.py qubo56c > docs/qubo56c-2026-11-28.txt
     (``docs/superpowers/specs/2026-11-28-qubo56c-design.md``: attempt 56 with Theorem 4's alpha)
     (``docs/superpowers/specs/2026-11-28-qpo-theorems-design.md``: arms of docs/teoremas-qpo-2026-11-28.md)
+    ... scripts/composto_variantes_avaliar.py pernas > docs/composto-pernas-2026-12-17.txt
+    (``docs/superpowers/specs/2026-12-17-composite-leave-one-out-design.md``: the Composite without one leg at a time)
 
 Per phase: the anchor (the Composite's replay is attempt 51's published curve), then the four arms next to the
 Composite, the Conservadora, BOVA11 and the CDI.
@@ -35,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from core import fermionica_fantasma, market_data  # noqa: E402
 from core.backtest import Congelamento, Estrategia, ResultadoBacktest, walk_forward_dinamico  # noqa: E402
 from core.composto import estrategia_por_nota  # noqa: E402
+from core.composto_pernas import nota_sem  # noqa: E402
 from core.composto_variantes import neutral_composite_score  # noqa: E402
 from core.config import ConfigBacktest, taxa_anual_para_aritmetica  # noqa: E402
 from core.crescimento_lucro import nota_de_crescimento  # noqa: E402
@@ -67,6 +70,7 @@ class Contexto:
     mensal: object
     cdi: pd.Series
     selic: float
+    componentes: tuple[NotaDoMes, NotaDoMes] | None = None      # (value, profit growth): family pernas only
 
 
 @dataclass(frozen=True)
@@ -180,24 +184,47 @@ QUBO56_ARMS = {
     "QUBO-56c-EW": Arm(CFG_BT, construir=lambda ctx: _pesos_iguais(ctx, _seletor_56(ctx, _ic_scale())))}
 FAMILIES["qubo56c"] = (QUBO56_ARMS, CURVAS_51.parent / "qubo56c-curvas-2026-11-28.parquet")
 # the Fermiônica, Composite-EIC and Top15-Cons-MaxSharpe are re-reads or controls, not new rows of the ledger
-NEW_ROWS = {"setor2": 1, "todos": 1, "teoremas": 3, "qubo46c": 1, "qubo56c": 2}
-# DECISOES' running count (384, 387, 392, then run A); main's ledger lacks unmerged branches
-RUNNING_N = {"setor2": 201, "todos": 202, "teoremas": 203, "qubo46c": 206, "qubo56c": 207}
+
+
+# 2026-12-17 (docs/superpowers/specs/2026-12-17-composite-leave-one-out-design.md): the Composite without one leg
+def _sem_perna(perna: str) -> Arm:
+    def construir(ctx: Contexto) -> Estrategia:
+        valor, crescimento = ctx.componentes
+        return estrategia_por_nota(nota_sem(perna, ctx.mensal.retornos, ctx.mensal.proventos, valor, crescimento),
+                                   ctx.setores)
+    return Arm(CFG_BT, construir=construir)
+
+
+LEG_OF_ARM = {"Composite-sem-baixa-vol": "baixa_vol", "Composite-sem-dividendos": "dividendos",
+              "Composite-sem-momento": "momento", "Composite-sem-valor": "valor",
+              "Composite-sem-crescimento": "crescimento"}
+FAMILIES["pernas"] = ({nome: _sem_perna(perna) for nome, perna in LEG_OF_ARM.items()},
+                      CURVAS_51.parent / "composto-pernas-curvas-2026-12-17.parquet")
+NEW_ROWS = {"setor2": 1, "todos": 1, "teoremas": 3, "qubo46c": 1, "qubo56c": 2, "pernas": 5}
+# DECISOES' running count (384, 387, 392, then run A; 404's pre-registered OPA arm); main's ledger lacks unmerged branches
+RUNNING_N = {"setor2": 201, "todos": 202, "teoremas": 203, "qubo46c": 206, "qubo56c": 207, "pernas": 210}
 # attempt 51's saved curve predates DECISOES 349 and 360: these families anchor on the replay's CAGR instead
 BASELINE_CAGR = {familia: {0: 0.218, 21: 0.203, 42: 0.192} for familia in ("setor2", "todos", "teoremas", "qubo46c", "qubo56c")}
+# DECISOES 405 (parent income and the Bradsaude reorganization) moved the replay to 21.77 / 19.99 / 19.27%
+BASELINE_CAGR["pernas"] = {0: 0.218, 21: 0.200, 42: 0.193}
 # a second anchor: a re-read arm whose CAGR is known on today's code (DECISOES 382)
 SECOND_ANCHOR = {"teoremas": ("Fermiônica", {0: 0.231, 21: 0.203, 42: 0.206})}
 BASELINE_TOL = 0.0015                            # the baseline is quoted to 0.1 point
 
 
-def neutral_score(mensal) -> NotaDoMes:
-    """Attempt 51's three components (``scripts.qubo_universo_avaliar._value_score``) under the neutral fill."""
+def components(mensal) -> tuple[NotaDoMes, NotaDoMes]:
+    """Attempt 51's value and profit-growth components, as ``scripts.qubo_universo_avaliar._value_score`` builds
+    them."""
     avaliar_valor.PASTA_UNIVERSO = FOLDER
     balancos, _ = avaliar_valor.carregar_balancos(PASTA_CVM)
+    return (nota_media_dos_escores(*avaliar_valor.notas(balancos, mensal).values()),
+            nota_de_crescimento(balancos.fundamentos))
+
+
+def neutral_score(mensal) -> NotaDoMes:
+    """Attempt 51's three components (``scripts.qubo_universo_avaliar._value_score``) under the neutral fill."""
     return neutral_composite_score(
-        lambda mes, candidatos: conservadora(mensal.retornos, mensal.proventos, mes, candidatos),
-        nota_media_dos_escores(*avaliar_valor.notas(balancos, mensal).values()),
-        nota_de_crescimento(balancos.fundamentos))
+        lambda mes, candidatos: conservadora(mensal.retornos, mensal.proventos, mes, candidatos), *components(mensal))
 
 
 def recording(estrategia: Estrategia, registro: dict, setores: Mapping[str, str] | None = None) -> Estrategia:
@@ -241,6 +268,7 @@ def main(argv: list[str]) -> int:
     dados = avaliar_robustez.carregar()
     mensal = avaliar_conservadora.carregar_mensal(FOLDER)
     notas = {False: _value_score(mensal, com_crescimento=True)[0], True: neutral_score(mensal)}
+    componentes = components(mensal) if familia == "pernas" else None
     selic = market_data.obter_selic_meta(RUN_DATE)
     cdi = with_retries(lambda: market_data.baixar_cdi_diario(ANOS_DE_CDI, hoje=RUN_DATE))
     publicadas = pd.read_parquet(CURVAS_51)
@@ -276,7 +304,7 @@ def main(argv: list[str]) -> int:
         print(f"\n=== Phase {fase}: {indice[0]:%d/%m/%Y} to {indice[-1]:%d/%m/%Y}; anchor: {ancora} ===", flush=True)
 
         curvas, perfis, registros = {}, {COMPOSITE: profile(do_composite, do_composite, replay)}, {}
-        contexto = Contexto(notas[False], dados.setores, mensal, cdi, selic.valor)
+        contexto = Contexto(notas[False], dados.setores, mensal, cdi, selic.valor, componentes)
         for nome, arm in arms.items():
             registro: dict = {}
             estrategia = (arm.construir(replace(contexto, nota=notas[arm.neutral])) if arm.construir is not None else

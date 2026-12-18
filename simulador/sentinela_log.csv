@@ -912,3 +912,4 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-18T18:20:19,PETR4,varredura,sem_evento,,,,cvm-3881c696614e,,"O único item novo é um comunicado sobre decisão favorável em arbitragem, de teor positivo e sem indício de impacto negativo relevante ao valor da companhia. Nada compromete a tese de longo prazo.",[],782,384.0,100.0,0.00012085,
 2026-12-18T18:20:19,PETR4,juiz:d1.1,,,,0.9237469973898556,cvm-3881c696614e,,p_nova=0.9117,,185,,,3.7e-06,
 2026-12-18T18:20:19,PETR4,juiz:d1-ultra,,,,0.8553419909260975,cvm-3881c696614e,,p_nova=0.9379,,185,,,7.77e-06,
+2026-12-18T19:21:10,,resumo,,,,,,,,,,,,,

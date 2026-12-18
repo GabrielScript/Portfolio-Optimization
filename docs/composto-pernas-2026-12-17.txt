@@ -1,0 +1,127 @@
+DSR N 215 (with these 5 new rows); arms ['Composite-sem-baixa-vol', 'Composite-sem-dividendos', 'Composite-sem-momento', 'Composite-sem-valor', 'Composite-sem-crescimento']; data to 16/10/2026
+
+=== Phase 0: 09/02/2010 to 16/10/2026; anchor: Composite replay CAGR 21.77% (baseline 21.8%) ===
+                                 CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR  beta vs Comp  beta vs BOVA
+Composite-sem-baixa-vol         0.185 0.214   0.458    0.631 -0.520   0.356         -0.031     -1.733      0.117          0.096      2.864 0.927         1.073         0.732
+Composite-sem-dividendos        0.194 0.194   0.524    0.724 -0.443   0.438         -0.018     -1.553      0.072          0.100      3.445 0.952         1.001         0.673
+Composite-sem-momento           0.193 0.189   0.525    0.727 -0.462   0.418         -0.018     -1.600      0.039          0.098      3.640 0.960         0.981         0.673
+Composite-sem-valor             0.180 0.182   0.479    0.659 -0.387   0.465         -0.023     -1.652      0.015          0.086      3.241 0.895         0.920         0.633
+Composite-sem-crescimento       0.180 0.186   0.473    0.653 -0.436   0.413         -0.024     -1.505      0.027          0.087      3.431 0.937         0.933         0.676
+Composite                       0.218 0.187   0.639    0.889 -0.415   0.524            NaN        NaN        NaN          0.118      4.313 0.987           NaN         0.653
+Conservadora (15, pesos iguais) 0.174 0.180   0.455    0.625 -0.407   0.428         -0.023     -1.305      0.022          0.080      3.242 0.890         0.880         0.644
+BOVA11                          0.072 0.234   0.010    0.014 -0.497   0.146         -0.119     -3.766      0.000            NaN        NaN   NaN         1.016           NaN
+Profile (turnover a year; eligible = names with the whole window per decision; shared = names in common with the Composite on its decision dates; extra cost = CAGR lost at 30 bps, approximate):
+                           turnover  refusals  decisions  eligible   held  held min  sectors held  sectors held min  sectors eligible  changed  shared  extra cost at 30 bps
+Composite                     2.986     0.000     66.000   115.409 15.000    15.000         6.970             5.000             9.955    0.000  15.000                 0.006
+Composite-sem-baixa-vol       3.285     0.000     66.000   115.409 15.000    15.000         6.697             5.000             9.955    1.000  10.591                 0.007
+Composite-sem-dividendos      3.259     0.000     66.000   115.409 15.000    15.000         6.955             5.000             9.955    1.000  12.121                 0.007
+Composite-sem-momento         2.964     0.000     66.000   115.409 15.000    15.000         7.000             5.000             9.955    0.985  12.045                 0.006
+Composite-sem-valor           2.885     0.000     66.000   115.409 15.000    15.000         7.182             5.000             9.955    0.924  11.455                 0.006
+Composite-sem-crescimento     2.954     0.000     66.000   115.409 15.000    15.000         6.667             5.000             9.955    0.864  10.303                 0.006
+Calendar years:
+      Composite-sem-baixa-vol  Composite-sem-dividendos  Composite-sem-momento  Composite-sem-valor  Composite-sem-crescimento  Composite  BOVA11   CDI
+2010                    27.1%                     24.3%                  24.3%                23.2%                      23.2%      23.2%    6.8%  8.7%
+2011                     3.0%                      1.0%                   8.2%                 9.8%                       2.6%       2.6%  -18.3% 11.5%
+2012                    24.5%                     26.6%                  23.6%                26.5%                      29.5%      26.3%    6.6%  8.2%
+2013                    -1.7%                     -5.2%                  -2.3%                -2.7%                      -3.8%      -1.3%  -15.8%  7.9%
+2014                     0.6%                     13.2%                  -0.9%                 6.4%                      -1.1%       7.3%   -3.4% 10.6%
+2015                    -5.7%                      4.3%                  -3.8%                 4.3%                      -3.1%       6.4%  -13.2% 13.0%
+2016                    36.3%                     27.8%                  34.7%                19.9%                      32.1%      40.9%   38.2% 13.9%
+2017                    61.6%                     50.8%                  40.5%                42.2%                      37.8%      38.6%   26.8%  9.8%
+2018                    26.0%                     19.8%                  27.2%                15.4%                      16.7%      22.2%   14.6%  6.3%
+2019                    56.1%                     61.8%                  58.5%                38.0%                      53.1%      57.3%   31.5%  5.9%
+2020                    17.3%                     15.7%                   9.8%                18.9%                      14.8%      30.0%    3.1%  2.7%
+2021                     7.7%                     28.8%                  18.3%                22.3%                       7.4%      21.8%  -12.1%  4.3%
+2022                    -1.5%                     -3.9%                   6.2%                10.2%                      23.8%       4.4%    5.1% 12.3%
+2023                    31.7%                     28.3%                  34.8%                27.7%                      29.2%      36.2%   23.1% 13.0%
+2024                     3.4%                      3.8%                   8.0%                 0.7%                      -1.8%       5.8%  -10.1% 10.8%
+2025                    33.7%                     38.4%                  39.3%                30.3%                      40.5%      42.0%   34.7% 14.2%
+2026                     9.0%                      5.5%                   9.8%                12.5%                      13.5%      11.3%   28.0% 11.1%
+(phase 0 done in 622 s)
+
+=== Phase 21: 12/03/2010 to 16/10/2026; anchor: Composite replay CAGR 19.99% (baseline 20.0%) ===
+                                 CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR  beta vs Comp  beta vs BOVA
+Composite-sem-baixa-vol         0.176 0.211   0.426    0.586 -0.493   0.357         -0.022     -1.326      0.197          0.091      2.837 0.914         1.066         0.724
+Composite-sem-dividendos        0.184 0.189   0.486    0.669 -0.402   0.458         -0.011     -1.028      0.123          0.093      3.402 0.937         0.983         0.659
+Composite-sem-momento           0.170 0.190   0.424    0.585 -0.466   0.365         -0.023     -1.994      0.021          0.081      3.005 0.901         0.982         0.673
+Composite-sem-valor             0.174 0.181   0.452    0.625 -0.375   0.463         -0.014     -0.996      0.070          0.083      3.221 0.892         0.915         0.633
+Composite-sem-crescimento       0.165 0.184   0.409    0.563 -0.442   0.374         -0.021     -1.350      0.035          0.076      3.136 0.890         0.921         0.666
+Composite                       0.200 0.186   0.562    0.778 -0.422   0.474            NaN        NaN        NaN          0.106      3.851 0.972           NaN         0.649
+Conservadora (15, pesos iguais) 0.164 0.180   0.406    0.560 -0.416   0.394         -0.020     -1.153      0.043          0.074      3.148 0.869         0.888         0.650
+BOVA11                          0.068 0.234  -0.007   -0.010 -0.497   0.137         -0.109     -3.395      0.001            NaN        NaN   NaN         1.023           NaN
+Profile (turnover a year; eligible = names with the whole window per decision; shared = names in common with the Composite on its decision dates; extra cost = CAGR lost at 30 bps, approximate):
+                           turnover  refusals  decisions  eligible   held  held min  sectors held  sectors held min  sectors eligible  changed  shared  extra cost at 30 bps
+Composite                     3.125     0.000     66.000   116.030 15.000    15.000         7.015             5.000             9.955    0.000  15.000                 0.006
+Composite-sem-baixa-vol       3.281     0.000     66.000   116.030 15.000    15.000         6.606             5.000             9.955    1.000  10.500                 0.007
+Composite-sem-dividendos      3.205     0.000     66.000   116.030 15.000    15.000         6.848             4.000             9.955    0.985  12.121                 0.006
+Composite-sem-momento         3.223     0.000     66.000   116.030 15.000    15.000         7.030             5.000             9.955    1.000  12.152                 0.006
+Composite-sem-valor           2.907     0.000     66.000   116.030 15.000    15.000         7.136             5.000             9.955    0.924  11.258                 0.006
+Composite-sem-crescimento     2.960     0.000     66.000   116.030 15.000    15.000         6.682             5.000             9.955    0.879  10.121                 0.006
+Calendar years:
+      Composite-sem-baixa-vol  Composite-sem-dividendos  Composite-sem-momento  Composite-sem-valor  Composite-sem-crescimento  Composite  BOVA11   CDI
+2010                    21.5%                     19.0%                  18.1%                17.8%                      17.8%      17.8%   -0.6%  7.9%
+2011                     4.0%                      2.2%                  10.7%                10.6%                       6.2%       6.2%  -18.3% 11.5%
+2012                    25.4%                     26.8%                  23.3%                28.1%                      28.4%      24.6%    6.6%  8.2%
+2013                     1.6%                      4.1%                  -0.7%                 5.3%                      -3.8%       6.7%  -15.8%  7.9%
+2014                    -4.0%                      4.4%                  -0.9%                 4.7%                      -2.1%       1.7%   -3.4% 10.6%
+2015                    -6.1%                     -4.6%                  -0.5%                -2.2%                      -0.3%       4.9%  -13.2% 13.0%
+2016                    33.8%                     33.9%                  38.2%                27.5%                      37.1%      36.3%   38.2% 13.9%
+2017                    42.2%                     41.7%                  42.7%                40.5%                      46.6%      50.8%   26.8%  9.8%
+2018                    24.6%                     19.0%                  13.0%                18.9%                      22.8%      23.6%   14.6%  6.3%
+2019                    62.9%                     51.4%                  39.3%                33.3%                      43.7%      50.2%   31.5%  5.9%
+2020                    11.2%                     12.5%                  -8.4%                14.2%                      -3.1%       6.0%    3.1%  2.7%
+2021                    15.3%                     27.0%                  21.4%                26.5%                       6.0%      26.4%  -12.1%  4.3%
+2022                     1.0%                      2.3%                   8.7%                 6.9%                      18.8%      10.1%    5.1% 12.3%
+2023                    26.1%                     29.1%                  32.9%                21.5%                      25.2%      32.3%   23.1% 13.0%
+2024                     7.7%                      7.9%                  10.2%                 6.2%                      -5.4%       9.0%  -10.1% 10.8%
+2025                    34.9%                     21.8%                  27.6%                25.7%                      35.1%      23.9%   34.7% 14.2%
+2026                     6.9%                     16.3%                  17.7%                 7.3%                      16.8%      10.3%   28.0% 11.1%
+(phase 21 done in 1202 s)
+
+=== Phase 42: 13/04/2010 to 16/10/2026; anchor: Composite replay CAGR 19.27% (baseline 19.3%) ===
+                                 CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR  beta vs Comp  beta vs BOVA
+Composite-sem-baixa-vol         0.196 0.215   0.499    0.686 -0.521   0.376          0.002      0.122      0.659          0.109      3.265 0.969         1.051         0.739
+Composite-sem-dividendos        0.186 0.192   0.491    0.678 -0.427   0.436         -0.002     -0.173      0.328          0.096      3.385 0.943         0.965         0.664
+Composite-sem-momento           0.174 0.194   0.433    0.603 -0.451   0.385         -0.013     -1.134      0.100          0.086      3.140 0.916         0.971         0.682
+Composite-sem-valor             0.178 0.184   0.465    0.646 -0.366   0.485         -0.005     -0.316      0.179          0.087      3.335 0.916         0.902         0.643
+Composite-sem-crescimento       0.163 0.188   0.394    0.546 -0.430   0.380         -0.018     -1.152      0.053          0.076      3.013 0.889         0.920         0.680
+Composite                       0.193 0.193   0.519    0.722 -0.428   0.450            NaN        NaN        NaN          0.102      3.619 0.964           NaN         0.671
+Conservadora (15, pesos iguais) 0.169 0.182   0.426    0.590 -0.395   0.428         -0.010     -0.570      0.114          0.079      3.244 0.901         0.875         0.656
+BOVA11                          0.067 0.234  -0.011   -0.015 -0.497   0.135         -0.102     -3.178      0.001            NaN        NaN   NaN         0.994           NaN
+Profile (turnover a year; eligible = names with the whole window per decision; shared = names in common with the Composite on its decision dates; extra cost = CAGR lost at 30 bps, approximate):
+                           turnover  refusals  decisions  eligible   held  held min  sectors held  sectors held min  sectors eligible  changed  shared  extra cost at 30 bps
+Composite                     3.193     0.000     66.000   116.712 15.000    15.000         6.818             4.000             9.970    0.000  15.000                 0.006
+Composite-sem-baixa-vol       3.296     0.000     66.000   116.712 15.000    15.000         6.667             5.000             9.970    1.000  10.545                 0.007
+Composite-sem-dividendos      3.207     0.000     66.000   116.712 15.000    15.000         6.833             5.000             9.970    0.985  12.136                 0.006
+Composite-sem-momento         3.173     0.000     66.000   116.712 15.000    15.000         7.000             5.000             9.970    0.985  12.061                 0.006
+Composite-sem-valor           3.089     0.000     66.000   116.712 15.000    15.000         7.136             5.000             9.970    0.939  11.530                 0.006
+Composite-sem-crescimento     3.057     0.000     66.000   116.712 15.000    15.000         6.712             5.000             9.970    0.879  10.227                 0.006
+Calendar years:
+      Composite-sem-baixa-vol  Composite-sem-dividendos  Composite-sem-momento  Composite-sem-valor  Composite-sem-crescimento  Composite  BOVA11   CDI
+2010                    24.7%                     23.3%                  18.4%                19.4%                      19.4%      19.4%   -2.5%  7.2%
+2011                     2.6%                     -0.8%                   7.9%                 7.2%                       3.3%       3.3%  -18.3% 11.5%
+2012                    25.6%                     34.6%                  21.8%                23.7%                      23.4%      25.6%    6.6%  8.2%
+2013                     2.9%                     -1.6%                   1.9%                -0.1%                      -5.2%      -0.7%  -15.8%  7.9%
+2014                     1.1%                      9.6%                  -0.2%                 8.2%                      -3.1%       4.6%   -3.4% 10.6%
+2015                    -1.2%                     -3.7%                  -2.0%                -7.5%                       1.3%      -1.3%  -13.2% 13.0%
+2016                    28.2%                     20.0%                  25.4%                18.6%                      32.1%      27.1%   38.2% 13.9%
+2017                    66.7%                     46.2%                  39.0%                48.0%                      49.4%      45.6%   26.8%  9.8%
+2018                    18.8%                     14.5%                  15.8%                19.0%                      15.9%      13.1%   14.6%  6.3%
+2019                    62.8%                     72.1%                  42.0%                42.2%                      51.5%      51.7%   31.5%  5.9%
+2020                    11.8%                     11.7%                   9.0%                13.8%                       3.3%      19.0%    3.1%  2.7%
+2021                    17.4%                     24.3%                  16.6%                31.1%                       5.6%      29.7%  -12.1%  4.3%
+2022                    -7.6%                      2.8%                   7.7%                 8.5%                      15.3%      10.4%    5.1% 12.3%
+2023                    29.9%                     23.6%                  35.1%                21.9%                      23.8%      31.2%   23.1% 13.0%
+2024                     9.6%                      4.1%                   6.2%                 2.8%                      -6.1%       5.7%  -10.1% 10.8%
+2025                    38.8%                     33.4%                  35.2%                30.8%                      37.1%      33.4%   34.7% 14.2%
+2026                    12.2%                     11.0%                  14.1%                14.4%                      19.2%      10.5%   28.0% 11.1%
+(phase 42 done in 1703 s)
+
+Curves saved: composto-pernas-curvas-2026-12-17.parquet
+
+Gate per arm (P[> Composite] >= 0.95 and DSR >= 0.95 in every phase):
+  Composite-sem-baixa-vol: [(0.117, 0.927), (0.197, 0.914), (0.659, 0.969)] -> fails
+  Composite-sem-dividendos: [(0.072, 0.952), (0.123, 0.937), (0.328, 0.943)] -> fails
+  Composite-sem-momento: [(0.039, 0.96), (0.021, 0.901), (0.1, 0.916)] -> fails
+  Composite-sem-valor: [(0.015, 0.895), (0.07, 0.892), (0.179, 0.916)] -> fails
+  Composite-sem-crescimento: [(0.027, 0.937), (0.035, 0.89), (0.053, 0.889)] -> fails

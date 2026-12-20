@@ -4,13 +4,16 @@ mista.py - The 12/3 ghost (the user, 2026-11-07; DECISOES 298-299): at each Comp
 eligible US set (``ativos_eua``), 1/15 each. The arm that led the 2021-2026 reading of DECISOES 298 without passing its
 gate: followed forward, net of the BDR tax (the simulator's ``TRIBUTADOS_15``), not a decision.
 
+Since 2026-12-20 (the user; ``docs/superpowers/specs/2026-12-20-12-3-price-cap-design.md``) every asset, stock or BDR,
+must cost at most ``TETO_DE_PRECO`` at the decision, by its raw close. The 27/10 record was decided before that rule.
+
 Its record (``simulador/mista_12_3.csv``) has the Top-5's columns and dating (``core.top5``): ``base`` is the Composite
 record and ``data`` the session it trades at, the first session after the registration day on.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
@@ -27,6 +30,7 @@ CARTEIRA = "12/3"
 NOMES_BR = 12
 NOMES_EUA = 3
 NOMES = NOMES_BR + NOMES_EUA
+TETO_DE_PRECO = 200.0                     # R$ a share at the decision, in both sleeves (the user, 2026-12-20)
 INICIO = pd.Timestamp("2026-11-09")       # registered on Saturday 07/11: the next session's close is the first trade
 GOLD = Path("D:/b3-datalake/gold/equity_adjusted.parquet")
 DIAS_DE_HISTORIA = 800                    # calendar days read for the US names: 12 months of volume and 252 sessions
@@ -39,8 +43,33 @@ def limites_br() -> Limites:
                    peso_maximo_emissor=LIMITES.peso_maximo_emissor * escala)
 
 
-def estrategia_br(nota: NotaDoMes, setores: Mapping[str, str]) -> Estrategia:
-    return estrategia_por_nota(nota, setores, nomes=NOMES_BR, limites=limites_br())
+def dentro_do_teto(fechamentos: pd.DataFrame, data: pd.Timestamp, teto: float = TETO_DE_PRECO) -> set[str]:
+    """The assets whose last raw close up to ``data`` is at most ``teto``; one without a close is out. Raw, never
+    adjusted: a price adjusted for later splits would not be the one paid on ``data``."""
+    ultimos = fechamentos.loc[:data].ffill().iloc[-1]
+    return set(ultimos.index[ultimos <= teto])
+
+
+def estrategia_br(nota: NotaDoMes, setores: Mapping[str, str], fechamentos: pd.DataFrame) -> Estrategia:
+    """The Composite's rule with ``NOMES_BR`` names within the price cap at the decision (the training window's last
+    session). ``nota`` still ranks every eligible name: a name above the cap is skipped, the other scores stay."""
+    def _estrategia(treino: pd.DataFrame) -> pd.Series:
+        baratos = dentro_do_teto(fechamentos, treino.index[-1])
+
+        def nota_no_teto(mes: pd.Timestamp, candidatos: Sequence[str]) -> pd.Series:
+            notas = nota(mes, candidatos)
+            return notas[notas.index.isin(baratos)]
+
+        return estrategia_por_nota(nota_no_teto, setores, nomes=NOMES_BR, limites=limites_br())(treino)
+    return _estrategia
+
+
+def escolher_eua_no_teto(precos: pd.DataFrame, volume: pd.DataFrame, fechamentos: pd.DataFrame,
+                         data: pd.Timestamp) -> list[str]:
+    """The ``NOMES_EUA`` eligible US names of highest 12-1 momentum among those within the price cap at ``data``."""
+    baratos = dentro_do_teto(fechamentos, data)
+    nomes = [papel for papel in precos.columns if papel in baratos]
+    return escolher_eua(precos[nomes], volume[nomes], data, NOMES_EUA)
 
 
 def combinar(pesos_br: pd.Series, eua: Sequence[str]) -> pd.Series:
@@ -50,26 +79,29 @@ def combinar(pesos_br: pd.Series, eua: Sequence[str]) -> pd.Series:
     return pd.concat([br / br.sum() * (1.0 - parte_eua), pd.Series(1.0 / NOMES, index=list(eua))])
 
 
-def _eua_no_lago(data: pd.Timestamp) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _do_lago(papeis: Collection[str], data: pd.Timestamp, campos: Sequence[str]) -> list[pd.DataFrame]:
+    """Each of ``campos`` (dates x securities) from the lake's gold table, ``DIAS_DE_HISTORIA`` up to ``data``."""
     import pyarrow.parquet as pq
-
-    from ativos_eua import ATIVOS_EUA
-    tabela = pq.read_table(GOLD, columns=["date", "security", "tr_close", "volume_brl"],
-                           filters=[("security", "in", [ativo["ticker"] for ativo in ATIVOS_EUA]),
+    tabela = pq.read_table(GOLD, columns=["date", "security", *campos],
+                           filters=[("security", "in", list(papeis)),
                                     ("date", ">=", (data - timedelta(days=DIAS_DE_HISTORIA)).date()),
                                     ("date", "<=", data.date())]).to_pandas()
     tabela["date"] = pd.to_datetime(tabela["date"])
-    precos = tabela.pivot(index="date", columns="security", values="tr_close").sort_index()
-    return precos, tabela.pivot(index="date", columns="security", values="volume_brl").reindex(precos.index)
+    return [tabela.pivot(index="date", columns="security", values=campo).sort_index() for campo in campos]
 
 
 def pesos_do_dia(data: pd.Timestamp) -> pd.Series:
     """The 12/3 decided on the close of ``data``: the BR sleeve from the lake's exports with the Composite's own score
-    and training window (``scripts.paper_v3``), the US picks from the lake's gold table up to ``data``."""
+    and training window (``scripts.paper_v3``), the US picks and the raw closes of the price cap from the lake's gold
+    table up to ``data``."""
+    from ativos_eua import ATIVOS_EUA
     from scripts.paper_v2 import treino_do_dia
     from scripts.paper_v3 import ler_dados_do_composto, nota_do_composto
     dados = ler_dados_do_composto()
     nota = nota_do_composto(dados.lago.retornos_mensais, dados.lago.proventos, dados.balancos)
-    br = estrategia_br(nota, dados.lago.setores)(treino_do_dia(dados.lago, data))
-    precos, volume = _eua_no_lago(data)
-    return combinar(br, escolher_eua(precos, volume, data, NOMES_EUA))
+    treino = treino_do_dia(dados.lago, data)
+    [fechamentos_br] = _do_lago(treino.columns, data, ["close"])
+    br = estrategia_br(nota, dados.lago.setores, fechamentos_br)(treino)
+    precos, volume, fechamentos = _do_lago([ativo["ticker"] for ativo in ATIVOS_EUA], data,
+                                           ["tr_close", "volume_brl", "close"])
+    return combinar(br, escolher_eua_no_teto(precos, volume, fechamentos, data))

@@ -22,12 +22,18 @@ def _treino() -> pd.DataFrame:
                         index=datas)
 
 
+def _fechamentos(**caros: float) -> pd.DataFrame:
+    """Raw closes of R$ 50 on the training sessions, except ``caros``."""
+    return pd.DataFrame({ticker: caros.get(ticker.removesuffix(".SA"), 50.0) for ticker in NOTAS.index},
+                        index=_treino().index)
+
+
 def test_the_br_sleeve_is_the_composite_with_12_names_under_the_whole_portfolios_caps():
     # 4 banks in 12 names are 33% of the sleeve but 4/15 = 26.7% of the whole (DECISOES 298's addendum)
     assert (mista.NOMES_BR, mista.NOMES_EUA) == (12, 3)
     assert mista.limites_br().teto_setor == pytest.approx(LIMITES.teto_setor * 15 / 12)
     nota = lambda mes, candidatos: NOTAS.reindex(candidatos)       # noqa: E731
-    pesos = mista.estrategia_br(nota, SETORES)(_treino())
+    pesos = mista.estrategia_br(nota, SETORES, _fechamentos())(_treino())
     esperado = estrategia_por_nota(nota, SETORES, nomes=12, limites=mista.limites_br())(_treino())
     pd.testing.assert_series_equal(pesos, esperado)
     assert (pesos > 0).sum() == 12 and sum(pesos[[f"{letra}.SA" for letra in "ABCD"]] > 0) == 4
@@ -61,3 +67,41 @@ def test_the_email_says_what_the_12_3_is():
     assert set(simulador.CARTEIRAS) <= set(alerta_email.CARTEIRAS)          # every account has a name in the email
     nome, descricao = alerta_email.CARTEIRAS["12/3"]
     assert "BDR" in descricao and "Imposto de Renda" in descricao
+
+
+def test_the_price_cap_is_200_reais_on_the_last_raw_close_up_to_the_decision():
+    assert mista.TETO_DE_PRECO == 200.0
+    dias = pd.to_datetime(["2026-10-26", "2026-10-27", "2026-10-28"])
+    fechamentos = pd.DataFrame({"NO_TETO": [300.0, 200.0, 300.0], "ACIMA": [100.0, 200.01, 100.0],
+                                "SEM_NEGOCIO_NO_DIA": [150.0, None, 900.0], "SEM_PRECO": [None, None, 10.0]}, index=dias)
+    assert mista.dentro_do_teto(fechamentos, dias[1]) == {"NO_TETO", "SEM_NEGOCIO_NO_DIA"}
+
+
+def test_a_stock_above_the_cap_gives_its_slot_to_the_next_score_and_the_scores_do_not_change():
+    vistos = []
+
+    def nota(_mes, candidatos):
+        vistos.append(set(candidatos))
+        return NOTAS.reindex(candidatos)
+
+    livre = mista.estrategia_br(nota, SETORES, _fechamentos())(_treino())
+    com_teto = mista.estrategia_br(nota, SETORES, _fechamentos(E=250.0))(_treino())
+    assert "E.SA" in livre.index and "E.SA" not in com_teto.index
+    assert len(com_teto) == 12 and set(com_teto.index) - set(livre.index) == {"M.SA"}
+    assert vistos == [set(NOTAS.index)] * 2         # the score still ranks every eligible name
+
+
+def test_the_us_names_are_the_highest_momentum_within_the_cap():
+    dias = pd.bdate_range("2025-06-02", "2026-10-27")
+    passo = pd.Series(range(len(dias)), index=dias, dtype=float)
+    precos = pd.DataFrame({nome: 1.0 + forca * passo for nome, forca in
+                           {"CARO": 0.05, "A": 0.04, "B": 0.03, "C": 0.02, "D": 0.01}.items()})
+    volume = pd.DataFrame(5e6, index=dias, columns=precos.columns)
+    fechamentos = pd.DataFrame(50.0, index=dias, columns=precos.columns).assign(CARO=830.0)
+    assert mista.escolher_eua_no_teto(precos, volume, fechamentos, dias[-1]) == ["A", "B", "C"]
+    assert mista.escolher_eua_no_teto(precos, volume, fechamentos.assign(CARO=200.0), dias[-1]) == ["CARO", "A", "B"]
+
+
+def test_the_email_states_the_cap():
+    from core import alerta_email
+    assert "R$ 200" in alerta_email.CARTEIRAS["12/3"][1]

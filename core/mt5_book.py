@@ -7,6 +7,7 @@ target in whole shares, the orders that take it there, the guardrails that refus
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
@@ -25,6 +26,9 @@ BAND = 0.005                    # limit band around the last price; 0.5% since 2
 TICK = 0.01
 SERVER = "XPMT5-DEMO"
 MAX_QUOTE_AGE = pd.Timedelta(minutes=5)
+THIN_GAP = 0.03                 # how far from the last price a thin name's reference may go to meet the other side
+_BDR = re.compile(r"[A-Z0-9]{4}3[1-9]")     # A1MD34, BIHA39: never a stock, whose class is one digit (PETR3)
+ETFS_UNITARIOS = frozenset({"BITH11"})      # ETFs the books hold; other names ending in 11 are units, with an F symbol
 SMALL_BOOK, FEE_PER_ORDER = 1_000.0, 4.90   # the user's real size and XP's per-order fee (to be confirmed)
 
 
@@ -43,6 +47,21 @@ def target_shares(weights: pd.Series, quotes: pd.Series, book_value: float) -> p
                           quantidade_minima=1)
     plano = plano_de_compra(weights, quotes.reindex(weights.index), regras)
     return plano.itens["quantidade"].astype(int)
+
+
+def unit_lots(names: Iterable[str]) -> set[str]:
+    """The names traded from one share on their own symbol, with no fractional one on XP's demo (read 2026-12-20): BDRs
+    and the Bitcoin ETF. They are also the thin ones: their quote can stay still for hours in an open session."""
+    return {n for n in names if _BDR.fullmatch(n) or n in ETFS_UNITARIOS}
+
+
+def reference_price(side: Side, last: float, bid: float, ask: float, gap: float = THIN_GAP) -> float:
+    """The price a thin name's order is sized and limited from: the seller's for a buy, the buyer's for a sell, at most
+    ``gap`` away from the last trade. S1TX34 on 18/12 quoted 61.90 / 63.10 with the last at 61.91: a limit 0.5% over
+    the last trade would not have met the seller."""
+    if side == "buy":
+        return min(max(last, ask), last * (1 + gap))
+    return max(min(last, bid), last * (1 - gap)) if bid > 0 else last
 
 
 def _split(name: str, side: Side, volume: int, unit_lot: Collection[str] = ()) -> list[Order]:

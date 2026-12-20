@@ -74,8 +74,10 @@ ARQUIVO_OPCOES = Path("simulador/opcoes.csv")            # the fictitious option
 ARQUIVO_MARCAS_OPCOES = Path("simulador/opcoes_marcas.csv")   # its options' daily unit values
 ARQUIVOS_OPCOES = (ARQUIVO_OPCOES, ARQUIVO_MARCAS_OPCOES)
 ARQUIVOS_DEEP = (Path("simulador/opcoes_deep.csv"), Path("simulador/opcoes_deep_marcas.csv"))   # the deep OTM account
-# the MT5 demo book's published files (spec 2026-11-17-conta-mt5-no-app-design.md); the rest of paper-mt5/ is ignored
-ARQUIVOS_MT5 = (Path("paper-mt5/patrimonio.csv"), Path("paper-mt5/fills.csv"))
+# the MT5 demo books' published files (spec 2026-11-17-conta-mt5-no-app-design.md; 12-3/: the 12/3's book, 2026-12-20);
+# the rest of paper-mt5/ is ignored
+ARQUIVOS_MT5 = (Path("paper-mt5/patrimonio.csv"), Path("paper-mt5/fills.csv"),
+                Path("paper-mt5/12-3/patrimonio.csv"), Path("paper-mt5/12-3/fills.csv"))
 ARQUIVO_CADEIA = Path("data/b3lake/option_chain_recent.parquet")   # the lake's recent option chains (outside git)
 PASTA_DEEPSEEK = Path("deepseek")                         # the DeepSeek portfolio's record and opinions (DECISOES 240)
 ARQUIVO_DEEPSEEK = PASTA_DEEPSEEK / "carteira.csv"

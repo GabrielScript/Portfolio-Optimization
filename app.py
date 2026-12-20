@@ -29,6 +29,7 @@ from assets import BENCHMARK_ACOES, get_all_tickers, get_ticker_info  # noqa: E4
 from ativos_eua import get_ticker_info_eua  # noqa: E402
 from ativos_tela import info_curada, info_da_tela  # noqa: E402
 from core import precos_do_app  # noqa: E402
+from core.conta_mt5 import INICIAL_12_3  # noqa: E402
 from core.simulador import CAPITAL_ACOES, Painel  # noqa: E402
 from ui import alepha, aparencia, bolsa, cotacoes, destaques, painel, servicos  # noqa: E402
 from ui import conta_mt5 as ui_conta_mt5  # noqa: E402
@@ -91,7 +92,11 @@ def main() -> None:
     with aparencia.painel("simulador"):
         ui_simulador.secao(simulado)
     with aparencia.painel("mt5"):       # the MT5 demo book next to the simulator (the user, 2026-11-17)
-        ui_conta_mt5.secao(servicos.carregar_conta_mt5(servicos.assinatura_mt5()), conta)
+        livro = servicos.carregar_conta_mt5(servicos.assinatura_mt5())
+        ui_conta_mt5.secao(livro, conta)
+        pasta = servicos.PASTA_MT5_12_3         # the 12/3 in the same demo account (the user, 2026-12-20)
+        ui_conta_mt5.secao_12_3(servicos.carregar_conta_mt5(servicos.assinatura_mt5(pasta), pasta, INICIAL_12_3),
+                                None if livro is None else livro.curva)
     if MOSTRAR_ACOES_EUA:
         with aparencia.painel("eua"):
             ui_eua.secao(servicos.carregar_eua())

@@ -127,3 +127,18 @@ def test_the_80_20_target_holds_20_percent_in_the_etf_under_the_name_cap() -> No
     pesos = pd.Series({"AAAA3": 0.4, "BBBB3": 0.4, "BITH11": 0.2})
     alvo = mb.target_shares(pesos, pd.Series({"AAAA3": 10.0, "BBBB3": 20.0, "BITH11": 90.0}), 100_000.0)
     assert 0.19 < alvo["BITH11"] * 90.0 / 100_000.0 <= 0.20
+
+
+def test_bdrs_and_the_bitcoin_etf_have_no_fractional_symbol() -> None:
+    """Read on XP's demo on 2026-12-20: A1MD34, BIHA39 and BITH11 trade from 1 share on their own symbol; a B3 unit
+    (TAEE11) and the stocks have the F symbol."""
+    nomes = ["PETR4", "SAUD3", "TAEE11", "A1MD34", "BIHA39", "BITH11"]
+    assert mb.unit_lots(nomes) == {"A1MD34", "BIHA39", "BITH11"}
+
+
+def test_a_thin_names_reference_is_the_other_sides_price_within_a_cap() -> None:
+    assert mb.reference_price("buy", last=61.91, bid=61.90, ask=63.10) == 63.10
+    assert mb.reference_price("sell", last=61.91, bid=61.00, ask=63.10) == 61.00
+    assert mb.reference_price("buy", last=100.0, bid=99.0, ask=99.5) == 100.0          # never under the last price
+    assert mb.reference_price("sell", last=127.27, bid=94.95, ask=127.54) == pytest.approx(127.27 * 0.97)
+    assert mb.reference_price("buy", last=100.0, bid=0.0, ask=0.0) == 100.0

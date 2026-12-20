@@ -116,12 +116,22 @@ def _bloco(titulo: str, l: Linha) -> str:
                       f"  Desde {l.inicio:%d/%m/%Y}: {_pct(l.desde_inicio)}"])
 
 
+@dataclass(frozen=True)
+class LivroExtra:
+    """A second MT5 book in the email: its line, or why there is none."""
+    linha: Linha | None
+    sem_leitura: str
+    inicial: float
+
+
 def mensagem(dia: pd.Timestamp, simulador: Linha, bova_dia: float, livro: Linha | None, notas: Sequence[str],
-             sem_livro: str = "", inicial_sim: float = 10_000.0) -> tuple[str, str]:
-    """Subject and body of the 20:00 email."""
+             sem_livro: str = "", inicial_sim: float = 10_000.0, mista: LivroExtra | None = None) -> tuple[str, str]:
+    """Subject and body of the daily email; ``mista``: the 12/3's MT5 book, None before its first buy."""
     assunto = f"Aleph Quant {dia:%d/%m/%Y}: Composite {_reais(simulador.patrimonio)} ({_pct(simulador.dia)})"
     if livro is not None:
         assunto += f", MT5 {_reais(livro.patrimonio)} ({_pct(livro.dia)})"
+    if mista is not None and mista.linha is not None:
+        assunto += f", 12/3 no MT5 {_reais(mista.linha.patrimonio)} ({_pct(mista.linha.dia)})"
     blocos = [f"Resultado do dia {dia:%d/%m/%Y}, depois do fechamento da B3.",
               _bloco(f"Simulador (Composite, conta fictícia de {_reais(inicial_sim)} desde {simulador.inicio:%d/%m/%Y})",
                      simulador)
@@ -132,6 +142,11 @@ def mensagem(dia: pd.Timestamp, simulador: Linha, bova_dia: float, livro: Linha 
         blocos.append(_bloco("MetaTrader 5 (conta demo da XP, Composite, R$ 100.000,00 de início)", livro))
     else:
         blocos.append(f"MetaTrader 5: sem leitura ({sem_livro}).")
+    if mista is not None and mista.linha is not None:
+        blocos.append(_bloco(f"MetaTrader 5 (mesma conta demo, 12/3, 1% em Bitcoin, {_reais(mista.inicial)} de início)",
+                             mista.linha))
+    elif mista is not None:
+        blocos.append(f"MetaTrader 5, 12/3: sem leitura ({mista.sem_leitura}).")
     if notas:
         blocos.append("Observações:\n" + "\n".join(f"  {nota}" for nota in notas))
     blocos.append("Nenhum dinheiro real foi movimentado. Isto não é recomendação de investimento.")

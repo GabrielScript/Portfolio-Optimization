@@ -8,12 +8,13 @@ from types import SimpleNamespace as NS
 import pandas as pd
 import pytest
 
-from core.mt5_corretora import MAGIC
+from core.mt5_corretora import MAGIC, MAGIC_12_3
 from scripts import mt5_executor as ex
 
 DIA = datetime(2026, 11, 13)
 NA_CHAMADA = DIA.replace(hour=17, minute=56)
 PRECOS = {"AAAA3": 10.0, "BBBB3": 20.0, "CCCC3": 5.0, "DDDD3": 8.0, "EEEE3": 40.0}
+SEM_FRACIONARIO = {"US1A34": 60.0, "BITH11": 58.0}
 
 
 class Terminal:
@@ -44,7 +45,7 @@ class Terminal:
 
     def symbol_info_tick(self, symbol):
         nome = symbol.removesuffix("F")
-        preco = 0.0 if nome == self.zero else PRECOS[nome]
+        preco = 0.0 if nome == self.zero else {**PRECOS, **SEM_FRACIONARIO}[nome]
         return NS(bid=preco, ask=preco, last=preco, time=int(pd.Timestamp(self.agora).timestamp()))
 
     def positions_get(self):
@@ -260,3 +261,122 @@ def test_a_resend_on_a_negative_cash_sells_what_it_needs_instead_of_being_refuse
     assert {n: detidas.get(n, 0) + enviado[n] for n in PRECOS} == ultimo.reindex(list(PRECOS), fill_value=0).to_dict()
     depois = NA_CHAMADA.replace(day=17)
     assert rodar(pastas, Terminal(depois, positions=cheio, deals=deals), agora=depois).desfecho == "nada"
+
+
+# ---------------------------------------------------------------- two books in one netting account (2026-12-20)
+PESOS_12_3 = {"AAAA3": 0.2, "CCCC3": 0.2, "DDDD3": 0.2, "EEEE3": 0.2, "US1A34": 0.19, "BITH11": 0.01}
+
+
+def _deal(simbolo: str, volume: int, magic: int, tipo: int = 0):
+    return NS(symbol=simbolo, type=tipo, volume=float(volume), price=PRECOS[simbolo.removesuffix("F")], commission=0.0,
+              time=int(pd.Timestamp(DIA).timestamp()), order=1, magic=magic)
+
+
+def _posicao(simbolo: str, volume: int, magic: int = MAGIC):
+    return NS(symbol=simbolo, volume=float(volume), type=0, magic=magic)
+
+
+@pytest.fixture
+def mista(tmp_path):
+    registro = tmp_path / "mista.csv"
+    pd.DataFrame([("2026-11-13", nome, peso) for nome, peso in PESOS_12_3.items()],
+                 columns=["data", "ticker", "peso"]).to_csv(registro, index=False)
+    return ex.Pastas(registro, tmp_path / "paper-mt5" / "12-3", tmp_path / "runs.csv", "12/3", MAGIC_12_3, 50_000.0)
+
+
+def _ordens_de(terminal) -> dict[str, float]:
+    sinal = {Terminal.ORDER_TYPE_BUY_LIMIT: 1, Terminal.ORDER_TYPE_SELL_LIMIT: -1}
+    soma: dict[str, float] = {}
+    for p in terminal.sent:
+        nome = p["symbol"].removesuffix("F")
+        soma[nome] = soma.get(nome, 0) + sinal[p["type"]] * p["volume"]
+    return soma
+
+
+def test_the_second_book_buys_its_own_shares_with_its_own_money_and_mark(mista) -> None:
+    """The account nets positions: the Composite's 1,000 AAAA3 are in the same position, but are not the 12/3's."""
+    terminal = Terminal(NA_CHAMADA, positions=[_posicao("AAAA3", 1000)], deals=[_deal("AAAA3", 1000, MAGIC)])
+    r = rodar(mista, terminal)
+    assert r.desfecho == "enviado" and {p["magic"] for p in terminal.sent} == {MAGIC_12_3}
+    comprado = _ordens_de(terminal)
+    assert comprado["AAAA3"] == pytest.approx(10_000 / 10.0, rel=0.02)
+    assert 48_500 < sum(_limite(p) for p in terminal.sent) <= 50_000
+
+
+def test_each_book_sells_only_what_it_bought(pastas, mista) -> None:
+    """BBBB3 leaves the 12/3's record while the Composite holds it too: only the 12/3's 30 shares are sold."""
+    deals = [_deal("BBBB3", 100, MAGIC), _deal("BBBB3F", 30, MAGIC_12_3)]
+    terminal = Terminal(NA_CHAMADA, positions=[_posicao("BBBB3", 100), _posicao("BBBB3F", 30)], deals=deals)
+    assert rodar(mista, terminal).desfecho == "enviado"
+    assert _ordens_de(terminal)["BBBB3"] == -30
+    terminal = Terminal(NA_CHAMADA, positions=[_posicao("BBBB3", 130)], deals=deals)    # one position, either mark
+    rodar(pastas, terminal)
+    alvo = pd.read_csv(pastas.livro / "alvos.csv").set_index("nome")["acoes"]
+    assert _ordens_de(terminal)["BBBB3"] == alvo["BBBB3"] - 100
+
+
+def test_positions_the_two_books_do_not_add_up_to_refuse_both(pastas, mista) -> None:
+    deals = [_deal("BBBB3", 100, MAGIC), _deal("BBBB3F", 30, MAGIC_12_3)]
+    for livro in (pastas, mista):
+        terminal = Terminal(NA_CHAMADA, positions=[_posicao("BBBB3", 129)], deals=deals)
+        r = rodar(livro, terminal)
+        assert r.desfecho == "recusado" and "BBBB3" in r.nota and terminal.sent == []
+
+
+def test_a_record_is_not_traded_before_its_session(mista) -> None:
+    """The 12/3's record is dated the session it trades at: written on the 20th for the 21st."""
+    vespera = NA_CHAMADA.replace(day=12)
+    terminal = Terminal(vespera)
+    assert rodar(mista, terminal, agora=vespera).desfecho == "nada" and terminal.sent == []
+    assert not (mista.livro / "alvos.csv").exists()
+
+
+class BDRParada(Terminal):
+    """A thin BDR: its quote did not change for hours (S1TX34 on 18/12: bid 61.90, ask 63.10, last 61.91)."""
+
+    def __init__(self, agora, horas: float) -> None:
+        super().__init__(agora)
+        self.horas = horas
+
+    def symbol_info_tick(self, symbol):
+        if symbol != "US1A34":
+            return super().symbol_info_tick(symbol)
+        return NS(bid=59.9, ask=61.0, last=60.0, time=int(pd.Timestamp(self.agora).timestamp() - self.horas * 3600))
+
+
+def test_a_thin_bdr_is_bought_whole_at_the_sellers_price_on_a_quote_of_the_same_session(mista) -> None:
+    terminal = BDRParada(NA_CHAMADA, horas=3)
+    rodar(mista, terminal)
+    bdr = [p for p in terminal.sent if p["symbol"].startswith("US1A34")]
+    assert [p["symbol"] for p in bdr] == ["US1A34"] and bdr[0]["volume"] > 100        # no fractional symbol, one order
+    assert bdr[0]["price"] == pytest.approx(61.0 * 1.005, abs=0.011)
+    assert {p["symbol"] for p in terminal.sent if p["symbol"].startswith("BITH")} == {"BITH11"}
+
+
+def test_a_bdr_quote_of_another_session_is_still_refused(mista) -> None:
+    terminal = BDRParada(NA_CHAMADA, horas=24)
+    rodar(mista, terminal)
+    assert not [p for p in terminal.sent if p["symbol"] == "US1A34"]
+
+
+def test_the_general_stop_file_stops_the_second_book_too(mista) -> None:
+    mista.livro.mkdir(parents=True)
+    (mista.livro.parent / "PARAR").touch()
+    terminal = Terminal(NA_CHAMADA)
+    assert rodar(mista, terminal).desfecho == "parado" and terminal.sent == []
+
+
+def test_one_books_failure_does_not_stop_the_other_and_is_still_raised(pastas, mista) -> None:
+    quebrado = ex.Pastas(pastas.registro.with_name("nao-existe.csv"), pastas.livro, pastas.runs)
+    terminal = Terminal(NA_CHAMADA)
+    with pytest.raises(FileNotFoundError):
+        ex.rodar_livros(terminal, (quebrado, mista), lambda: NA_CHAMADA, [].append)
+    assert terminal.sent and {p["magic"] for p in terminal.sent} == {MAGIC_12_3}
+    linhas = pd.read_csv(pastas.runs)
+    assert linhas["desfecho"].tolist() == ["enviado"] and linhas["nota"].iloc[0].startswith("12/3: ")
+
+
+def test_the_second_book_starts_at_the_composites_value_of_the_18th() -> None:
+    assert ex.LIVRO_12_3.inicial == 95_336.53 and ex.LIVRO_12_3.magic != ex.PASTAS.magic
+    assert ex.LIVRO_12_3.livro == ex.PASTAS.livro / "12-3"
+    assert ex.LIVRO_12_3.registro.name == "mista_12_3_bitcoin.csv"

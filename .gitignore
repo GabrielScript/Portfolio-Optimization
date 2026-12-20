@@ -162,3 +162,7 @@ drl/saidas/*.csv
 paper-mt5/*
 !paper-mt5/patrimonio.csv
 !paper-mt5/fills.csv
+!paper-mt5/12-3/
+paper-mt5/12-3/*
+!paper-mt5/12-3/patrimonio.csv
+!paper-mt5/12-3/fills.csv

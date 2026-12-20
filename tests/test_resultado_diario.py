@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace as NS
+
 import pandas as pd
 import pytest
 
 from core import resultado_diario as rd
+from core.mt5_corretora import MAGIC, MAGIC_12_3
 
 ONTEM, HOJE = pd.Timestamp("2026-11-12"), pd.Timestamp("2026-11-13")
 
@@ -240,3 +243,36 @@ def test_when_the_book_cannot_be_read_the_run_line_says_why(monkeypatch, tmp_pat
     assert resultado.desfecho == "enviado" and "MT5" not in resultado.assunto
     assert "IPC send failed" in resultado.nota
     assert esperas == [script.LIVRO_PAUSA_S] * (script.LIVRO_TENTATIVAS - 1)
+
+
+# ---------------------------------------------------------------- the 12/3's book next to the Composite's (2026-12-20)
+class _DoisLivros(_TerminalSemBarraDeHoje):
+    """AAAA3: 100 shares of the Composite's book and 40 of the 12/3's, netted in one position of 140."""
+
+    def positions_get(self):
+        return (NS(symbol="AAAA3", volume=140.0, type=0, magic=MAGIC),)
+
+    def history_deals_get(self, date_from, date_to):
+        comum = dict(symbol="AAAA3", type=0, price=10.0, commission=0.0, time=int(ONTEM.timestamp()), order=1)
+        return (NS(**comum, volume=100.0, magic=MAGIC), NS(**comum, volume=40.0, magic=MAGIC_12_3))
+
+
+def test_the_12_3s_book_is_valued_apart_and_joins_the_email_once_it_traded(monkeypatch, tmp_path):
+    resultado, _ = _rodar_o_livro(monkeypatch, tmp_path, _DoisLivros(), simular=False)
+    assert "12/3" not in resultado.assunto and not (tmp_path / "12-3").exists()      # nothing bought yet: not a word
+    (tmp_path / "12-3").mkdir()
+    (tmp_path / "12-3" / "execucoes.csv").write_text("quando\n2026-11-13T17:55:15\n", encoding="utf-8")
+    resultado, _ = _rodar_o_livro(monkeypatch, tmp_path, _DoisLivros(), simular=False)
+    assert ", MT5 R$ 100.100,00" in resultado.assunto and "12/3 no MT5 R$ 95.376,53" in resultado.assunto
+    assert "12/3, 1% em Bitcoin, R$ 95.336,53 de início" in resultado.corpo
+    assert pd.read_csv(tmp_path / "patrimonio.csv")["patrimonio"].tolist() == [100_100.0]
+    assert pd.read_csv(tmp_path / "12-3" / "patrimonio.csv")["patrimonio"].tolist() == [95_376.53]
+
+
+def test_a_position_the_deals_do_not_explain_is_said_in_the_email(monkeypatch, tmp_path):
+    class Faltando(_DoisLivros):
+        def positions_get(self):
+            return (NS(symbol="AAAA3", volume=139.0, type=0, magic=MAGIC),)
+
+    resultado, _ = _rodar_o_livro(monkeypatch, tmp_path, Faltando(), simular=False)
+    assert "AAAA3" in resultado.corpo.split("Observações:")[1] and "não batem" in resultado.corpo

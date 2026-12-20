@@ -3,8 +3,9 @@ mt5_corretora.py - The thin adapter between the MT5 executor and the MetaTrader 
 (docs/superpowers/specs/2026-11-12-mt5-demo-design.md, plan step 2).
 
 The terminal object is the official ``MetaTrader5`` module (Windows only; it talks to the running terminal, not to
-the internet), or a fake with the same names in the tests. Every order carries the book's ``MAGIC`` number, so the
-book's positions and fills are told apart from anything else in the account. ``enviar`` checks the account itself
+the internet), or a fake with the same names in the tests. Every order carries its book's magic number. The account
+nets positions (two books' PETR4 are one position with one mark), so what each book holds comes from its own deals
+(``execucoes``) and ``posicoes`` only confirms their sum. ``enviar`` checks the account itself
 before every order: nothing reaches an account that is not XP's demo, whatever the caller did.
 """
 
@@ -22,7 +23,9 @@ from core.mt5_book import FRACTIONAL, Order, Side, check_account
 
 TERMINAL_PATH = "C:/Program Files/MetaTrader 5 Terminal/terminal64.exe"    # forward slashes: backslashes broke the IPC
 TIMEOUT_MS = 60_000
-MAGIC = 51_2026          # the book's mark on its orders (attempt 51's Composite, 2026)
+MAGIC = 51_2026          # the Composite book's mark on its orders (attempt 51, 2026)
+MAGIC_12_3 = 123_2026    # the 12/3 book's (the user, 2026-12-20)
+MAGICOS = frozenset({MAGIC, MAGIC_12_3})
 PRIMEIRO_TICK_TENTATIVAS, PRIMEIRO_TICK_PAUSA_S = 10, 0.2    # up to 2 s for a newly selected symbol's first tick
 SUCESSO = 1              # last_error()'s code when a None means "nothing", not a failure (RES_S_OK)
 
@@ -80,6 +83,7 @@ class Fill:
     commission: float           # charged, >= 0
     time: pd.Timestamp
     order: int
+    magic: int                  # the book it belongs to
 
 
 def name_of(symbol: str) -> str:
@@ -93,8 +97,8 @@ def _wall_clock(seconds: int) -> pd.Timestamp:
 
 class Corretora:
     def __init__(self, terminal: Terminal, path: str = TERMINAL_PATH,
-                 esperar: Callable[[float], None] = time.sleep) -> None:
-        self.t, self.path, self.esperar = terminal, path, esperar
+                 esperar: Callable[[float], None] = time.sleep, magic: int = MAGIC) -> None:
+        self.t, self.path, self.esperar, self.magic = terminal, path, esperar, magic
 
     @contextmanager
     def conectar(self) -> Iterator[Corretora]:
@@ -143,12 +147,12 @@ class Corretora:
             return ()
         raise TerminalError(f"no {o_que}: {erro}")
 
-    def acoes_da_carteira(self) -> pd.Series:
-        """The book's shares by name (its positions only, standard and fractional summed; a sell position is
-        negative)."""
+    def posicoes(self) -> pd.Series:
+        """The shares the account holds for all the books, by name (standard and fractional summed; a sell position is
+        negative). A netted position carries one book's mark, so it never says how much is each book's."""
         acoes: dict[str, int] = {}
         for p in self._lista(self.t.positions_get(), "positions"):
-            if p.magic != MAGIC:
+            if p.magic not in MAGICOS:
                 continue
             sinal = 1 if p.type == self.t.POSITION_TYPE_BUY else -1
             nome = name_of(p.symbol)
@@ -163,7 +167,7 @@ class Corretora:
         tipo = self.t.ORDER_TYPE_BUY_LIMIT if ordem.side == "buy" else self.t.ORDER_TYPE_SELL_LIMIT
         pedido = {"action": self.t.TRADE_ACTION_PENDING, "symbol": ordem.symbol, "volume": float(ordem.volume),
                   "type": tipo, "price": float(limite), "type_time": self.t.ORDER_TIME_DAY,
-                  "type_filling": self.t.ORDER_FILLING_RETURN, "magic": MAGIC, "comment": rotulo[:31]}
+                  "type_filling": self.t.ORDER_FILLING_RETURN, "magic": self.magic, "comment": rotulo[:31]}
         r = self.t.order_send(pedido)
         if r is None:
             return Envio(False, -1, 0, str(self.t.last_error()))
@@ -171,12 +175,12 @@ class Corretora:
         return Envio(ok, int(r.retcode), int(r.order), str(r.comment))
 
     def execucoes(self, desde: pd.Timestamp, ate: pd.Timestamp) -> list[Fill]:
-        """The book's fills between two wall-clock times."""
+        """The fills of all the books between two wall-clock times, each with its book's ``magic``."""
         fills = []
         for d in self._lista(self.t.history_deals_get(desde.to_pydatetime(), ate.to_pydatetime()), "deals"):
-            if d.magic != MAGIC or d.type not in (self.t.DEAL_TYPE_BUY, self.t.DEAL_TYPE_SELL):
+            if d.magic not in MAGICOS or d.type not in (self.t.DEAL_TYPE_BUY, self.t.DEAL_TYPE_SELL):
                 continue
             lado: Side = "buy" if d.type == self.t.DEAL_TYPE_BUY else "sell"
             fills.append(Fill(name_of(d.symbol), d.symbol, lado, round(d.volume), float(d.price),
-                              abs(float(d.commission)), _wall_clock(d.time), int(d.order)))
+                              abs(float(d.commission)), _wall_clock(d.time), int(d.order), int(d.magic)))
         return fills

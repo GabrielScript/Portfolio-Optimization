@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 from core.mt5_book import Order
-from core.mt5_corretora import MAGIC, Corretora, TerminalError
+from core.mt5_corretora import MAGIC, MAGIC_12_3, Corretora, TerminalError
 
 T0 = 1_794_497_019          # the terminal's tick time: Brasília wall clock as epoch seconds (2026-11-12 15:23:39)
 
@@ -95,9 +95,11 @@ def test_a_quote_selects_the_symbol_and_keeps_the_wall_clock() -> None:
     assert cotacao.time == pd.Timestamp("2026-11-12 15:23:39")
 
 
-def test_the_books_shares_are_its_own_positions_summed_by_name() -> None:
-    with Corretora(FakeTerminal()).conectar() as c:
-        acoes = c.acoes_da_carteira()
+def test_the_accounts_shares_are_the_books_positions_summed_by_name() -> None:
+    terminal = FakeTerminal()
+    terminal.positions[1].magic = MAGIC_12_3        # a netted position keeps one book's mark: both marks count
+    with Corretora(terminal).conectar() as c:
+        acoes = c.posicoes()
     assert acoes.to_dict() == {"PETR4": 237, "ITSA4": -5}       # VALE3 is not the book's; a sell position is negative
 
 
@@ -132,6 +134,7 @@ def test_fills_are_the_books_deals_only() -> None:
         fills = c.execucoes(pd.Timestamp("2026-11-12"), pd.Timestamp("2026-11-13"))
     assert [(f.name, f.symbol, f.side, f.volume, f.price, f.commission) for f in fills] == [
         ("PETR4", "PETR4F", "buy", 37, 44.7, 0.5), ("BBSE3", "BBSE3", "sell", 100, 37.9, 0.0)]
+    assert {f.magic for f in fills} == {MAGIC}
     assert fills[0].time == pd.Timestamp("2026-11-12 15:23:39")
 
 
@@ -180,11 +183,21 @@ class Falha(FakeTerminal):
 def test_a_terminal_failure_on_positions_or_deals_raises_instead_of_an_empty_book() -> None:
     c = Corretora(Falha(-10004))
     with pytest.raises(TerminalError):
-        c.acoes_da_carteira()
+        c.posicoes()
     with pytest.raises(TerminalError):
         c.execucoes(pd.Timestamp("2026-11-12"), pd.Timestamp("2026-11-13"))
 
 
 def test_none_with_the_success_code_is_an_empty_book() -> None:
     c = Corretora(Falha(1))
-    assert c.acoes_da_carteira().empty and c.execucoes(pd.Timestamp("2026-11-12"), pd.Timestamp("2026-11-13")) == []
+    assert c.posicoes().empty and c.execucoes(pd.Timestamp("2026-11-12"), pd.Timestamp("2026-11-13")) == []
+
+
+def test_a_fill_and_an_order_carry_the_mark_of_their_book() -> None:
+    terminal = FakeTerminal()
+    terminal.deals[0].magic = MAGIC_12_3
+    with Corretora(terminal, magic=MAGIC_12_3).conectar() as c:
+        fills = c.execucoes(pd.Timestamp("2026-11-12"), pd.Timestamp("2026-11-13"))
+        c.enviar(Order("A1MD34", "A1MD34", "buy", 17), limite=365.0, rotulo="x")
+    assert [f.magic for f in fills] == [MAGIC_12_3, MAGIC]
+    assert terminal.sent[0]["magic"] == MAGIC_12_3

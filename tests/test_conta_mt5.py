@@ -59,10 +59,10 @@ def test_no_panel_without_the_value_file_and_an_empty_book_without_fills(tmp_pat
     assert painel.caixa == INICIAL and painel.posicoes.empty
 
 
-def test_the_initial_amount_is_the_executors():
-    from core.conta_mt5 import INICIAL
-    from scripts.mt5_executor import INICIAL as DO_EXECUTOR
-    assert INICIAL == DO_EXECUTOR
+def test_the_initial_amounts_are_the_executors():
+    from core.conta_mt5 import INICIAL, INICIAL_12_3
+    from scripts.mt5_executor import LIVRO_12_3, PASTAS
+    assert (INICIAL, INICIAL_12_3) == (PASTAS.inicial, LIVRO_12_3.inicial)
 
 
 def test_side_by_side_starts_both_accounts_at_the_initial_amount_on_the_close_before_the_book():
@@ -143,3 +143,54 @@ def test_the_loader_reads_the_published_folder_and_its_key_follows_the_value_fil
     chave = assinatura_mt5(tmp_path)
     assert chave > 0
     assert carregar_conta_mt5(chave, tmp_path).linha.patrimonio == pytest.approx(97719.38)
+
+
+# ---------------------------------------------------------------- the 12/3's book in the same account (2026-12-20)
+def test_the_12_3_book_is_read_with_its_own_starting_money(tmp_path):
+    from core.conta_mt5 import INICIAL_12_3, ler
+    _gravar(tmp_path, "data,patrimonio\n2026-12-21,95000.00\n",
+            _fills(("A1MD34", "A1MD34", "buy", 17, 365.0, 0.0, "2026-12-21 18:00:00", 1)))
+    painel = ler(tmp_path, INICIAL_12_3)
+    assert painel.inicial == INICIAL_12_3 and painel.caixa == pytest.approx(INICIAL_12_3 - 17 * 365.0)
+    assert painel.linha.desde_inicio == pytest.approx(95_000 / INICIAL_12_3 - 1)
+
+
+def test_the_two_books_are_drawn_from_the_same_value_on_the_close_before_the_second():
+    from core.conta_mt5 import INICIAL_12_3, lado_a_lado
+    composite = pd.Series([95_898.95, INICIAL_12_3, 96_000.0], index=pd.to_datetime(["2026-12-17", "2026-12-18", "2026-12-21"]))
+    mista = pd.Series([95_100.0], index=pd.to_datetime(["2026-12-21"]))
+    tabela = lado_a_lado(mista, composite, INICIAL_12_3, ("12/3", "Composite"))
+    assert tabela.index[0] == pd.Timestamp("2026-12-18") and tabela.iloc[0].tolist() == [INICIAL_12_3] * 2
+    assert tabela.iloc[1].tolist() == pytest.approx([95_100.0, 96_000.0])
+
+
+def _tela_da_12_3(com_valor: bool = True):
+    import pandas as pd
+
+    from core.conta_mt5 import INICIAL_12_3, PainelMT5, posicoes
+    from core.resultado_diario import linha
+    from ui.conta_mt5 import secao_12_3
+    composite = pd.Series([95_336.53, 96_000.0], index=pd.to_datetime(["2026-12-18", "2026-12-21"]))
+    painel = None
+    if com_valor:
+        fills = pd.DataFrame([("A1MD34", "A1MD34", "buy", 17, 365.0, 0.0, "2026-12-21 18:00:00", 3)],
+                             columns=["name", "symbol", "side", "volume", "price", "commission", "time", "order"])
+        curva = pd.Series([95_100.0], index=pd.to_datetime(["2026-12-21"]))
+        painel = PainelMT5(curva, linha(curva, INICIAL_12_3), 700.0, posicoes(fills), INICIAL_12_3)
+    secao_12_3(painel, composite)
+
+
+def test_the_12_3_on_the_screen_next_to_the_composite_of_the_same_account():
+    from streamlit.testing.v1 import AppTest
+    tela = AppTest.from_function(_tela_da_12_3, default_timeout=TIMEOUT_S).run()
+    assert not tela.exception
+    assert [m.label for m in tela.metric] == ["Patrimônio da 12/3", "Resultado do dia", "Caixa", "Composite no mesmo período"]
+    assert [tela.metric[i].value for i in (0, 3)] == ["R$ 95.100,00", "R$ 96.000,00"]
+    assert tela.dataframe[0].value["Papel"].tolist() == ["A1MD34"]
+
+
+def test_before_its_first_buy_the_12_3_says_when_it_starts():
+    from streamlit.testing.v1 import AppTest
+    tela = AppTest.from_function(_tela_da_12_3, args=(False,), default_timeout=TIMEOUT_S).run()
+    assert not tela.exception and not tela.metric
+    assert "21/12/2026" in tela.caption[0].value and "R\\$ 95.336,53" in tela.caption[0].value

@@ -1058,6 +1058,9 @@ def test_the_mt5_step_commits_exactly_the_value_and_fills_files_and_then_is_up_t
     (pasta / "patrimonio.csv").write_text("data,patrimonio\n2026-11-13,97719.38\n2026-11-16,96828.81\n",
                                           encoding="utf-8")
     (pasta / "fills.csv").write_text("name,symbol,side,volume,price,commission,time,order\n", encoding="utf-8")
+    (pasta / "12-3").mkdir()                    # the 12/3's book, published next to the Composite's (2026-12-20)
+    for nome in ("patrimonio.csv", "fills.csv", "alvos.csv"):
+        (pasta / "12-3" / nome).write_text("data\n", encoding="utf-8")
     (pasta / "ordens.csv").write_text("fica local\n", encoding="utf-8")
     (pasta / "PARAR").write_text("", encoding="utf-8")
     assert atualizar_conta_mt5(app, git) == "conta MT5: até 16/11/2026"
@@ -1074,7 +1077,10 @@ def test_the_mt5_step_without_the_folder_says_so(app):
 
 @pytest.mark.parametrize(("caminho", "ignorado"), [("paper-mt5/PARAR", True), ("paper-mt5/ordens.csv", True),
                                                     ("paper-mt5/alvos.csv", True), ("paper-mt5/execucoes.csv", True),
-                                                    ("paper-mt5/patrimonio.csv", False), ("paper-mt5/fills.csv", False)])
+                                                    ("paper-mt5/patrimonio.csv", False), ("paper-mt5/fills.csv", False),
+                                                    ("paper-mt5/12-3/ordens.csv", True), ("paper-mt5/12-3/PARAR", True),
+                                                    ("paper-mt5/12-3/patrimonio.csv", False),
+                                                    ("paper-mt5/12-3/fills.csv", False)])
 def test_the_gitignore_publishes_only_the_mt5_value_and_fills(caminho, ignorado):
     feito = subprocess.run(["git", "-C", str(RAIZ), "check-ignore", "-q", "--no-index", caminho])
     assert (feito.returncode == 0) is ignorado

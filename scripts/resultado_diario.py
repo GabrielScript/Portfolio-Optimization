@@ -1,6 +1,7 @@
 """
 The 20:00 report (the user, 2026-11-13): the Composite's simulator account (a preview of the 22:30 upkeep, built on
-the official closes read on the MT5 terminal) and the MT5 demo book, by email (``core.alerta_email``).
+the official closes read on the MT5 terminal) and the MT5 demo books (the Composite's; the 12/3's once it traded), by
+email (``core.alerta_email``).
 
 The Windows task "aleph resultado" runs it every weekday at 20:00 through the routines' launcher:
     <Python312>/pythonw.exe -X utf8 scripts/com_python_base.py scripts/rodar_paper.py resultado_diario
@@ -8,7 +9,7 @@ By hand:
     python -X utf8 scripts/resultado_diario.py --simular     (prints the email; sends and writes nothing)
 
 No session today (BOVA11 has no daily bar for today) sends nothing. ``paper-mt5/patrimonio.csv`` keeps the book's
-value of each day; ``%LOCALAPPDATA%/paper-resultado/runs.csv`` one line per run.
+value of each day, ``paper-mt5/12-3/`` the 12/3's; ``%LOCALAPPDATA%/paper-resultado/runs.csv`` one line per run.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ import csv
 import os
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, time
 from pathlib import Path
 from time import sleep
@@ -32,6 +33,7 @@ from core import alerta_email, cdi_lago, precos_do_app, simulador  # noqa: E402
 from core import resultado_diario as rd  # noqa: E402
 from core.mt5_book import check_account  # noqa: E402
 from core.mt5_corretora import Corretora, Terminal, TerminalError  # noqa: E402
+from scripts import mt5_executor as ex  # noqa: E402
 
 CARTEIRA = "Composto"
 SESSOES = 10                                   # daily bars read per symbol: the last session and today among them
@@ -114,19 +116,28 @@ def linha_do_simulador(c: Corretora, hoje: pd.Timestamp, notas: list[str],
     return rd.linha(curvas[CARTEIRA], simulador.CAPITAL_ACOES), float(bova.iloc[-1] / bova.iloc[-2] - 1.0)
 
 
-def linha_do_livro(c: Corretora, hoje: pd.Timestamp, agora: datetime, notas: list[str],
-                   gravar: bool) -> tuple[rd.Linha | None, str]:
-    """The MT5 demo book: cash from its fills plus its shares at today's close, kept in ``paper-mt5/patrimonio.csv``."""
-    from scripts import mt5_executor as ex
+def livro_composto() -> ex.Pastas:
+    return replace(ex.PASTAS, livro=PASTA_MT5)
+
+
+def livro_12_3() -> ex.Pastas:
+    return replace(ex.LIVRO_12_3, livro=PASTA_MT5 / "12-3")
+
+
+def linha_do_livro(c: Corretora, hoje: pd.Timestamp, agora: datetime, notas: list[str], gravar: bool,
+                   livro: ex.Pastas | None = None) -> tuple[rd.Linha | None, str]:
+    """An MT5 demo book (the Composite's without ``livro``): cash from its fills plus its shares at today's close, kept
+    in its ``patrimonio.csv``."""
+    livro = livro or livro_composto()
     conta = c.conta()
     motivo = check_account(conta.is_demo, conta.server)
     if motivo:
         return None, motivo
-    pastas = ex.Pastas(ex.PASTAS.registro, PASTA_MT5, ex.PASTAS.runs)
-    fills = ex.sincronizar_fills(c, pastas, ex._ler(PASTA_MT5 / "execucoes.csv"), agora)
-    detidas = c.acoes_da_carteira()
-    valor = ex.caixa(fills)
-    for nome, acoes in detidas.items():
+    atual = ex.situacao(c, livro, agora)
+    if atual.divergentes:
+        notas.append(f"MetaTrader 5: os negócios das carteiras não batem com as posições de {', '.join(atual.divergentes)}")
+    valor = ex.caixa(atual.fills, livro.inicial)
+    for nome, acoes in atual.detidas.items():
         fechamentos = c.fechamentos(nome, SESSOES)
         preco = _fechamento_de_hoje(c, nome, fechamentos, hoje, notas)
         if preco is None:
@@ -135,30 +146,37 @@ def linha_do_livro(c: Corretora, hoje: pd.Timestamp, agora: datetime, notas: lis
         if not preco > 0:
             raise ValueError(f"{nome}: no close and no quote in the MT5 terminal")
         valor += acoes * preco
-    arquivo = PASTA_MT5 / "patrimonio.csv"
+    arquivo = livro.livro / "patrimonio.csv"
     historico = pd.read_csv(arquivo) if arquivo.exists() else pd.DataFrame(columns=["data", "patrimonio"])
     historico = rd.anotar_patrimonio(historico, hoje, valor)
     if gravar:
-        PASTA_MT5.mkdir(parents=True, exist_ok=True)
+        livro.livro.mkdir(parents=True, exist_ok=True)
         historico.assign(data=historico["data"].dt.strftime("%Y-%m-%d"), patrimonio=historico["patrimonio"].round(2)
                          ).to_csv(arquivo, index=False, lineterminator="\n")
-    return rd.linha(rd.serie_do_historico(historico), ex.INICIAL), ""
+    return rd.linha(rd.serie_do_historico(historico), livro.inicial), ""
 
 
-def _tentar_livro(c: Corretora, hoje: pd.Timestamp, agora: datetime, notas: list[str],
-                  gravar: bool) -> tuple[rd.Linha | None, str, bool]:
-    """The book's line, or why there is none; the flag says a new connection may still read it (the terminal's link
+@dataclass(frozen=True)
+class Leitura:
+    linha: rd.Linha | None
+    motivo: str = ""               # why there is no line
+    de_novo: bool = False          # a new connection may still read it
+
+
+def _tentar_livro(c: Corretora, hoje: pd.Timestamp, agora: datetime, notas: list[str], gravar: bool,
+                  livro: ex.Pastas) -> Leitura:
+    """The book's line, or why there is none; ``de_novo`` says a new connection may still read it (the terminal's link
     failed: on 23/11 and 24/11 a terminal opened by the report itself answered the account read with
     (-10001, 'IPC send failed')). Notes reach ``notas`` only from the attempt that worked."""
     proprias: list[str] = []
     try:
-        livro, motivo = linha_do_livro(c, hoje, agora, proprias, gravar)
+        linha, motivo = linha_do_livro(c, hoje, agora, proprias, gravar, livro)
     except TerminalError as erro:
-        return None, f"TerminalError: {erro}", True
+        return Leitura(None, f"TerminalError: {erro}", de_novo=True)
     except Exception as erro:          # noqa: BLE001 - the simulator's half still goes out
-        return None, f"{type(erro).__name__}: {erro}", False
-    notas.extend(proprias)
-    return livro, motivo, False
+        return Leitura(None, f"{type(erro).__name__}: {erro}")
+    notas.extend(nota for nota in proprias if nota not in notas)      # a name held by both books is said once
+    return Leitura(linha, motivo)
 
 
 def rodar(terminal: Terminal, agora: datetime, simular: bool = False,
@@ -178,25 +196,34 @@ def rodar(terminal: Terminal, agora: datetime, simular: bool = False,
                                            f"{TENTATIVAS} tries")
         notas: list[str] = []
         sim, bova_dia = linha_do_simulador(c, hoje, notas, ler_b3)
-        livro, sem_livro, de_novo = _tentar_livro(c, hoje, agora, notas, gravar=not simular)
+        livros = [livro_composto()]
+        if (livro_12_3().livro / "execucoes.csv").exists():        # it has traded
+            livros.append(livro_12_3())
+        leituras = [_tentar_livro(c, hoje, agora, notas, not simular, livro) for livro in livros]
     for _ in range(LIVRO_TENTATIVAS - 1):
-        if not de_novo:
+        if not any(leitura.de_novo for leitura in leituras):
             break
         esperar(LIVRO_PAUSA_S)
         try:
             with Corretora(terminal).conectar() as c:
-                livro, sem_livro, de_novo = _tentar_livro(c, hoje, agora, notas, gravar=not simular)
+                leituras = [_tentar_livro(c, hoje, agora, notas, not simular, livro) if leitura.de_novo else leitura
+                            for livro, leitura in zip(livros, leituras, strict=True)]
         except TerminalError as erro:
-            livro, sem_livro, de_novo = None, f"TerminalError: {erro}", True
-    assunto, corpo = rd.mensagem(hoje, sim, bova_dia, livro, notas, sem_livro, simulador.CAPITAL_ACOES)
+            leituras = [Leitura(None, f"TerminalError: {erro}", de_novo=True) if leitura.de_novo else leitura
+                        for leitura in leituras]
+    composto = leituras[0]
+    mista = rd.LivroExtra(leituras[1].linha, leituras[1].motivo, livros[1].inicial) if len(leituras) > 1 else None
+    assunto, corpo = rd.mensagem(hoje, sim, bova_dia, composto.linha, notas, composto.motivo, simulador.CAPITAL_ACOES,
+                                 mista)
     if simular:
         return Resultado("simulado", "", assunto, corpo)
     credenciais = alerta_email.credenciais()
     if credenciais is None:
         return Resultado("sem credenciais", "GMAIL_USER / GMAIL_PASSWORD_APP missing", assunto, corpo)
     alerta_email.enviar(assunto, corpo, credenciais)
-    return Resultado("enviado", assunto if livro is not None else f"{assunto}; MT5 sem leitura: {sem_livro}",
-                     assunto, corpo)
+    sem_leitura = [f"; {livro.nome or 'MT5'} sem leitura: {leitura.motivo}"
+                   for livro, leitura in zip(livros, leituras, strict=True) if leitura.linha is None]
+    return Resultado("enviado", assunto + "".join(sem_leitura), assunto, corpo)
 
 
 def _anotar(resultado: Resultado, inicio: datetime) -> None:

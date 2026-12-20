@@ -72,7 +72,7 @@ def _servicos_sinteticos(monkeypatch) -> None:
     monkeypatch.setattr(servicos, "carregar_satelite_registrado", _satelite_sintetico)
     monkeypatch.setattr(servicos, "carregar_plano_registrado", _conservadora_sintetica)
     monkeypatch.setattr(servicos, "carregar_simulador", lambda dia, versao: _simulador_sintetico())
-    monkeypatch.setattr(servicos, "carregar_conta_mt5", lambda assinatura: None)
+    monkeypatch.setattr(servicos, "carregar_conta_mt5", lambda *_: None)
     monkeypatch.setattr(servicos, "carregar_liquidez", lambda: None)
     monkeypatch.setattr(servicos, "carregar_precos", _precos_sinteticos)
     monkeypatch.setattr(servicos, "carregar_cdi", _cdi_sintetico)

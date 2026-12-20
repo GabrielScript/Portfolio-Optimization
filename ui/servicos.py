@@ -26,6 +26,7 @@ from core import (bcb, cdi_lago, cotacao_b3, dolar_bcb, focus, indicadores, macr
 from core.backtest import (ResultadoBacktest, estrategia_equiponderada, estrategia_hrp, estrategia_nucleo_satelite,
                            estrategia_otimizada, estrategia_reamostrada, walk_forward)
 from core.config import ConfigBacktest, ConfigOtimizacao, LimiteGrupo, Objetivo, limites_por_setor
+from core.conta_mt5 import INICIAL
 from core.periodos import anos_em_reais
 from ui.eua import ResultadoEUA
 
@@ -191,6 +192,7 @@ def carregar_simulador(dia: date, versao_dados: int, arquivo: Path = ARQUIVO_SIM
 
 
 PASTA_MT5 = Path(__file__).resolve().parents[1] / "paper-mt5"    # the MT5 demo book's published value and fills
+PASTA_MT5_12_3 = PASTA_MT5 / "12-3"                               # the 12/3's book in the same account
 
 
 def assinatura_mt5(pasta: Path = PASTA_MT5) -> int:
@@ -200,11 +202,11 @@ def assinatura_mt5(pasta: Path = PASTA_MT5) -> int:
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def carregar_conta_mt5(assinatura: int, pasta: Path = PASTA_MT5):
+def carregar_conta_mt5(assinatura: int, pasta: Path = PASTA_MT5, inicial: float = INICIAL):
     """The MT5 demo book (``core.conta_mt5``, spec ``2026-11-17-conta-mt5-no-app-design.md``); None before its first
     published value. ``assinatura``: ``assinatura_mt5``, the cache key only."""
     from core import conta_mt5
-    return conta_mt5.ler(pasta)
+    return conta_mt5.ler(pasta, inicial)
 
 
 @st.cache_data(ttl=1800, show_spinner=False)

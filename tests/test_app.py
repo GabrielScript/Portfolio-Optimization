@@ -491,7 +491,7 @@ def test_the_page_keeps_only_the_composite_bova11_and_the_selic_in_its_story_ord
     at.run()
     assert not at.exception
     titulos = [m.value for m in at.markdown if m.value.startswith("## ")]
-    ordem = ["## O que é o Aleph Quant", SECAO_COTACOES, SECAO_SEM_VIES, "## Simulador: Composite, BOVA11 e Selic",
+    ordem = ["## O que é o Aleph Quant", SECAO_COTACOES, SECAO_SEM_VIES, "## Simulador: Composite, 12/3, BOVA11 e Selic",
              "## Mercado agora: notícias, macro e ações"]
     assert [t for t in titulos if t in ordem] == ordem
     arvore = str(at._tree)

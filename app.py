@@ -47,7 +47,9 @@ continuam na conta), e acompanha cada uma ao vivo.
 
 - **Composite** (a carteira principal): as 15 ações mais bem colocadas numa nota que junta baixa volatilidade, \
 dividendos, momento, valor (preço barato frente ao lucro) e crescimento do lucro. Pesos iguais, no máximo 4 por \
-setor, troca a cada 3 meses.
+setor, troca a cada 3 meses. Só compra ações.
+- **12/3**: carteira em teste, só na conta simulada: as 12 primeiras ações da Composite, 3 BDRs \
+americanas e 5% em Bitcoin (BITH11), só com ativos de até R\\$ 500. Parte da conta da Composite em 21/12/2026.
 - **Conservadora**: a mesma regra com uma nota mais simples (baixa volatilidade, dividendos e momento). Serve de \
 comparação e de base.
 - **Compra: fracionário e lote.** A carteira compra números inteiros de ações, sem esperar fechar um lote. O lote \
@@ -58,8 +60,8 @@ quantidade passa de 100, as centenas vão no lote padrão e o resto no fracioná
 Banco Central e da B3.
 
 Abaixo: as ações da Composite com peso e quantidade, a notícia por trás do dia da bolsa, o resultado no passado \
-comparado com o BOVA11 e a Selic, a conta simulada que segue a carteira desde 03/11/2026, a conta demo no MetaTrader 5 e o painel \
-do mercado. Informação para decidir, não promessa: passado não garante futuro."""
+comparado com o BOVA11 e a Selic, a conta simulada que segue a carteira desde 03/11/2026, ao lado da 12/3, \
+a conta demo no MetaTrader 5 e o painel do mercado. Informação para decidir, não promessa: passado não garante futuro."""
 
 
 def main() -> None:

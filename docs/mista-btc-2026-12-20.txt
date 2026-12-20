@@ -1,0 +1,64 @@
+The 12/3 with 1% and 5% in Bitcoin (BITH11): the one reading (2026-12-20)
+Pre-registration: docs/superpowers/specs/2026-12-20-12-3-bitcoin-design.md (7735ff7 and its addendum). Code: scripts/mista_btc_avaliar.py.
+Pre-tax; BDR dividends missing.
+
+=== Phase 0: 27/10/2021 to 16/10/2026; anchor: Composite replay 21.77%; DSR N 220; BITH11 slice 863cd057af9d53f6, from 05/08/2021 ===
+               CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR
+12/3          0.266 0.185   0.717    1.056 -0.203   1.308          0.062      1.254      0.829          0.109      1.747 0.783
+12/3 + 1% BTC 0.265 0.184   0.714    1.050 -0.207   1.276          0.062      1.235      0.821          0.108      1.731 0.776
+12/3 + 5% BTC 0.260 0.184   0.694    1.018 -0.226   1.150          0.060      1.146      0.784          0.105      1.648 0.745
+Composite     0.208 0.181   0.469    0.675 -0.223   0.932            NaN        NaN        NaN          0.056      1.201 0.639
+BOVA11        0.148 0.182   0.190    0.275 -0.210   0.706         -0.036     -0.781      0.148            NaN        NaN   NaN
+BITH11 alone: CAGR 3.5%, max drawdown -77.4%
+      12/3  12/3 + 1% BTC  12/3 + 5% BTC  Composite  BOVA11  BITH11
+2021  4.6%           4.4%           3.4%       6.5%   -1.6%  -19.3%
+2022  0.3%          -0.6%          -4.3%       4.4%    5.1%  -67.0%
+2023 35.2%          36.0%          39.4%      36.2%   23.1%  134.8%
+2024 41.8%          43.0%          47.6%       5.8%  -10.1%  175.4%
+2025 31.9%          31.3%          28.8%      42.0%   34.7%  -18.7%
+2026 20.2%          19.9%          18.7%      11.3%   28.0%  -15.5%
+Gate, phase 0, 12/3: P[> Composite] 0.829, DSR 0.783: fails
+Gate, phase 0, 12/3 + 1% BTC: P[> Composite] 0.821, DSR 0.776: fails
+Gate, phase 0, 12/3 + 5% BTC: P[> Composite] 0.784, DSR 0.745: fails
+Done in 275 s
+
+=== Phase 21: 26/08/2021 to 16/10/2026; anchor: Composite replay 19.99%; DSR N 220; BITH11 slice 863cd057af9d53f6, from 05/08/2021 ===
+               CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR
+12/3          0.295 0.185   0.848    1.263 -0.190   1.548          0.117      2.334      0.983          0.150      2.437 0.621
+12/3 + 1% BTC 0.294 0.185   0.848    1.263 -0.195   1.513          0.116      2.310      0.981          0.149      2.419 0.615
+12/3 + 5% BTC 0.292 0.184   0.842    1.250 -0.213   1.373          0.116      2.184      0.974          0.148      2.324 0.582
+Composite     0.164 0.181   0.275    0.392 -0.209   0.785            NaN        NaN        NaN          0.040      0.916 0.138
+BOVA11        0.119 0.185   0.062    0.089 -0.210   0.567         -0.031     -0.694      0.209            NaN        NaN   NaN
+BITH11 alone: CAGR 9.1%, max drawdown -77.5%
+      12/3  12/3 + 1% BTC  12/3 + 5% BTC  Composite  BOVA11  BITH11
+2021  7.0%           7.1%           7.3%      -0.3%  -11.6%    5.9%
+2022 -1.7%          -2.6%          -6.1%      10.1%    5.1%  -67.0%
+2023 30.1%          31.1%          35.1%      32.3%   23.1%  134.8%
+2024 54.8%          56.0%          60.6%       9.0%  -10.1%  175.4%
+2025 21.9%          21.5%          19.6%      23.9%   34.7%  -18.7%
+2026 44.1%          43.4%          40.9%      10.3%   28.0%  -15.5%
+Gate, phase 21, 12/3: P[> Composite] 0.983, DSR 0.621: fails
+Gate, phase 21, 12/3 + 1% BTC: P[> Composite] 0.981, DSR 0.615: fails
+Gate, phase 21, 12/3 + 5% BTC: P[> Composite] 0.974, DSR 0.582: fails
+Done in 281 s
+
+=== Phase 42: 27/09/2021 to 16/10/2026; anchor: Composite replay 19.27%; DSR N 220; BITH11 slice 863cd057af9d53f6, from 05/08/2021 ===
+               CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR
+12/3          0.225 0.187   0.541    0.783 -0.200   1.126          0.049      0.983      0.763          0.086      1.399 0.695
+12/3 + 1% BTC 0.225 0.186   0.544    0.788 -0.204   1.106          0.049      0.988      0.762          0.087      1.402 0.694
+12/3 + 5% BTC 0.227 0.186   0.551    0.798 -0.221   1.026          0.052      0.989      0.756          0.088      1.394 0.688
+Composite     0.181 0.182   0.349    0.502 -0.213   0.852            NaN        NaN        NaN          0.046      1.031 0.579
+BOVA11        0.132 0.184   0.116    0.167 -0.210   0.627         -0.032     -0.721      0.185            NaN        NaN   NaN
+BITH11 alone: CAGR 10.7%, max drawdown -77.5%
+      12/3  12/3 + 1% BTC  12/3 + 5% BTC  Composite  BOVA11  BITH11
+2021  5.1%           5.2%           5.5%       1.9%   -7.4%   13.1%
+2022 -8.4%          -9.1%         -12.2%      10.4%    5.1%  -67.0%
+2023 24.6%          25.7%          29.9%      31.2%   23.1%  134.8%
+2024 36.9%          38.1%          43.0%       5.7%  -10.1%  175.4%
+2025 29.6%          29.0%          26.9%      33.4%   34.7%  -18.7%
+2026 29.7%          29.2%          27.4%      10.5%   28.0%  -15.5%
+Gate, phase 42, 12/3: P[> Composite] 0.763, DSR 0.695: fails
+Gate, phase 42, 12/3 + 1% BTC: P[> Composite] 0.762, DSR 0.694: fails
+Gate, phase 42, 12/3 + 5% BTC: P[> Composite] 0.756, DSR 0.688: fails
+Done in 282 s
+

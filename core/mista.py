@@ -6,7 +6,8 @@ gate: followed forward, net of the BDR tax (the simulator's ``TRIBUTADOS_15``), 
 
 Since 2026-12-20 (the user; ``docs/superpowers/specs/2026-12-20-12-3-price-cap-500-design.md``) every asset, stock or BDR,
 must cost at most ``TETO_DE_PRECO`` at the decision, by its raw close, and the US candidates are
-``ativos_eua.CANDIDATAS_12_3``. The 27/10 record was decided before those rules.
+``ativos_eua.CANDIDATAS_12_3``. Since the same day 5% goes to Bitcoin (BITH11) and the 15 names share the other 95%
+(``2026-12-20-12-3-bitcoin-design.md``). The 27/10 record was decided before those rules.
 
 Its record (``simulador/mista_12_3.csv``) has the Top-5's columns and dating (``core.top5``): ``base`` is the Composite
 record and ``data`` the session it trades at, the first session after the registration day on.
@@ -23,6 +24,7 @@ import pandas as pd
 
 from core.backtest import Estrategia
 from core.composto import estrategia_por_nota
+from core.composto_80_20 import pesos_mistos
 from core.mix_bdr import escolher_eua
 from core.risco import LIMITES, Limites
 from core.valor import NotaDoMes
@@ -32,6 +34,12 @@ NOMES_BR = 12
 NOMES_EUA = 3
 NOMES = NOMES_BR + NOMES_EUA
 TETO_DE_PRECO = 500.0                     # R$ a share at the decision, in both sleeves (the user, 2026-12-20)
+PESO_BITCOIN = 0.05                       # of the whole, in BITH11, reset at each record (the user, 2026-12-20)
+# the account on the screen (the user, 2026-12-20, DECISOES 415): the Composite's own account, same orders, until the close
+# of INICIO_NOVA, when it trades into the 12/3 with Bitcoin. Its first record: the Composite's 12 best names of 27/10, the
+# US picks on the 18/12 data. The account "12/3" of 09/11 goes on being recorded, off the screen
+CONTA_NOVA = "12/3 + Bitcoin"
+INICIO_NOVA = pd.Timestamp("2026-12-21")
 INICIO = pd.Timestamp("2026-11-09")       # registered on Saturday 07/11: the next session's close is the first trade
 GOLD = Path("D:/b3-datalake/gold/equity_adjusted.parquet")
 DIAS_DE_HISTORIA = 800                    # calendar days read for the US names: 12 months of volume and 252 sessions
@@ -80,6 +88,11 @@ def combinar(pesos_br: pd.Series, eua: Sequence[str]) -> pd.Series:
     return pd.concat([br / br.sum() * (1.0 - parte_eua), pd.Series(1.0 / NOMES, index=list(eua))])
 
 
+def com_bitcoin(pesos: pd.Series) -> pd.Series:
+    """``pesos`` scaled to 95% and BITH11 (``core.composto_80_20.ETF``) at ``PESO_BITCOIN``."""
+    return pesos_mistos(pesos, PESO_BITCOIN)
+
+
 def _do_lago(papeis: Collection[str], data: pd.Timestamp, campos: Sequence[str]) -> list[pd.DataFrame]:
     """Each of ``campos`` (dates x securities) from the lake's gold table, ``DIAS_DE_HISTORIA`` up to ``data``."""
     import pyarrow.parquet as pq
@@ -104,4 +117,4 @@ def pesos_do_dia(data: pd.Timestamp) -> pd.Series:
     [fechamentos_br] = _do_lago(treino.columns, data, ["close"])
     br = estrategia_br(nota, dados.lago.setores, fechamentos_br)(treino)
     precos, volume, fechamentos = _do_lago(CANDIDATAS_12_3, data, ["tr_close", "volume_brl", "close"])
-    return combinar(br, escolher_eua_no_teto(precos, volume, fechamentos, data))
+    return com_bitcoin(combinar(br, escolher_eua_no_teto(precos, volume, fechamentos, data)))

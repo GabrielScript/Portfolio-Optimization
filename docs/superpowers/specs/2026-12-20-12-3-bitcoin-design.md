@@ -21,3 +21,12 @@ _2026-12-20, before any number of this arm. The user: "Tem como adicionarmos 5% 
 The user, while the script was being tested: "Compare também com 1% de bitcoin". Arm `12/3 + 1% BTC`, same rule with 1%;
 one more trial, **N = 220** for both. The live rule stays the 5% the user asked about; 1% is the comparison. Prior: within
 0.3 point of the plain 12/3.
+
+## Addendum 2 (2026-12-20, after the reading): the account that carries the rule
+
+The user: "Início esse novo braço do 12/3 com o mesmo patrimônio e conta composite atual". Account `12/3 + Bitcoin`
+("12/3" on the screen): the Composite's own ledger (same orders, R$ 10,554.00 on 18/12/2026) until the close of
+**21/12/2026**, when it trades into `simulador/mista_12_3_bitcoin.csv`, written before that session: the first 12 names of
+the Composite's 27/10 record (what the account already holds), the three US picks of the rule on the 18/12 data (A1MD34,
+D1EL34, S1TX34), 6.33% each, and BITH11 5%. It pays the costs of the change. Later records follow the Composite's. The
+account "12/3" of 09/11 goes on being recorded, off the screen; it takes the same rule from the next record.

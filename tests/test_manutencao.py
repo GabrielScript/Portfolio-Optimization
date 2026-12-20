@@ -838,6 +838,23 @@ def test_the_12_3_step_records_the_composites_record_in_force_and_commits_it_onc
     assert git("rev-parse", "HEAD") == antes
 
 
+def test_the_12_3_step_also_records_the_new_account_once_it_is_open(app):
+    # the user, 2026-12-20 (DECISOES 415): its first record is written by hand; the step adds each later Composite record
+    from core import mista, top5
+    from scripts.manutencao import ARQUIVO_MISTA, ARQUIVO_MISTA_NOVA, atualizar_mista, git_em
+    _registro_do_composto(app, "2026-10-27")
+    git = git_em(app)
+    atualizar_mista(app, git, _doze_e_tres)
+    assert not (app / ARQUIVO_MISTA_NOVA).exists()
+    aberta = top5.ler(app / ARQUIVO_MISTA).assign(data=mista.INICIO_NOVA)
+    top5.acrescentar(app / ARQUIVO_MISTA_NOVA, aberta)
+    _registro_do_composto(app, "2027-02-01")
+    atualizar_mista(app, git, _doze_e_tres)
+    nova = top5.ler(app / ARQUIVO_MISTA_NOVA)
+    assert sorted(nova["data"].unique()) == [mista.INICIO_NOVA, pd.Timestamp("2027-02-01")]
+    assert not git("status", "--porcelain", "--", str(ARQUIVO_MISTA_NOVA))
+
+
 def test_a_run_with_the_12_3_step_records_it_before_the_simulator_trades(app):
     from scripts.manutencao import executar, git_em
     _checkout(app, 10)

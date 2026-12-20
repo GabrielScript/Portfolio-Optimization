@@ -33,7 +33,8 @@ def _cores(curvas: pd.DataFrame) -> alt.Color:
     """The theme's colors in column order: Vega's alphabetical order gave BOVA11 the Composite's blue."""
     nomes = list(curvas.columns)
     return alt.Color("Curva:N", title=None, sort=nomes, scale=alt.Scale(domain=nomes),
-                     legend=alt.Legend(orient="bottom", columnPadding=2, symbolSize=50))     # three names fit a phone
+                     legend=alt.Legend(orient="bottom", columnPadding=2, symbolSize=50,
+                                       **({"columns": 2} if len(nomes) > 3 else {})))     # three names fit a phone
 
 
 def _linhas(curvas: pd.DataFrame, valor: str, titulo: str, formato: str, zero: bool) -> alt.Chart:

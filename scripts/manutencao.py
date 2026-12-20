@@ -63,6 +63,7 @@ ARQUIVO_REGISTRO_V3 = Path("paper-v3/composto.csv")      # paper-v3's composite 
 PASTA_LEITURAS_V3 = Path("paper-v3/leituras")
 ARQUIVO_CONSERVADORA_V3 = Path("paper-v3/conservadora.csv")
 ARQUIVO_TOP5 = Path("simulador/top5.csv")              # the Top-5 account's record (core.top5, DECISOES 290)
+ARQUIVO_MISTA_NOVA = Path("simulador/mista_12_3_bitcoin.csv")      # the same for its account on the screen (DECISOES 415)
 ARQUIVO_MISTA = Path("simulador/mista_12_3.csv")       # the 12/3 account's record (core.mista, DECISOES 299)
 ARQUIVO_FERMIONICA = Path("simulador/fermionica.csv")  # the Fermiônica account's record (core.fermionica_fantasma, 348)
 ARQUIVO_COMPOSTO_80_20 = Path("simulador/composto_80_20.csv")   # the Composto 80/20's record (core.composto_80_20)
@@ -426,7 +427,7 @@ def ordens_do_simulador(raiz: Path, hoje: date, ordens: pd.DataFrame) -> pd.Data
     registros = {"Composto": pd.read_csv(raiz / ARQUIVO_REGISTRO_V3, parse_dates=["data"]),
                  "Conservadora": pd.read_csv(raiz / ARQUIVO_CONSERVADORA_V3, parse_dates=["data"])}
     for carteira, arquivo in (("DeepSeek", ARQUIVO_DEEPSEEK), ("Controle", ARQUIVO_CONTROLE), ("Top-5", ARQUIVO_TOP5),
-                              ("12/3", ARQUIVO_MISTA), ("Fermiônica", ARQUIVO_FERMIONICA),
+                              ("12/3", ARQUIVO_MISTA), ("12/3 + Bitcoin", ARQUIVO_MISTA_NOVA), ("Fermiônica", ARQUIVO_FERMIONICA),
                               ("Composto 80/20", ARQUIVO_COMPOSTO_80_20), ("Rényi-2", ARQUIVO_RENYI2),
                               ("Deep Research", ARQUIVO_DEEP_RESEARCH)):
         if (raiz / arquivo).exists():
@@ -526,18 +527,23 @@ def atualizar_top5(raiz: Path, git: Git, pesos_do_dia: Callable[[pd.Timestamp], 
 
 def atualizar_mista(raiz: Path, git: Git, pesos_do_dia: Callable[[pd.Timestamp], pd.Series]) -> str:
     """Appends the 12/3 records due on the Composite's record (``core.top5.registros_devidos`` from ``core.mista.INICIO``;
-    ``pesos_do_dia``: ``core.mista.pesos_do_dia``) and commits the file."""
+    ``pesos_do_dia``: ``core.mista.pesos_do_dia``), in the new account's file too once it is open, and commits them."""
     from core import mista, top5
     if not (raiz / ARQUIVO_REGISTRO_V3).exists():
         return "12/3: sem o registro da Composite"
     composto = pd.read_csv(raiz / ARQUIVO_REGISTRO_V3, parse_dates=["data"])
-    novas = top5.registros_devidos(composto, top5.ler(raiz / ARQUIVO_MISTA), pesos_do_dia, mista.INICIO)
-    if not novas.empty:
-        top5.acrescentar(raiz / ARQUIVO_MISTA, novas)
-    if not pendentes(git, [ARQUIVO_MISTA.as_posix()]):
+    inicios = {ARQUIVO_MISTA: mista.INICIO}
+    if (raiz / ARQUIVO_MISTA_NOVA).exists():
+        inicios[ARQUIVO_MISTA_NOVA] = mista.INICIO_NOVA
+    for arquivo, inicio in inicios.items():
+        novas = top5.registros_devidos(composto, top5.ler(raiz / arquivo), pesos_do_dia, inicio)
+        if not novas.empty:
+            top5.acrescentar(raiz / arquivo, novas)
+    mudados = pendentes(git, [arquivo.as_posix() for arquivo in inicios])
+    if not mudados:
         return "12/3: em dia"
     base = f"{top5.ler(raiz / ARQUIVO_MISTA)['base'].max():%d/%m/%Y}"
-    commitar(git, [ARQUIVO_MISTA.as_posix()], f"data: registro da 12/3 de {base} (manutenção)")
+    commitar(git, [arquivo.as_posix() for arquivo in inicios], f"data: registro da 12/3 de {base} (manutenção)")
     return f"12/3: registro de {base}"
 
 

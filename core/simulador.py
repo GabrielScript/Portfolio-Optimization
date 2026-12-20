@@ -24,14 +24,15 @@ CAPITAL_OPCOES = 0.0               # no options sleeve: the user invests only in
 # the Composite's score and the log det of their correlation (``core.fermionica_fantasma.CARTEIRA``, DECISOES 348);
 # Composto 80/20: 80% the Composite and 20% a Bitcoin ETF, a ghost (``core.composto_80_20``, 2026-11-13); Rényi-2: the
 # Composite's names at the weights of least Rényi-2 purity (``core.renyi2_fantasma.CARTEIRA``, DECISOES 398); Deep Research:
-# a deep-research report's portfolio, frozen as written (``core.deep_research_fantasma.CARTEIRA``, DECISOES 403)
+# a deep-research report's portfolio, frozen as written (``core.deep_research_fantasma.CARTEIRA``, DECISOES 403);
+# 12/3 + Bitcoin: the Composite's account turned into the 12/3 on 21/12/2026 (``core.mista.CONTA_NOVA``, DECISOES 415)
 CARTEIRAS = ("Composto", "Conservadora", "DeepSeek", "Controle", "Top-5", "12/3", "Fermiônica", "Composto 80/20",
-             "Rényi-2", "Deep Research")
+             "Rényi-2", "Deep Research", "12/3 + Bitcoin")
 # a gain on a BDR or a BR-listed ETF pays 15% with no R$ 20 mil exemption; a R$ 10,000 account never sells R$ 20 mil of
 # stocks in a month, so stocks stay exempt. The 12/3 holds BDRs (the user, 2026-11-07: the ghost net of that tax) and the
 # Composto 80/20 the Bitcoin ETF
 CARTEIRAS_COM_IR = ("12/3", "12/3 (base)", "12/3 + Sentinela",    # the two 12/3 copies: core.sentinela.conta (2026-11-08)
-                    "Composto 80/20")
+                    "Composto 80/20", "12/3 + Bitcoin")
 IR = 0.15
 REFERENCIAS = ("BOVA11",)              # comparison only, never invested (IVVB11 dropped, user 2026-11-03)
 CUSTOS = Custos(emolumentos=0.0003, impacto=1.0)    # the same as the real-money plan in the app

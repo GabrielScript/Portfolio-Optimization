@@ -125,3 +125,4 @@ data,script,configuracao
 2026-12-20,mista_teto_avaliar.py,"12/3 max R$ 200: the Composite with 12 names + the 3 US BDRs/ETFs of highest 12-1 momentum, every asset with a raw close <= R$ 200 at the decision, 1/15 each, every 63 sessions, 10 bps, 2021-2026"
 2026-12-20,mista_teto_avaliar.py,"12/3 max R$ 500: the 12/3 with every asset at a raw close <= R$ 500 at the decision, 1/15 each, every 63 sessions, 10 bps, 2021-2026"
 2026-12-20,mista_teto_avaliar.py,"12/3 max R$ 500 + 5: the same with M1RN34, P2AN34, BIHA39, Z1TA34 and M1PC34 also candidates for the US sleeve"
+2026-12-20,mista_btc_avaliar.py,"12/3 + 5% BTC: the 12/3 (cap R$ 500, 37 US candidates) at 95% and BITH11 at 5%, reset every 63 sessions, 10 bps, 08/2021-2026"

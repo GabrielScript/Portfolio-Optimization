@@ -123,3 +123,5 @@ data,script,configuracao
 2026-11-28,composto_variantes_avaliar.py,"QUBO-56c: attempt 56 (full-universe annealed QUBO on the Composite score, <=4 per sector, then maximum Sharpe) with the Grinold-Kahn alpha scaled by sqrt(12), house rules, every 63 sessions, 10 bps"
 2026-11-28,composto_variantes_avaliar.py,"QUBO-56c-EW: QUBO-56c's picks at equal weights, house rules, every 63 sessions, 10 bps"
 2026-12-20,mista_teto_avaliar.py,"12/3 max R$ 200: the Composite with 12 names + the 3 US BDRs/ETFs of highest 12-1 momentum, every asset with a raw close <= R$ 200 at the decision, 1/15 each, every 63 sessions, 10 bps, 2021-2026"
+2026-12-20,mista_teto_avaliar.py,"12/3 max R$ 500: the 12/3 with every asset at a raw close <= R$ 500 at the decision, 1/15 each, every 63 sessions, 10 bps, 2021-2026"
+2026-12-20,mista_teto_avaliar.py,"12/3 max R$ 500 + 5: the same with M1RN34, P2AN34, BIHA39, Z1TA34 and M1PC34 also candidates for the US sleeve"

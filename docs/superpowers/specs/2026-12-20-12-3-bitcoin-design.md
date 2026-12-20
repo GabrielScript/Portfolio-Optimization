@@ -30,3 +30,8 @@ The user: "Início esse novo braço do 12/3 com o mesmo patrimônio e conta comp
 the Composite's 27/10 record (what the account already holds), the three US picks of the rule on the 18/12 data (A1MD34,
 D1EL34, S1TX34), 6.33% each, and BITH11 5%. It pays the costs of the change. Later records follow the Composite's. The
 account "12/3" of 09/11 goes on being recorded, off the screen; it takes the same rule from the next record.
+
+## Addendum 3 (2026-12-20, after the reading, before the account's first own trade)
+
+The user, shown both readings: "Pode mudar o Bitcoin para 1% então". The live weight goes from 5% to **1%** (the 15 names
+6.60% each), in the rule and in the record that trades at the 21/12 close. No new trial: the 1% arm is in the reading.

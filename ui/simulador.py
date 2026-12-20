@@ -21,7 +21,7 @@ MISTA = "12/3"                      # the screen's name of core.mista.CONTA_NOVA
 BOVA11 = "BOVA11"
 SOBRE = (f"Conta fictícia: R\\$ {formato.inteiro(CAPITAL_ACOES)} em ações da Composite desde {INICIO:%d/%m/%Y}, com "
          f"custos, ao lado dos mesmos R\\$ {formato.inteiro(CAPITAL_ACOES)} no BOVA11 e na Selic. A "
-         f"{MISTA} é uma carteira em teste que parte dessa mesma conta: 12 ações da Composite, 3 BDRs e 5% em Bitcoin. "
+         f"{MISTA} é uma carteira em teste que parte dessa mesma conta: 12 ações da Composite, 3 BDRs e 1% em Bitcoin. "
          "A oficial é a Composite.")
 # fixed pt-BR decimals through a Styler (the finish review: "localized" dropped trailing zeros)
 REAIS_DAS_POSICOES = ["Fechamento na troca (R$)", "Valor (R$)"]

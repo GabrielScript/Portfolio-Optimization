@@ -116,16 +116,16 @@ def test_the_users_five_bdrs_are_candidates_and_pay_the_bdr_tax_but_stay_out_of_
     assert not {f"{papel}.SA" for papel in cinco} & set(get_tickers_eua())
 
 
-def test_bitcoin_gets_five_percent_and_the_fifteen_names_share_the_rest():
+def test_bitcoin_gets_one_percent_and_the_fifteen_names_share_the_rest():
     quinze = pd.Series(1 / 15, index=[*(f"P{i}.SA" for i in range(12)), "S1TX34", "ITLC34", "A1MD34"])
     pesos = mista.com_bitcoin(quinze)
-    assert pesos["BITH11"] == pytest.approx(0.05) and len(pesos) == 16
-    assert pesos.drop("BITH11").to_numpy() == pytest.approx([0.95 / 15] * 15)
+    assert pesos["BITH11"] == pytest.approx(0.01) and len(pesos) == 16
+    assert pesos.drop("BITH11").to_numpy() == pytest.approx([0.99 / 15] * 15)
 
 
 def test_the_email_states_the_bitcoin_slice():
     from core import alerta_email
-    assert "5% em Bitcoin" in alerta_email.CARTEIRAS["12/3"][1]
+    assert "1% em Bitcoin" in alerta_email.CARTEIRAS["12/3"][1]
 
 
 def test_the_new_account_is_the_composites_account_until_its_own_first_record():
@@ -141,5 +141,5 @@ def test_the_new_account_is_the_composites_account_until_its_own_first_record():
     pd.testing.assert_frame_equal(de[mista.CONTA_NOVA], de["Composto"])
     registro = top5.ler(raiz / "simulador" / "mista_12_3_bitcoin.csv")
     primeiro = registro[registro["data"] == mista.INICIO_NOVA].set_index("ticker")["peso"]
-    assert len(primeiro) == 16 and primeiro.sum() == pytest.approx(1.0) and primeiro["BITH11"] == pytest.approx(0.05)
+    assert len(primeiro) == 16 and primeiro.sum() == pytest.approx(1.0) and primeiro["BITH11"] == pytest.approx(0.01)
     assert mista.CONTA_NOVA in simulador.CARTEIRAS_COM_IR

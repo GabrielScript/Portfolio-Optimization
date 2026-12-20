@@ -49,7 +49,7 @@ continuam na conta), e acompanha cada uma ao vivo.
 dividendos, momento, valor (preço barato frente ao lucro) e crescimento do lucro. Pesos iguais, no máximo 4 por \
 setor, troca a cada 3 meses. Só compra ações.
 - **12/3**: carteira em teste, só na conta simulada: as 12 primeiras ações da Composite, 3 BDRs \
-americanas e 5% em Bitcoin (BITH11), só com ativos de até R\\$ 500. Parte da conta da Composite em 21/12/2026.
+americanas e 1% em Bitcoin (BITH11), só com ativos de até R\\$ 500. Parte da conta da Composite em 21/12/2026.
 - **Conservadora**: a mesma regra com uma nota mais simples (baixa volatilidade, dividendos e momento). Serve de \
 comparação e de base.
 - **Compra: fracionário e lote.** A carteira compra números inteiros de ações, sem esperar fechar um lote. O lote \

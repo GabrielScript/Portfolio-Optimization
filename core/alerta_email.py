@@ -52,11 +52,11 @@ CARTEIRAS = {
     "Controle": ("Controle", "todas as ações que o DeepSeek avaliou, em pesos iguais, sem o filtro do modelo"),
     "Top-5": ("Composite top-5", "as 5 ações de maior nota da Composite, no máximo uma por setor, 20% cada"),
     "12/3": ("12/3 de 09/11", "as 12 primeiras da Composite mais as 3 BDRs americanas de maior momentum, 1/15 cada, "
-                              "com ativos de até R$ 500 na data da escolha e 5% em Bitcoin pelo ETF BITH11 "
+                              "com ativos de até R$ 500 na data da escolha e 1% em Bitcoin pelo ETF BITH11 "
                               "(regras de 20/12/2026), "
                               "com 15% de Imposto de Renda sobre o lucro das BDRs e do ETF"),
     "12/3 + Bitcoin": ("12/3", "a conta da Composite que virou 12/3 em 21/12/2026: 12 ações da Composite, 3 BDRs "
-                               "americanas e 5% em Bitcoin pelo ETF BITH11, com ativos de até R$ 500 na data da escolha e "
+                               "americanas e 1% em Bitcoin pelo ETF BITH11, com ativos de até R$ 500 na data da escolha e "
                                "15% de Imposto de Renda sobre o lucro das BDRs e do ETF"),
     "Fermiônica": ("Fermiônica", "15 ações escolhidas pela nota da Composite e pela baixa correlação entre elas, "
                                  "em pesos iguais"),

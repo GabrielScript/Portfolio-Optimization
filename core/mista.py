@@ -6,7 +6,7 @@ gate: followed forward, net of the BDR tax (the simulator's ``TRIBUTADOS_15``), 
 
 Since 2026-12-20 (the user; ``docs/superpowers/specs/2026-12-20-12-3-price-cap-500-design.md``) every asset, stock or BDR,
 must cost at most ``TETO_DE_PRECO`` at the decision, by its raw close, and the US candidates are
-``ativos_eua.CANDIDATAS_12_3``. Since the same day 5% goes to Bitcoin (BITH11) and the 15 names share the other 95%
+``ativos_eua.CANDIDATAS_12_3``. Since the same day 1% goes to Bitcoin (BITH11) and the 15 names share the other 99%
 (``2026-12-20-12-3-bitcoin-design.md``). The 27/10 record was decided before those rules.
 
 Its record (``simulador/mista_12_3.csv``) has the Top-5's columns and dating (``core.top5``): ``base`` is the Composite
@@ -34,7 +34,7 @@ NOMES_BR = 12
 NOMES_EUA = 3
 NOMES = NOMES_BR + NOMES_EUA
 TETO_DE_PRECO = 500.0                     # R$ a share at the decision, in both sleeves (the user, 2026-12-20)
-PESO_BITCOIN = 0.05                       # of the whole, in BITH11, reset at each record (the user, 2026-12-20)
+PESO_BITCOIN = 0.01                       # of the whole, in BITH11, reset at each record (the user, 2026-12-20)
 # the account on the screen (the user, 2026-12-20, DECISOES 415): the Composite's own account, same orders, until the close
 # of INICIO_NOVA, when it trades into the 12/3 with Bitcoin. Its first record: the Composite's 12 best names of 27/10, the
 # US picks on the 18/12 data. The account "12/3" of 09/11 goes on being recorded, off the screen
@@ -89,7 +89,7 @@ def combinar(pesos_br: pd.Series, eua: Sequence[str]) -> pd.Series:
 
 
 def com_bitcoin(pesos: pd.Series) -> pd.Series:
-    """``pesos`` scaled to 95% and BITH11 (``core.composto_80_20.ETF``) at ``PESO_BITCOIN``."""
+    """``pesos`` scaled to 99% and BITH11 (``core.composto_80_20.ETF``) at ``PESO_BITCOIN``."""
     return pesos_mistos(pesos, PESO_BITCOIN)
 
 

@@ -1,7 +1,8 @@
 """
 mista_teto_avaliar.py - The 12/3 with the R$ 200 price cap: the one reading of
-docs/superpowers/specs/2026-12-20-12-3-price-cap-design.md (pre-registered before any number). DECISOES 298's window and
-method, one process a phase (0, 21 or 42):
+docs/superpowers/specs/2026-12-20-12-3-price-cap-design.md, then the R$ 500 cap with five more candidates
+(2026-12-20-12-3-price-cap-500-design.md), each pre-registered before any number. DECISOES 298's window and method,
+one process a phase (0, 21 or 42):
 
     ../Portfolio-Optimization/.venv/Scripts/python -X utf8 scripts/mista_teto_avaliar.py 0 > kan_run/mista_teto_0.txt
 """
@@ -20,7 +21,7 @@ import pyarrow.parquet as pq
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from ativos_eua import ATIVOS_EUA  # noqa: E402
+from ativos_eua import ATIVOS_EUA, CANDIDATAS_12_3  # noqa: E402
 from core import market_data  # noqa: E402
 from core.backtest import Congelamento, Estrategia, ResultadoBacktest, walk_forward_dinamico  # noqa: E402
 from core.composto import estrategia_por_nota  # noqa: E402
@@ -36,11 +37,11 @@ from scripts.qpo_montar import FOLDER, LAST_SESSION, RUN_DATE  # noqa: E402
 from scripts.qubo_universo_avaliar import _value_score, with_retries  # noqa: E402
 from scripts.xquad_avaliar import COMPOSITE, DSR_MIN, P_MIN, metricas  # noqa: E402
 
-LIVRE, COM_TETO = "12/3", "12/3 max R$ 200"
+LIVRE, COM_TETO, MAIS_CINCO = "12/3", f"12/3 max R$ {TETO_DE_PRECO:.0f}", f"12/3 max R$ {TETO_DE_PRECO:.0f} + 5"
 INICIO_DA_LEITURA = pd.Timestamp("2021-01-04")
 INICIO_EUA, INICIO_BR = date(2019, 1, 1), date(2009, 1, 1)
 PRECO_RUIM = ("AVGO34", pd.Timestamp("2021-09-17"))            # DECISOES 141 and 298
-N_DSR = 216
+N_DSR = 218
 CUSTO_BPS = 10.0
 REPLAY_CAGR = {0: 0.218, 21: 0.200, 42: 0.193}                 # DECISOES 405
 REPLAY_TOL = 0.0015
@@ -85,7 +86,7 @@ def main(argv: list[str]) -> int:
     nota, _ = _value_score(avaliar_conservadora.carregar_mensal(FOLDER), com_crescimento=True)
     selic = market_data.obter_selic_meta(RUN_DATE)
     cdi = with_retries(lambda: market_data.baixar_cdi_diario(ANOS_DE_CDI, hoje=RUN_DATE))
-    (precos_eua, volume_eua, brutos_eua), sha_eua = ler_gold([ativo["ticker"] for ativo in ATIVOS_EUA], INICIO_EUA,
+    (precos_eua, volume_eua, brutos_eua), sha_eua = ler_gold(CANDIDATAS_12_3, INICIO_EUA,
                                                              ["tr_close", "volume_brl", "close"])
     (brutos_br,), sha_br = ler_gold(dados.precos.columns, INICIO_BR, ["close"])
     print(f"DSR N {N_DSR}; US slice {sha_eua[:16]}, BR raw closes {sha_br[:16]}; "
@@ -102,13 +103,17 @@ def main(argv: list[str]) -> int:
     br = {LIVRE: rodar(estrategia_por_nota(nota, dados.setores, nomes=NOMES_BR, limites=limites_br()), LIVRE),
           COM_TETO: rodar(estrategia_br(nota, dados.setores, brutos_br), COM_TETO)}
     datas = [data for data in br[LIVRE].pesos_alvo.index if data >= INICIO_DA_LEITURA]
-    escolhas = {LIVRE: {data: escolher_eua(precos_eua, volume_eua, data, NOMES_EUA) for data in datas},
-                COM_TETO: {data: escolher_eua_no_teto(precos_eua, volume_eua, brutos_eua, data) for data in datas}}
+    br[MAIS_CINCO] = br[COM_TETO]
+    da_lista = [ativo["ticker"] for ativo in ATIVOS_EUA]
+    precos_32, volume_32 = precos_eua[da_lista], volume_eua[da_lista]
+    escolhas = {LIVRE: {data: escolher_eua(precos_32, volume_32, data, NOMES_EUA) for data in datas},
+                COM_TETO: {data: escolher_eua_no_teto(precos_32, volume_32, brutos_eua, data) for data in datas},
+                MAIS_CINCO: {data: escolher_eua_no_teto(precos_eua, volume_eua, brutos_eua, data) for data in datas}}
     for data in datas:                                                                     # the rule, on the outcome
         alvo = br[COM_TETO].pesos_alvo.loc[data]
         vespera = brutos_br.index[brutos_br.index < data][-1]
         if not (set(alvo.index[alvo > 0]) <= dentro_do_teto(brutos_br, vespera)
-                and set(escolhas[COM_TETO][data]) <= dentro_do_teto(brutos_eua, data)):
+                and {*escolhas[COM_TETO][data], *escolhas[MAIS_CINCO][data]} <= dentro_do_teto(brutos_eua, data)):
             print(f"  {data:%d/%m/%Y}: a held name is above R$ {TETO_DE_PRECO:.0f} (a refused portfolio kept, or a bug)")
     curvas = {nome: curva_mista(resultado.valores.dropna(), precos_eua, escolhas[nome], NOMES_EUA, CUSTO_BPS)
               for nome, resultado in br.items()}
@@ -125,9 +130,13 @@ def main(argv: list[str]) -> int:
     print("BR names changed by the cap: " + ("; ".join(f"{data:%d/%m/%Y} {sorted(nomes)}" for data, nomes in diferentes
                                                         if nomes) or "none"))
     imprimir_escolhas(escolhas[LIVRE], escolhas[COM_TETO], brutos_eua)
-    p, dsr = float(tabela.loc[COM_TETO, "P[> Comp]"]), float(tabela.loc[COM_TETO, "DSR"])
-    print(f"Gate, phase {fase}: P[> Composite] {p:.3f}, DSR {dsr:.3f}: "
-          + ("ok" if p >= P_MIN and dsr >= DSR_MIN else "fails"))
+    cinco = [(f"{data:%d/%m/%Y}", nomes) for data, nomes in escolhas[MAIS_CINCO].items()
+             if nomes != escolhas[COM_TETO][data]]
+    print(f"{MAIS_CINCO}, rebalances with other US picks: {cinco or 'none'}")
+    for nome in (COM_TETO, MAIS_CINCO):
+        p, dsr = float(tabela.loc[nome, "P[> Comp]"]), float(tabela.loc[nome, "DSR"])
+        print(f"Gate, phase {fase}, {nome}: P[> Composite] {p:.3f}, DSR {dsr:.3f}: "
+              + ("ok" if p >= P_MIN and dsr >= DSR_MIN else "fails"))
     print(f"Done in {time.perf_counter() - inicio:.0f} s")
     return 0
 

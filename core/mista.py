@@ -4,8 +4,9 @@ mista.py - The 12/3 ghost (the user, 2026-11-07; DECISOES 298-299): at each Comp
 eligible US set (``ativos_eua``), 1/15 each. The arm that led the 2021-2026 reading of DECISOES 298 without passing its
 gate: followed forward, net of the BDR tax (the simulator's ``TRIBUTADOS_15``), not a decision.
 
-Since 2026-12-20 (the user; ``docs/superpowers/specs/2026-12-20-12-3-price-cap-design.md``) every asset, stock or BDR,
-must cost at most ``TETO_DE_PRECO`` at the decision, by its raw close. The 27/10 record was decided before that rule.
+Since 2026-12-20 (the user; ``docs/superpowers/specs/2026-12-20-12-3-price-cap-500-design.md``) every asset, stock or BDR,
+must cost at most ``TETO_DE_PRECO`` at the decision, by its raw close, and the US candidates are
+``ativos_eua.CANDIDATAS_12_3``. The 27/10 record was decided before those rules.
 
 Its record (``simulador/mista_12_3.csv``) has the Top-5's columns and dating (``core.top5``): ``base`` is the Composite
 record and ``data`` the session it trades at, the first session after the registration day on.
@@ -30,7 +31,7 @@ CARTEIRA = "12/3"
 NOMES_BR = 12
 NOMES_EUA = 3
 NOMES = NOMES_BR + NOMES_EUA
-TETO_DE_PRECO = 200.0                     # R$ a share at the decision, in both sleeves (the user, 2026-12-20)
+TETO_DE_PRECO = 500.0                     # R$ a share at the decision, in both sleeves (the user, 2026-12-20)
 INICIO = pd.Timestamp("2026-11-09")       # registered on Saturday 07/11: the next session's close is the first trade
 GOLD = Path("D:/b3-datalake/gold/equity_adjusted.parquet")
 DIAS_DE_HISTORIA = 800                    # calendar days read for the US names: 12 months of volume and 252 sessions
@@ -94,7 +95,7 @@ def pesos_do_dia(data: pd.Timestamp) -> pd.Series:
     """The 12/3 decided on the close of ``data``: the BR sleeve from the lake's exports with the Composite's own score
     and training window (``scripts.paper_v3``), the US picks and the raw closes of the price cap from the lake's gold
     table up to ``data``."""
-    from ativos_eua import ATIVOS_EUA
+    from ativos_eua import CANDIDATAS_12_3
     from scripts.paper_v2 import treino_do_dia
     from scripts.paper_v3 import ler_dados_do_composto, nota_do_composto
     dados = ler_dados_do_composto()
@@ -102,6 +103,5 @@ def pesos_do_dia(data: pd.Timestamp) -> pd.Series:
     treino = treino_do_dia(dados.lago, data)
     [fechamentos_br] = _do_lago(treino.columns, data, ["close"])
     br = estrategia_br(nota, dados.lago.setores, fechamentos_br)(treino)
-    precos, volume, fechamentos = _do_lago([ativo["ticker"] for ativo in ATIVOS_EUA], data,
-                                           ["tr_close", "volume_brl", "close"])
+    precos, volume, fechamentos = _do_lago(CANDIDATAS_12_3, data, ["tr_close", "volume_brl", "close"])
     return combinar(br, escolher_eua_no_teto(precos, volume, fechamentos, data))

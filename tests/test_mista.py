@@ -69,10 +69,10 @@ def test_the_email_says_what_the_12_3_is():
     assert "BDR" in descricao and "Imposto de Renda" in descricao
 
 
-def test_the_price_cap_is_200_reais_on_the_last_raw_close_up_to_the_decision():
-    assert mista.TETO_DE_PRECO == 200.0
+def test_the_price_cap_is_500_reais_on_the_last_raw_close_up_to_the_decision():
+    assert mista.TETO_DE_PRECO == 500.0
     dias = pd.to_datetime(["2026-10-26", "2026-10-27", "2026-10-28"])
-    fechamentos = pd.DataFrame({"NO_TETO": [300.0, 200.0, 300.0], "ACIMA": [100.0, 200.01, 100.0],
+    fechamentos = pd.DataFrame({"NO_TETO": [600.0, 500.0, 600.0], "ACIMA": [100.0, 500.01, 100.0],
                                 "SEM_NEGOCIO_NO_DIA": [150.0, None, 900.0], "SEM_PRECO": [None, None, 10.0]}, index=dias)
     assert mista.dentro_do_teto(fechamentos, dias[1]) == {"NO_TETO", "SEM_NEGOCIO_NO_DIA"}
 
@@ -85,7 +85,7 @@ def test_a_stock_above_the_cap_gives_its_slot_to_the_next_score_and_the_scores_d
         return NOTAS.reindex(candidatos)
 
     livre = mista.estrategia_br(nota, SETORES, _fechamentos())(_treino())
-    com_teto = mista.estrategia_br(nota, SETORES, _fechamentos(E=250.0))(_treino())
+    com_teto = mista.estrategia_br(nota, SETORES, _fechamentos(E=550.0))(_treino())
     assert "E.SA" in livre.index and "E.SA" not in com_teto.index
     assert len(com_teto) == 12 and set(com_teto.index) - set(livre.index) == {"M.SA"}
     assert vistos == [set(NOTAS.index)] * 2         # the score still ranks every eligible name
@@ -99,9 +99,18 @@ def test_the_us_names_are_the_highest_momentum_within_the_cap():
     volume = pd.DataFrame(5e6, index=dias, columns=precos.columns)
     fechamentos = pd.DataFrame(50.0, index=dias, columns=precos.columns).assign(CARO=830.0)
     assert mista.escolher_eua_no_teto(precos, volume, fechamentos, dias[-1]) == ["A", "B", "C"]
-    assert mista.escolher_eua_no_teto(precos, volume, fechamentos.assign(CARO=200.0), dias[-1]) == ["CARO", "A", "B"]
+    assert mista.escolher_eua_no_teto(precos, volume, fechamentos.assign(CARO=500.0), dias[-1]) == ["CARO", "A", "B"]
 
 
 def test_the_email_states_the_cap():
     from core import alerta_email
-    assert "R$ 200" in alerta_email.CARTEIRAS["12/3"][1]
+    assert "R$ 500" in alerta_email.CARTEIRAS["12/3"][1]
+
+
+def test_the_users_five_bdrs_are_candidates_and_pay_the_bdr_tax_but_stay_out_of_the_optimizer():
+    from ativos_eua import CANDIDATAS_12_3, get_tickers_eua
+    from core.simulador import TRIBUTADOS_15
+    cinco = {"M1RN34", "P2AN34", "BIHA39", "Z1TA34", "M1PC34"}
+    assert cinco <= set(CANDIDATAS_12_3) and len(CANDIDATAS_12_3) == len(set(CANDIDATAS_12_3)) == 37
+    assert cinco <= TRIBUTADOS_15
+    assert not {f"{papel}.SA" for papel in cinco} & set(get_tickers_eua())

@@ -49,6 +49,10 @@ ATIVOS_EUA = [
     {"ticker": "NASD11", "nome": "ETF Nasdaq-100 (Trend)", "setor": "EUA Índice"},
 ]
 
+# the 12/3 account's US candidates (the user, 2026-12-20): the list above plus five names, Moderna, Palo Alto, iShares
+# Cybersecurity, Zeta and Marathon Petroleum. Liquidity, price cap and momentum still decide; the optimizer ignores them
+CANDIDATAS_12_3 = (*(ativo["ticker"] for ativo in ATIVOS_EUA), "M1RN34", "P2AN34", "BIHA39", "Z1TA34", "M1PC34")
+
 AVISO_EUA = ("EUA: BDRs sem dividendos no lago (retorno só de preço, em reais, com o dólar dentro); ganho em BDR paga "
              "15% de IR sem a isenção de R$ 20 mil por mês das ações, e os dividendos vão pelo carnê-leão. "
              "Desligado por padrão: no backtest de 27/10/2026, o EUA melhorou a Mín. Vol e piorou o Kelly.")

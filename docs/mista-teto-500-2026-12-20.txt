@@ -1,0 +1,145 @@
+The 12/3 with a R$ 500 price cap, and with five more US candidates: the one reading (2026-12-20)
+Pre-registration: docs/superpowers/specs/2026-12-20-12-3-price-cap-500-design.md (f5376cc). Code: core/mista.py, scripts/mista_teto_avaliar.py.
+Pre-tax; BDR dividends missing (understates the US leg).
+
+DSR N 218; US slice 11f1954e12bb1848, BR raw closes c42df5af15425f5e; BR names without a raw close: ['ACES4', 'ARCE3', 'BELG4', 'CESP4', 'CMET4', 'CPNY3', 'CPSL3', 'CRTP5', 'CSTB4', 'DPPI4', 'DSUL3', 'EMBR4', 'ESTC11', 'MAGS5', 'MYPK4', 'PLAS4', 'PRGA4', 'PTIP4', 'RIPI4', 'RPSA4', 'TCOC4', 'TLCP4', 'TSEP4', 'WEGE4']
+
+=== Phase 0: 22/01/2021 to 16/10/2026; anchor: Composite replay 21.77% ===
+                     CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR
+12/3                0.281 0.185   0.837    1.229 -0.194   1.446          0.075      1.672      0.896          0.148      2.563 0.939
+12/3 max R$ 500     0.278 0.182   0.838    1.235 -0.194   1.433          0.072      1.667      0.896          0.145      2.556 0.941
+12/3 max R$ 500 + 5 0.268 0.183   0.791    1.162 -0.203   1.318          0.065      1.451      0.857          0.138      2.391 0.922
+Composite           0.209 0.182   0.530    0.762 -0.223   0.935            NaN        NaN        NaN          0.088      1.921 0.863
+BOVA11              0.108 0.187   0.056    0.080 -0.264   0.408         -0.071     -1.589      0.034            NaN        NaN   NaN
+      12/3  12/3 max R$ 500  12/3 max R$ 500 + 5  Composite  BOVA11
+2021 27.6%            27.6%                25.9%      23.1%  -10.9%
+2022  1.6%             1.6%                 0.3%       4.4%    5.1%
+2023 37.8%            37.8%                35.2%      36.2%   23.1%
+2024 41.8%            41.8%                41.8%       5.8%  -10.1%
+2025 31.9%            31.9%                31.9%      42.0%   34.7%
+2026 21.6%            20.2%                20.2%      11.3%   28.0%
+BR names changed by the cap: none
+US picks at each rebalance (12/3 with its raw closes | 12/3 max R$ 500):
+  22/01/2021  TSLA34 145, AMZO34 115, AAPL34 76  |  TSLA34 145, AMZO34 115, AAPL34 76
+  28/04/2021  TSLA34 116, DISB34 66, NVDC34 68  |  TSLA34 116, DISB34 66, NVDC34 68
+  28/07/2021  TSLA34 103, NVDC34 21, GOGL34 93  |  TSLA34 103, NVDC34 21, GOGL34 93
+  27/10/2021  TSLA34 180, GOGL34 109, JPMC34 94  |  TSLA34 180, GOGL34 109, JPMC34 94
+  28/01/2022  NVDC34 26, GOGL34 96, MSFT34 69  |  NVDC34 26, GOGL34 96, MSFT34 69
+  03/05/2022  NVDC34 20, TSLA34 141, A1MD34 453  |  NVDC34 20, TSLA34 141, A1MD34 453
+  01/08/2022  EXXO34 122, COCA34 56, TSLA34 144  |  EXXO34 122, COCA34 56, TSLA34 144
+  31/10/2022  EXXO34 143, COCA34 52, AAPL34 79  |  EXXO34 143, COCA34 52, AAPL34 79
+  31/01/2023  EXXO34 74, COCA34 52, BERK34 79  |  EXXO34 74, COCA34 52, BERK34 79
+  05/05/2023  NFLX34 32, NVDC34 30, EXXO34 67  |  NFLX34 32, NVDC34 30, EXXO34 67
+  03/08/2023  NVDC34 45, NFLX34 42, M1TA34 55  |  NVDC34 45, NFLX34 42, M1TA34 55
+  03/11/2023  NVDC34 46, M1TA34 55, A1MD34 69  |  NVDC34 46, M1TA34 55, A1MD34 69
+  06/02/2024  C2OI34 25, NVDC34 71, M1TA34 81  |  C2OI34 25, NVDC34 71, M1TA34 81
+  09/05/2024  C2OI34 44, NVDC34 95, M1TA34 87  |  C2OI34 44, NVDC34 95, M1TA34 87
+  07/08/2024  M2ST34 102, NVDC34 12, C2OI34 40  |  M2ST34 102, NVDC34 12, C2OI34 40
+  04/11/2024  M2ST34 18, NVDC34 16, C2OI34 43  |  M2ST34 18, NVDC34 16, C2OI34 43
+  07/02/2025  M2ST34 27, TSLA34 66, NVDC34 16  |  M2ST34 27, TSLA34 66, NVDC34 16
+  14/05/2025  P2LT34 244, M2ST34 33, NFLX34 129  |  P2LT34 244, M2ST34 33, NFLX34 129
+  12/08/2025  P2LT34 339, M2ST34 30, C2OI34 70  |  P2LT34 339, M2ST34 30, C2OI34 70
+  07/11/2025  P2LT34 316, C2OI34 66, AVGO34 26  |  P2LT34 316, C2OI34 66, AVGO34 26
+  11/02/2026  MUTC34 356, ITLC34 42, A1MD34 138  |  MUTC34 356, ITLC34 42, A1MD34 138
+  18/05/2026  MUTC34 567, ITLC34 90, A1MD34 263  |  ITLC34 90, A1MD34 263, GOGL34 165
+  14/08/2026  MUTC34 854, W1DC34 2615, ITLC34 90  |  ITLC34 90, A1MD34 335, LILY34 208
+US slots changed by the cap: 3 of 69; rebalances with fewer than 3 US names within it: 0
+12/3 max R$ 500 + 5, rebalances with other US picks: [('27/10/2021', ['M1RN34', 'TSLA34', 'GOGL34']), ('28/01/2022', ['NVDC34', 'M1RN34', 'GOGL34']), ('31/01/2023', ['EXXO34', 'M1RN34', 'COCA34'])]
+Gate, phase 0, 12/3 max R$ 500: P[> Composite] 0.896, DSR 0.941: fails
+Gate, phase 0, 12/3 max R$ 500 + 5: P[> Composite] 0.857, DSR 0.922: fails
+Done in 388 s
+
+DSR N 218; US slice 11f1954e12bb1848, BR raw closes c42df5af15425f5e; BR names without a raw close: ['ACES4', 'ARCE3', 'BELG4', 'CESP4', 'CMET4', 'CPNY3', 'CPSL3', 'CRTP5', 'CSTB4', 'DPPI4', 'DSUL3', 'EMBR4', 'ESTC11', 'MAGS5', 'MYPK4', 'PLAS4', 'PRGA4', 'PTIP4', 'RIPI4', 'RPSA4', 'TCOC4', 'TLCP4', 'TSEP4', 'WEGE4']
+
+=== Phase 21: 25/02/2021 to 16/10/2026; anchor: Composite replay 19.99% ===
+                     CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR
+12/3                0.327 0.186   1.021    1.532 -0.190   1.719          0.116      2.469      0.981          0.177      2.879 0.835
+12/3 max R$ 500     0.334 0.184   1.056    1.588 -0.190   1.754          0.121      2.628      0.986          0.182      2.984 0.859
+12/3 max R$ 500 + 5 0.325 0.184   1.021    1.531 -0.190   1.709          0.114      2.480      0.981          0.175      2.883 0.833
+Composite           0.202 0.183   0.494    0.710 -0.209   0.969            NaN        NaN        NaN          0.075      1.547 0.422
+BOVA11              0.120 0.185   0.105    0.150 -0.264   0.454         -0.054     -1.188      0.070            NaN        NaN   NaN
+      12/3  12/3 max R$ 500  12/3 max R$ 500 + 5  Composite  BOVA11
+2021 41.6%            41.6%                38.8%      29.1%   -6.3%
+2022 -0.6%            -0.6%                -1.7%      10.1%    5.1%
+2023 30.7%            30.7%                30.1%      32.3%   23.1%
+2024 54.8%            54.8%                54.8%       9.0%  -10.1%
+2025 21.9%            21.9%                21.9%      23.9%   34.7%
+2026 40.1%            44.1%                44.1%      10.3%   28.0%
+BR names changed by the cap: none
+US picks at each rebalance (12/3 with its raw closes | 12/3 max R$ 500):
+  25/02/2021  AAPL34 68, GOGL34 75, MSFT34 53  |  AAPL34 68, GOGL34 75, MSFT34 53
+  27/05/2021  TSLA34 103, NVDC34 68, JPMC34 86  |  TSLA34 103, NVDC34 68, JPMC34 86
+  26/08/2021  GOGL34 99, TSLA34 115, NVDC34 25  |  GOGL34 99, TSLA34 115, NVDC34 25
+  29/11/2021  TSLA34 200, NVDC34 39, GOGL34 109  |  TSLA34 200, NVDC34 39, GOGL34 109
+  02/03/2022  NVDC34 26, AAPL34 85, MSFT34 64  |  NVDC34 26, AAPL34 85, MSFT34 64
+  01/06/2022  TSLA34 111, AAPL34 71, NVDC34 18  |  TSLA34 111, AAPL34 71, NVDC34 18
+  30/08/2022  EXXO34 123, TSLA34 44, COCA34 53  |  EXXO34 123, TSLA34 44, COCA34 53
+  01/12/2022  EXXO34 72, COCA34 55, VISA34 55  |  EXXO34 72, COCA34 55, VISA34 55
+  03/03/2023  EXXO34 73, VISA34 58, JPMC34 74  |  EXXO34 73, VISA34 58, JPMC34 74
+  05/06/2023  NFLX34 40, NVDC34 40, AAPL34 44  |  NFLX34 40, NVDC34 40, AAPL34 44
+  01/09/2023  NVDC34 50, M1TA34 52, NFLX34 43  |  NVDC34 50, M1TA34 52, NFLX34 43
+  05/12/2023  M1TA34 56, NVDC34 48, C2OI34 28  |  M1TA34 56, NVDC34 48, C2OI34 28
+  08/03/2024  NVDC34 91, M1TA34 90, A1MD34 126  |  NVDC34 91, M1TA34 90, A1MD34 126
+  10/06/2024  C2OI34 54, NVDC34 14, M1TA34 96  |  C2OI34 54, NVDC34 14, M1TA34 96
+  05/09/2024  M2ST34 10, C2OI34 36, NVDC34 12  |  M2ST34 10, C2OI34 36, NVDC34 12
+  05/12/2024  M2ST34 33, NVDC34 18, AVGO34 15  |  M2ST34 33, NVDC34 18, AVGO34 15
+  12/03/2025  M2ST34 21, TSLA34 45, AVGO34 16  |  M2ST34 21, TSLA34 45, AVGO34 16
+  12/06/2025  P2LT34 251, M2ST34 30, TSLA34 55  |  P2LT34 251, M2ST34 30, TSLA34 55
+  10/09/2025  P2LT34 300, M2ST34 25, AVGO34 28  |  P2LT34 300, M2ST34 25, AVGO34 28
+  09/12/2025  P2LT34 330, AVGO34 32, ITLC34 37  |  P2LT34 330, AVGO34 32, ITLC34 37
+  16/03/2026  MUTC34 385, ITLC34 40, A1MD34 128  |  MUTC34 385, ITLC34 40, A1MD34 128
+  17/06/2026  MUTC34 900, ITLC34 104, A1MD34 328  |  ITLC34 104, A1MD34 328, GOGL34 155
+  15/09/2026  MUTC34 795, W1DC34 2115, ITLC34 83  |  ITLC34 83, A1MD34 325, LILY34 195
+US slots changed by the cap: 3 of 69; rebalances with fewer than 3 US names within it: 0
+12/3 max R$ 500 + 5, rebalances with other US picks: [('29/11/2021', ['M1RN34', 'TSLA34', 'NVDC34']), ('03/03/2023', ['EXXO34', 'M1RN34', 'VISA34'])]
+Gate, phase 21, 12/3 max R$ 500: P[> Composite] 0.986, DSR 0.859: fails
+Gate, phase 21, 12/3 max R$ 500 + 5: P[> Composite] 0.981, DSR 0.833: fails
+Done in 392 s
+
+DSR N 218; US slice 11f1954e12bb1848, BR raw closes c42df5af15425f5e; BR names without a raw close: ['ACES4', 'ARCE3', 'BELG4', 'CESP4', 'CMET4', 'CPNY3', 'CPSL3', 'CRTP5', 'CSTB4', 'DPPI4', 'DSUL3', 'EMBR4', 'ESTC11', 'MAGS5', 'MYPK4', 'PLAS4', 'PRGA4', 'PTIP4', 'RIPI4', 'RPSA4', 'TCOC4', 'TLCP4', 'TSEP4', 'WEGE4']
+
+=== Phase 42: 26/03/2021 to 16/10/2026; anchor: Composite replay 19.27% ===
+                     CAGR   Vol  Sharpe  Sortino    MDD  Calmar  alpha vs Comp  t vs Comp  P[> Comp]  alpha vs BOVA  t vs BOVA   DSR
+12/3                0.258 0.188   0.719    1.052 -0.197   1.309          0.058      1.246      0.794          0.125      2.039 0.869
+12/3 max R$ 500     0.256 0.186   0.717    1.049 -0.197   1.302          0.056      1.234      0.790          0.123      2.023 0.869
+12/3 max R$ 500 + 5 0.253 0.186   0.700    1.025 -0.200   1.264          0.053      1.164      0.772          0.120      1.967 0.858
+Composite           0.208 0.184   0.511    0.739 -0.213   0.981            NaN        NaN        NaN          0.082      1.660 0.818
+BOVA11              0.117 0.183   0.081    0.117 -0.264   0.441         -0.061     -1.294      0.050            NaN        NaN   NaN
+      12/3  12/3 max R$ 500  12/3 max R$ 500 + 5  Composite  BOVA11
+2021 31.3%            31.3%                31.5%      25.7%   -8.6%
+2022 -6.7%            -6.7%                -8.4%      10.4%    5.1%
+2023 24.6%            24.6%                24.6%      31.2%   23.1%
+2024 36.9%            36.9%                36.9%       5.7%  -10.1%
+2025 29.6%            29.6%                29.6%      33.4%   34.7%
+2026 30.5%            29.7%                29.7%      10.5%   28.0%
+BR names changed by the cap: none
+US picks at each rebalance (12/3 with its raw closes | 12/3 max R$ 500):
+  26/03/2021  TSLA34 110, NVDC34 61, DISB34 70  |  TSLA34 110, NVDC34 61, DISB34 70
+  28/06/2021  TSLA34 106, JPMC34 76, NVDC34 82  |  TSLA34 106, JPMC34 76, NVDC34 82
+  27/09/2021  GOGL34 102, NVDC34 24, JPMC34 90  |  GOGL34 102, NVDC34 24, JPMC34 90
+  29/12/2021  NVDC34 36, GOGL34 112, TSLA34 193  |  NVDC34 36, GOGL34 112, TSLA34 193
+  31/03/2022  NVDC34 27, TSLA34 160, AAPL34 83  |  NVDC34 27, TSLA34 160, AAPL34 83
+  01/07/2022  EXXO34 116, COCA34 57, A1MD34 390  |  EXXO34 116, COCA34 57, A1MD34 390
+  29/09/2022  EXXO34 119, COCA34 51, AAPL34 77  |  EXXO34 119, COCA34 51, AAPL34 77
+  02/01/2023  EXXO34 73, COCA34 57, BERK34 85  |  EXXO34 73, COCA34 57, BERK34 85
+  03/04/2023  EXXO34 74, JPMC34 66, VISA34 58  |  EXXO34 74, JPMC34 66, VISA34 58
+  05/07/2023  NVDC34 43, NFLX34 43, M1TA34 51  |  NVDC34 43, NFLX34 43, M1TA34 51
+  03/10/2023  NVDC34 47, M1TA34 55, NFLX34 39  |  NVDC34 47, M1TA34 55, NFLX34 39
+  08/01/2024  C2OI34 32, NVDC34 53, M1TA34 63  |  C2OI34 32, NVDC34 53, M1TA34 63
+  09/04/2024  C2OI34 49, NVDC34 89, M1TA34 92  |  C2OI34 49, NVDC34 89, M1TA34 92
+  09/07/2024  C2OI34 48, NVDC34 15, M1TA34 102  |  C2OI34 48, NVDC34 15, M1TA34 102
+  04/10/2024  M2ST34 14, NVDC34 14, C2OI34 37  |  M2ST34 14, NVDC34 14, C2OI34 37
+  09/01/2025  M2ST34 28, NVDC34 18, C2OI34 62  |  M2ST34 28, NVDC34 18, C2OI34 62
+  10/04/2025  M2ST34 23, NFLX34 108, AVGO34 14  |  M2ST34 23, NFLX34 108, AVGO34 14
+  14/07/2025  P2LT34 278, M2ST34 36, NFLX34 141  |  P2LT34 278, M2ST34 36, NFLX34 141
+  09/10/2025  P2LT34 332, AVGO34 27, M2ST34 25  |  P2LT34 332, AVGO34 27, M2ST34 25
+  13/01/2026  P2LT34 323, ITLC34 43, A1MD34 149  |  P2LT34 323, ITLC34 43, A1MD34 149
+  15/04/2026  MUTC34 380, ITLC34 54, A1MD34 161  |  MUTC34 380, ITLC34 54, A1MD34 161
+  16/07/2026  MUTC34 723, ITLC34 82, A1MD34 318  |  ITLC34 82, A1MD34 318, GOGL34 151
+  15/10/2026  MUTC34 790, S1TX34 64, W1DC34 1814  |  S1TX34 64, ITLC34 81, A1MD34 356
+US slots changed by the cap: 3 of 69; rebalances with fewer than 3 US names within it: 0
+12/3 max R$ 500 + 5, rebalances with other US picks: [('29/12/2021', ['M1RN34', 'NVDC34', 'GOGL34'])]
+Gate, phase 42, 12/3 max R$ 500: P[> Composite] 0.790, DSR 0.869: fails
+Gate, phase 42, 12/3 max R$ 500 + 5: P[> Composite] 0.772, DSR 0.858: fails
+Done in 395 s
+

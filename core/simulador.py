@@ -48,9 +48,9 @@ def _fator_do_juro(cdi: pd.Series, dias: pd.DatetimeIndex) -> pd.Series:
 
 
 def _tributados() -> frozenset[str]:
-    from ativos_eua import ATIVOS_EUA
+    from ativos_eua import CANDIDATAS_12_3
     from core.composto_80_20 import ETF
-    return frozenset(ativo["ticker"] for ativo in ATIVOS_EUA) | {ETF}
+    return frozenset(CANDIDATAS_12_3) | {ETF}
 
 
 TRIBUTADOS_15 = _tributados()

@@ -15,3 +15,9 @@ _2026-12-20, before any number of this arm. The user: "Tem como adicionarmos 5% 
   Composite failed before (DECISOES 361), and this is one short window with few Bitcoin cycles.
 - **Live:** the user's request, so it enters `core/mista.py` from the next Composite record on whatever the reading says;
   the 27/10 record stays. Composite, MT5 and real money unchanged.
+
+## Addendum (2026-12-20, before any number)
+
+The user, while the script was being tested: "Compare também com 1% de bitcoin". Arm `12/3 + 1% BTC`, same rule with 1%;
+one more trial, **N = 220** for both. The live rule stays the 5% the user asked about; 1% is the comparison. Prior: within
+0.3 point of the plain 12/3.

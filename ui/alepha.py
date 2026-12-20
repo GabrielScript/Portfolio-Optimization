@@ -16,6 +16,7 @@ import pandas as pd
 import streamlit as st
 
 from core.metrics import cagr
+from core.mista import PESO_BITCOIN
 from core.periodos import (EXCESSO_DO_JURO, juro_por_ano, media_das_fases, medidas_por_ano, resumo_do_periodo,
                            rotulo_do_ano)
 from ui import formato, graficos
@@ -27,6 +28,8 @@ SESSOES_DO_SEMAFORO = 21           # the opinion pack (ui/parecer.py) reads the 
 COMPOSITE, BOVA11, SELIC = "Composite", "BOVA11", "Selic"
 CURVAS = [COMPOSITE, BOVA11, SELIC]
 NO_ARQUIVO = "Composto"            # the Composite's column in the curves file
+MISTA = "12/3"                     # on the screen and in the file, which has it from 2021 on (the user, 2026-12-20)
+TITULO_DA_MISTA = "## Composite e 12/3 no mesmo período"
 
 
 @dataclass(frozen=True)
@@ -96,9 +99,9 @@ def _medidas(curvas: pd.DataFrame, selic: pd.Series) -> tuple[pd.DataFrame, pd.D
 
 
 def valores_por_ano(curvas: pd.DataFrame, selic: pd.Series, juros: pd.DataFrame | None, medida: Medida) -> pd.DataFrame:
-    """Year x ``CURVAS`` in ``medida``; the Selic's own return comes from the published rate over the
+    """Year x curve in ``medida``; the Selic's own return comes from the published rate over the
     calendar days when there is one, and is zero in a measure taken over it."""
-    anos = _medidas(curvas, selic)[0][medida.no_ano].unstack()[CURVAS].astype(float)
+    anos = _medidas(curvas, selic)[0][medida.no_ano].unstack()[list(curvas)].astype(float)
     if medida.sobre_a_selic:
         return anos.assign(**{SELIC: 0.0})
     if medida.no_ano == "Retorno" and juros is not None and SELIC in juros:
@@ -107,10 +110,10 @@ def valores_por_ano(curvas: pd.DataFrame, selic: pd.Series, juros: pd.DataFrame 
 
 
 def valores_do_periodo(curvas: pd.DataFrame, selic: pd.Series, anos: pd.DataFrame, medida: Medida) -> pd.Series:
-    """The whole period's value of ``medida`` for each of ``CURVAS``."""
+    """The whole period's value of ``medida`` for each curve."""
     if medida.no_periodo is None:
         return anos.min()
-    periodo = _medidas(curvas, selic)[1].loc[CURVAS, medida.no_periodo].astype(float)
+    periodo = _medidas(curvas, selic)[1].loc[list(curvas), medida.no_periodo].astype(float)
     if medida.no_ano == EXCESSO_DO_JURO:
         periodo = periodo - periodo[SELIC]
     elif medida.sobre_a_selic:
@@ -129,47 +132,86 @@ def retornos_por_janela(curvas: pd.DataFrame) -> pd.DataFrame:
 
 
 def risco_do_periodo(curvas: pd.DataFrame, selic: pd.Series) -> pd.DataFrame:
-    """``RISCO`` x ``CURVAS`` over the whole period, written in pt-BR. The Selic is the base of Sharpe and Sortino (zero,
+    """``RISCO`` x curve over the whole period, written in pt-BR. The Selic is the base of Sharpe and Sortino (zero,
     as in the picker) and never has a losing day; BOVA11 is not counted against itself."""
-    resumo = _medidas(curvas, selic)[1].loc[CURVAS].copy()
+    resumo = _medidas(curvas, selic)[1].loc[list(curvas)].copy()
     resumo.loc[SELIC, ["Sharpe", "Sortino"]] = 0.0
     resumo["CVaR 95% diário"] = resumo["CVaR 95% diário"].astype(float).clip(lower=0.0)
     resumo.loc[BOVA11, "Anos acima do BOVA11"] = formato.TRACO
     return pd.DataFrame({nome: resumo[medida.no_periodo].map(medida.escrever) for nome, medida in RISCO.items()}).T
 
 
+def _nomes(curvas: pd.DataFrame) -> str:
+    """The curves' names in a sentence: "Composite, BOVA11 e Selic"."""
+    *primeiros, ultimo = curvas
+    return f"{', '.join(primeiros)} e {ultimo}"
+
+
+def _cores_de_sempre(quadro: pd.DataFrame) -> pd.DataFrame:
+    """``quadro`` with the 12/3 last: the theme colors by position, and BOVA11 and the Selic keep theirs."""
+    return quadro if MISTA not in quadro else quadro[[*quadro.columns.drop(MISTA), MISTA]]
+
+
 def tabelas_de_medidas(curvas: pd.DataFrame, selic: pd.Series) -> None:
-    """Return by window and risk over the whole period, three curves side by side. Static tables: each row has its own
+    """Return by window and risk over the whole period, the curves side by side. Static tables: each row has its own
     unit, so there is nothing to sort."""
     st.markdown("**Retorno ao ano**")
     st.table(retornos_por_janela(curvas).map(formato.percentual), border="horizontal",
-             alt="Retorno ao ano da Composite, do BOVA11 e da Selic em 12 meses, 3 anos, 5 anos e no período inteiro")
+             alt=f"Retorno ao ano de {_nomes(curvas)} em 12 meses, 3 anos, 5 anos e no período inteiro")
     st.markdown(f"**Risco, desde {curvas.index[0]:%d/%m/%Y}**")
     st.table(risco_do_periodo(curvas, selic), border="horizontal",
-             alt="Medidas de risco da Composite, do BOVA11 e da Selic no período inteiro")
+             alt=f"Medidas de risco de {_nomes(curvas)} no período inteiro")
     with st.expander("O que cada medida quer dizer"):
         st.markdown("\n".join(f"- **{nome}**: {medida.ajuda}" for nome, medida in RISCO.items()))
 
 
 @st.fragment
-def comparacao(curvas: pd.DataFrame, selic: pd.Series, juros: pd.DataFrame | None) -> None:
-    """The picker, the whole period's three numbers and the chart by year; a pick redraws only this block."""
+def comparacao(curvas: pd.DataFrame, selic: pd.Series, juros: pd.DataFrame | None,
+               chave: str = "medida_da_comparacao") -> None:
+    """The picker, the whole period's number of each curve and the chart by year; a pick redraws only this block."""
     st.markdown("**Ano a ano, uma medida por vez**")
-    escolha, *cartoes = st.columns([1.4, 1, 1, 1], gap="medium", vertical_alignment="bottom")
-    nome = escolha.selectbox("Medida", list(MEDIDAS), key="medida_da_comparacao")
+    escolha, *cartoes = st.columns([1.4, *[1] * len(curvas.columns)], gap="medium", vertical_alignment="bottom")
+    nome = escolha.selectbox("Medida", list(MEDIDAS), key=chave)
     medida = MEDIDAS[nome]
     anos = valores_por_ano(curvas, selic, juros, medida)
     periodo = valores_do_periodo(curvas, selic, anos, medida)
     escrever = formato.percentual if medida.percentual else formato.decimal
-    for cartao, curva in zip(cartoes, CURVAS, strict=True):
+    for cartao, curva in zip(cartoes, curvas, strict=True):
         cartao.metric(curva, escrever(periodo[curva]), border=True)
-    st.altair_chart(graficos.medida_por_ano(anos, nome, medida.percentual, medida.sobre_a_selic),
-                    alt=f"{nome} da Composite, do BOVA11 e da Selic em cada ano, de {anos.index[0]} a {anos.index[-1]}")
+    st.altair_chart(graficos.medida_por_ano(_cores_de_sempre(anos), nome, medida.percentual, medida.sobre_a_selic),
+                    alt=f"{nome} de {_nomes(curvas)} em cada ano, de {anos.index[0]} a {anos.index[-1]}")
     parciais = [rotulo for ano in (anos.index[0], anos.index[-1])
                 if (rotulo := rotulo_do_ano(ano, curvas.index)) != str(ano)]
     st.caption(" ".join([medida.ajuda, "Cartões: o período inteiro. Barras: cada ano.",
                          *(["A Selic é a base desta medida e por isso vale zero."] if medida.sobre_a_selic else []),
                          *([f"Anos incompletos: {' e '.join(parciais)}."] if parciais else [])]))
+
+
+def curvas_com_a_mista(quadro: pd.DataFrame, juros: pd.DataFrame | None) -> tuple[pd.DataFrame, pd.Series]:
+    """The Composite, the 12/3, BOVA11 and the Selic over the sessions the 12/3 has in the three phases, and the Selic of
+    each of them."""
+    parte = media_das_fases(quadro[quadro[MISTA].notna()], (NO_ARQUIVO, MISTA)).rename(columns={NO_ARQUIVO: COMPOSITE})
+    selic = selic_diaria(parte, juros)
+    return parte[[COMPOSITE, MISTA, BOVA11]].assign(**{SELIC: (1.0 + selic).cumprod()}), selic
+
+
+def resultados_da_mista(quadro: pd.DataFrame, juros: pd.DataFrame | None) -> None:
+    """The 12/3 beside the Composite on the same days (the user, 2026-12-20): its BDRs and Bitcoin exist only from 2021."""
+    curvas, selic = curvas_com_a_mista(quadro, juros)
+    st.markdown(TITULO_DA_MISTA)
+    figura = grafico_curvas_capital({nome: curva for nome, curva in _cores_de_sempre(curvas).items()}, destaque=COMPOSITE,
+                                    titulo="Curva de capital (base 100)<br><sup>depois de custos e antes do Imposto de Renda</sup>")
+    st.plotly_chart(figura, width="stretch", key="curva_da_12_3",
+                    alt=f"Curva de capital de {_nomes(curvas)} no mesmo período, base 100")
+    ao_ano = ", ".join(f"{nome} {formato.percentual(cagr(curvas[nome]), 1)}" for nome in curvas)
+    st.caption(
+        f"A {MISTA} tem 12 ações da Composite, 3 BDRs americanas e {PESO_BITCOIN:.0%} em Bitcoin, e só dá para testar desde "
+        f"{curvas.index[0]:%d/%m/%Y}, quando o ETF de Bitcoin já existia. Por isso todas aparecem só a partir dessa data. Ao "
+        f"ano: {ao_ano}. Cuidado ao comparar: as regras da {MISTA} foram escolhidas depois de ver estes anos, um período "
+        f"curto e de forte alta da tecnologia americana, e ela não passou no critério de aprovação. O ganho com BDRs e com o "
+        f"ETF de Bitcoin paga 15% de Imposto de Renda, que não está descontado aqui.")
+    tabelas_de_medidas(curvas, selic)
+    comparacao(curvas, selic, juros, chave="medida_da_comparacao_12_3")
 
 
 def resultados(quadro: pd.DataFrame | None, juros: pd.DataFrame | None = None) -> None:
@@ -196,3 +238,5 @@ def resultados(quadro: pd.DataFrame | None, juros: pd.DataFrame | None = None) -
     st.markdown(TITULO_DA_COMPARACAO)
     tabelas_de_medidas(curvas, selic)
     comparacao(curvas, selic, juros)
+    if MISTA in quadro and quadro[MISTA].notna().any():
+        resultados_da_mista(quadro, juros)

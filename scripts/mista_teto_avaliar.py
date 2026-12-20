@@ -47,11 +47,12 @@ REPLAY_CAGR = {0: 0.218, 21: 0.200, 42: 0.193}                 # DECISOES 405
 REPLAY_TOL = 0.0015
 
 
-def ler_gold(papeis: Collection[str], desde: date, campos: Sequence[str]) -> tuple[list[pd.DataFrame], str]:
-    """Each field (dates x securities) up to ``LAST_SESSION`` and the slice's sha256."""
+def ler_gold(papeis: Collection[str], desde: date, campos: Sequence[str],
+             ate: pd.Timestamp = LAST_SESSION) -> tuple[list[pd.DataFrame], str]:
+    """Each field (dates x securities) up to ``ate`` and the slice's sha256."""
     tabela = pq.read_table(GOLD, columns=["date", "security", *campos],
                            filters=[("security", "in", list(papeis)), ("date", ">=", desde),
-                                    ("date", "<=", LAST_SESSION.date())]).to_pandas()
+                                    ("date", "<=", ate.date())]).to_pandas()
     tabela["date"] = pd.to_datetime(tabela["date"])
     tabela = tabela[~((tabela["security"] == PRECO_RUIM[0]) & (tabela["date"] == PRECO_RUIM[1]))]
     tabela = tabela.sort_values(["security", "date"]).reset_index(drop=True)

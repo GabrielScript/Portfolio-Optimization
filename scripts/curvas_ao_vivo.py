@@ -9,8 +9,9 @@ published 16/10/2026) and the gate lines in the output mean nothing here. The fr
 
 Copies the exports it reads to a temporary folder with their SHA256SUMS (the frozen loaders check them; the hashes go
 to the output), then writes docs/dados/curvas-ao-vivo.parquet (phase, date, Conservadora, Composto, BOVA11, BITH11,
-QBTC11, CDI) and docs/curvas-ao-vivo.txt. The two crypto ETFs (the app's closes: lago/precos_diarios.parquet spliced
-with lago/precos_recentes.parquet) and the lake's daily CDI ride along for the screen's year table. Commit both files
+QBTC11, CDI, 12/3) and docs/curvas-ao-vivo.txt. The 12/3 (``scripts/mista_ao_vivo.py``) starts in 2021. The two
+crypto ETFs (the app's closes: lago/precos_diarios.parquet spliced with lago/precos_recentes.parquet) and the lake's
+daily CDI ride along for the screen's year table. Commit both files
 to refresh the screen (the daily upkeep does it when they are 5 sessions behind).
 """
 
@@ -62,6 +63,23 @@ def quadro_ao_vivo(curvas: pd.DataFrame, extras: pd.DataFrame) -> pd.DataFrame:
             .reset_index(drop=True))
 
 
+def com_a_mista(quadro: pd.DataFrame, mista: pd.DataFrame) -> pd.DataFrame:
+    """The 12/3's value on each phase's sessions, empty before it starts. Its last session must be the Composite's."""
+    if mista["date"].max() != quadro["date"].max():
+        raise ValueError(f"the 12/3 ends on {mista['date'].max():%Y-%m-%d}, "
+                         f"the Composite on {quadro['date'].max():%Y-%m-%d}")
+    return quadro.merge(mista, on=["fase", "date"], how="left", validate="one_to_one")
+
+
+def mista_ao_vivo(entradas: Path, ultima: pd.Timestamp) -> pd.DataFrame:
+    """The 12/3 of the 3 phases on the frozen copy ``entradas`` that attempt 51's loop just read."""
+    from scripts import avaliar_conservadora, avaliar_robustez
+    from scripts.mista_ao_vivo import curvas_da_mista
+    from scripts.qubo_universo_avaliar import _value_score
+    nota, _ = _value_score(avaliar_conservadora.carregar_mensal(entradas), com_crescimento=True)
+    return curvas_da_mista(avaliar_robustez.carregar(), nota, ultima, avaliar_robustez.FASES)
+
+
 def extras_do_app(cdi: Path) -> pd.DataFrame:
     """The crypto ETFs' daily closes from the app's spliced price files and the lake's CDI (decimal per day)."""
     from core.precos_do_app import ler_fechamentos
@@ -105,6 +123,7 @@ def main(argv: list[str]) -> int:
             codigo = tentativa_51.main()
         quadro = quadro_ao_vivo(pd.read_parquet(entradas / "curvas.parquet"),
                                 extras_do_app(entradas / "cdi_daily.parquet"))
+        quadro = com_a_mista(quadro, mista_ao_vivo(entradas, ultima))
     quadro.to_parquet(CURVAS, index=False)
     atualizar_juros(date.today())
     print(f"{CURVAS.relative_to(RAIZ)} up to {ultima:%d/%m/%Y}; output in {SAIDA.relative_to(RAIZ)}")

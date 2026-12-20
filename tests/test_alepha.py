@@ -129,3 +129,41 @@ def test_the_block_shows_both_tables_and_explains_every_measure():
 def test_without_the_curves_file_the_block_says_so():
     tela = AppTest.from_function(_bloco, args=(None,), default_timeout=TIMEOUT_S).run()
     assert not tela.exception and any("Sem as curvas" in texto.value for texto in tela.caption)
+
+
+def _quadro_com_a_mista() -> pd.DataFrame:
+    """The 12/3 exists from mid-2021 in each phase (Bitcoin's ETF), 25%, 15% and 35% a year."""
+    quadro = _quadro()
+    anos = quadro.groupby("fase").cumcount() / 252
+    taxa = quadro["fase"].map({0: 0.25, 21: 0.15, 42: 0.35})
+    inicio = quadro["fase"].map({0: pd.Timestamp("2021-10-27"), 21: pd.Timestamp("2021-08-26"),
+                                 42: pd.Timestamp("2021-09-27")})
+    return quadro.assign(**{"12/3": ((1 + taxa) ** anos).where(quadro["date"] >= inicio)})
+
+
+def test_the_12_3_is_compared_with_the_others_only_over_the_years_it_has():
+    # the user, 2026-12-20: the 12/3 in the backtest and the measures, on the same period as the Composite
+    curvas, selic = alepha.curvas_com_a_mista(_quadro_com_a_mista(), None)
+    assert list(curvas.columns) == ["Composite", "12/3", "BOVA11", "Selic"]
+    assert curvas.index[0] == pd.Timestamp("2021-10-27") and curvas.notna().all().all()      # the latest phase's start
+    assert cagr(curvas["12/3"]) == pytest.approx(0.25, abs=0.01) and cagr(curvas["BOVA11"]) == pytest.approx(0.05)
+    assert selic.index.equals(curvas.index)
+    risco = alepha.risco_do_periodo(curvas, selic)
+    assert list(risco.columns) == list(curvas.columns) and risco.loc["Anos acima do BOVA11", "12/3"] == "3 de 3"
+
+
+def test_the_block_of_the_12_3_has_its_own_curve_tables_and_picker_and_says_what_it_is_worth():
+    tela = AppTest.from_function(_bloco, args=(_quadro_com_a_mista(),), default_timeout=TIMEOUT_S).run()
+    assert not tela.exception and len(tela.table) == 4 and len(tela.get("plotly_chart")) == 2
+    assert [list(t.value.columns) for t in tela.table][2:] == [["Composite", "12/3", "BOVA11", "Selic"]] * 2
+    assert alepha.TITULO_DA_MISTA in [m.value for m in tela.markdown]
+    aviso = next(c.value for c in tela.caption if "não passou" in c.value)
+    assert "27/10/2021" in aviso and "15%" in aviso and "1% em Bitcoin" in aviso
+    tela.selectbox(key="medida_da_comparacao_12_3").set_value("Sharpe").run()
+    assert not tela.exception and [m.label for m in tela.metric][3:] == ["Composite", "12/3", "BOVA11", "Selic"]
+    assert tela.metric[0].value.endswith("%") and not tela.metric[3].value.endswith("%")
+
+
+def test_without_the_12_3_in_the_file_its_block_stays_out():
+    tela = AppTest.from_function(_bloco, args=(_quadro(),), default_timeout=TIMEOUT_S).run()
+    assert alepha.TITULO_DA_MISTA not in [m.value for m in tela.markdown] and len(tela.table) == 2

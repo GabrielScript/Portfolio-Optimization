@@ -946,3 +946,4 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-21T09:20:18,UGPA3,varredura,sem_evento,,,,bcb-5af596590ea2,,"O único item novo é a mediana do IPCA na pesquisa Focus, dado macro rotineiro sem relação direta com os negócios da UGPA3. Nada compromete o valor da companhia.",[],904,768,194,0.0001391,
 2026-12-21T09:20:18,VBBR3,varredura_descartada,,,,,bcb-5af596590ea2,o número 2026 do resumo não está nas citações,,,773,512,121,0.00011329,
 2026-12-21T09:20:18,VBBR3,varredura,sem_evento,,,,bcb-5af596590ea2,,"Apenas divulgação macro rotineira do Focus, sem efeito direto sobre o negócio da companhia. Nenhum evento societário ou operacional relevante no pacote.",[],900,640,124,0.00011532,
+2026-12-21T19:20:10,,resumo,,,,,,,,,,,,,

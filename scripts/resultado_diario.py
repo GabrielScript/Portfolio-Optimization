@@ -1,6 +1,6 @@
 """
-The 20:00 report (the user, 2026-11-13): the Composite's simulator account (a preview of the 22:30 upkeep, built on
-the official closes read on the MT5 terminal) and the MT5 demo books (the Composite's; the 12/3's once it traded), by
+The 20:00 report (the user, 2026-11-13): the simulator's Composite and 12/3 accounts (a preview of the 22:30
+upkeep, built on B3's official closes) and the MT5 demo books (the Composite's; the 12/3's once it traded), by
 email (``core.alerta_email``).
 
 The Windows task "aleph resultado" runs it every weekday at 20:00 through the routines' launcher:
@@ -31,6 +31,7 @@ sys.path.insert(0, str(RAIZ))
 
 from core import alerta_email, cdi_lago, precos_do_app, simulador  # noqa: E402
 from core import resultado_diario as rd  # noqa: E402
+from core.mista import CONTA_NOVA, INICIO_NOVA  # noqa: E402
 from core.mt5_book import check_account  # noqa: E402
 from core.mt5_corretora import Corretora, Terminal, TerminalError  # noqa: E402
 from scripts import mt5_executor as ex  # noqa: E402
@@ -81,12 +82,13 @@ def _ler_b3(papel: str) -> tuple[float, pd.Timestamp] | None:
 
 def linha_do_simulador(c: Corretora, hoje: pd.Timestamp, notas: list[str],
                        ler_b3: Callable[[str], tuple[float, pd.Timestamp] | None] | None = None
-                       ) -> tuple[rd.Linha, float]:
-    """The Composite account's preview for ``hoje`` and BOVA11's change on the day: today's price is B3's official
-    close; MT5's daily bars fill a name only when B3 has none (DECISOES 383)."""
+                       ) -> tuple[rd.Linha, rd.Linha | None, float]:
+    """The previews for ``hoje`` of the Composite's account and of the 12/3's (None without it in the ledger), and
+    BOVA11's change on the day: today's price is B3's official close; MT5's daily bars fill a name only when B3 has none
+    (DECISOES 383)."""
     ler_b3 = ler_b3 or _ler_b3
     ordens = simulador.ler_ordens(ARQUIVO_ORDENS)
-    ordens = ordens[ordens["carteira"] == CARTEIRA]
+    ordens = ordens[ordens["carteira"].isin([CARTEIRA, CONTA_NOVA])]
     papeis = sorted({*ordens["ticker"], *simulador.REFERENCIAS})
     precos = precos_do_app.ler_fechamentos([f"{p}.SA" for p in papeis], simulador.INICIO.date(),
                                            (hoje - pd.Timedelta(days=1)).date(), ARQUIVO_CALENDARIO, ARQUIVO_RECENTES)
@@ -113,7 +115,13 @@ def linha_do_simulador(c: Corretora, hoje: pd.Timestamp, notas: list[str],
     cdi = cdi_lago.daily_selic(hoje.year - simulador.INICIO.year + 1, hoje.date())
     curvas = simulador.curvas(ordens, estendidos, cdi)
     bova = curvas["BOVA11"]
-    return rd.linha(curvas[CARTEIRA], simulador.CAPITAL_ACOES), float(bova.iloc[-1] / bova.iloc[-2] - 1.0)
+    mista = None
+    if CONTA_NOVA in curvas:
+        mista = rd.linha(curvas[CONTA_NOVA], simulador.CAPITAL_ACOES)
+        if hoje >= INICIO_NOVA and ordens.loc[ordens["carteira"] == CONTA_NOVA, "data"].max() < INICIO_NOVA:
+            notas.append(f"12/3: a troca de {INICIO_NOVA:%d/%m/%Y} ainda não entrou no simulador; até lá o valor é o da "
+                         "conta da Composite")
+    return rd.linha(curvas[CARTEIRA], simulador.CAPITAL_ACOES), mista, float(bova.iloc[-1] / bova.iloc[-2] - 1.0)
 
 
 def livro_composto() -> ex.Pastas:
@@ -195,7 +203,7 @@ def rodar(terminal: Terminal, agora: datetime, simular: bool = False,
             return Resultado("sem pregão", f"BOVA11 has no close for {hoje:%d/%m/%Y} on B3 or MT5 after "
                                            f"{TENTATIVAS} tries")
         notas: list[str] = []
-        sim, bova_dia = linha_do_simulador(c, hoje, notas, ler_b3)
+        sim, sim_mista, bova_dia = linha_do_simulador(c, hoje, notas, ler_b3)
         livros = [livro_composto()]
         if (livro_12_3().livro / "execucoes.csv").exists():        # it has traded
             livros.append(livro_12_3())
@@ -214,7 +222,7 @@ def rodar(terminal: Terminal, agora: datetime, simular: bool = False,
     composto = leituras[0]
     mista = rd.LivroExtra(leituras[1].linha, leituras[1].motivo, livros[1].inicial) if len(leituras) > 1 else None
     assunto, corpo = rd.mensagem(hoje, sim, bova_dia, composto.linha, notas, composto.motivo, simulador.CAPITAL_ACOES,
-                                 mista)
+                                 mista, sim_mista)
     if simular:
         return Resultado("simulado", "", assunto, corpo)
     credenciais = alerta_email.credenciais()

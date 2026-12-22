@@ -148,7 +148,7 @@ def _rodar_com(monkeypatch, b3_bova):
     from datetime import datetime
     from scripts import resultado_diario as script
     monkeypatch.setattr(script, "linha_do_simulador", lambda c, hoje, notas, ler_b3=None: (
-        rd.Linha(10_606.92, 0.0, 0.0, 0.06, pd.Timestamp("2026-11-03")), 0.0))
+        rd.Linha(10_606.92, 0.0, 0.0, 0.06, pd.Timestamp("2026-11-03")), None, 0.0))
     monkeypatch.setattr(script, "linha_do_livro", lambda c, hoje, agora, notas, gravar: (None, "test"))
     esperas: list[float] = []
     resultado = script.rodar(_TerminalSemBarraDeHoje(), datetime(2026, 11, 13, 21, 0), simular=True,
@@ -221,7 +221,7 @@ def _rodar_o_livro(monkeypatch, tmp_path, terminal, simular=True):
     from scripts import resultado_diario as script
     monkeypatch.setattr(script, "PASTA_MT5", tmp_path)
     monkeypatch.setattr(script, "linha_do_simulador", lambda c, hoje, notas, ler_b3=None: (
-        rd.Linha(10_606.92, 0.0, 0.0, 0.06, pd.Timestamp("2026-11-03")), 0.0))
+        rd.Linha(10_606.92, 0.0, 0.0, 0.06, pd.Timestamp("2026-11-03")), None, 0.0))
     monkeypatch.setattr(script.alerta_email, "credenciais", lambda: object())
     monkeypatch.setattr(script.alerta_email, "enviar", lambda assunto, corpo, credenciais: None)
     esperas: list[float] = []
@@ -276,3 +276,60 @@ def test_a_position_the_deals_do_not_explain_is_said_in_the_email(monkeypatch, t
 
     resultado, _ = _rodar_o_livro(monkeypatch, tmp_path, Faltando(), simular=False)
     assert "AAAA3" in resultado.corpo.split("Observações:")[1] and "não batem" in resultado.corpo
+
+
+# ------------------------------------------------- the 12/3's simulator account next to the Composite's (2026-12-21)
+def test_the_email_gives_the_12_3s_simulator_account_after_the_composites():
+    inicio = pd.Timestamp("2026-11-03")
+    sim = rd.Linha(10_696.17, 0.0178, 187.43, 0.0696, inicio)
+    mista = rd.Linha(10_500.0, -0.005, -52.76, 0.05, inicio)
+    assunto, corpo = rd.mensagem(HOJE, sim, 0.0074, None, [], sem_livro="teste", sim_mista=mista)
+    assert assunto == "Aleph Quant 13/11/2026: Composite R$ 10.696,17 (+1,78%), 12/3 R$ 10.500,00 (-0,50%)"
+    bloco = corpo.split("\n\n")[2]
+    assert bloco.startswith("Simulador (12/3, 1% em Bitcoin, conta que saiu da Composite em 21/12/2026)")
+    assert "Patrimônio: R$ 10.500,00" in bloco and "Dia: -0,50% (-R$ 52,76)" in bloco
+    assert "Desde 03/11/2026: +5,00%" in bloco
+
+
+def _simulador_de_teste(monkeypatch, tmp_path, troca: bool, hoje: str):
+    """The Composite holds 100 AAAA3 at R$ 10; the 12/3 the same until 21/12, when (``troca``) it trades them for BDRX34.
+    On 22/12 AAAA3 closes unchanged and BDRX34 10% up."""
+    from core import mista, simulador
+    from scripts import resultado_diario as script
+    dias = pd.DatetimeIndex(["2026-11-03", "2026-12-18", "2026-12-21"])
+    precos = pd.DataFrame({"AAAA3.SA": 10.0, "BDRX34.SA": 50.0, "BOVA11.SA": 130.0}, index=dias)
+    ordens = [("2026-11-03", "Composto", "AAAA3", 100, 10.0, 0.0), ("2026-11-03", mista.CONTA_NOVA, "AAAA3", 100, 10.0, 0.0)]
+    if troca:
+        ordens += [("2026-12-21", mista.CONTA_NOVA, "AAAA3", -100, 10.0, 0.0),
+                   ("2026-12-21", mista.CONTA_NOVA, "BDRX34", 20, 50.0, 0.0)]
+    arquivo = tmp_path / "ordens.csv"
+    pd.DataFrame(ordens, columns=simulador.COLUNAS).to_csv(arquivo, index=False)
+    monkeypatch.setattr(script, "ARQUIVO_ORDENS", arquivo)
+    monkeypatch.setattr(script.precos_do_app, "ler_fechamentos",
+                        lambda papeis, inicio, fim, base, recentes: precos.loc[:pd.Timestamp(fim), papeis])
+    monkeypatch.setattr(script.cdi_lago, "daily_selic", lambda anos, fim: pd.Series(0.0, index=dias))
+
+    class Barras:
+        def fechamentos(self, papel, sessoes):
+            return pd.Series(1.0, index=dias)
+
+    oficiais = {"AAAA3": 10.0, "BDRX34": 55.0, "BOVA11": 130.0}
+    notas: list[str] = []
+    linhas = script.linha_do_simulador(Barras(), pd.Timestamp(hoje), notas,
+                                       lambda papel: (oficiais[papel], pd.Timestamp(f"{hoje} 18:05")))
+    return linhas, notas
+
+
+def test_the_12_3s_line_moves_with_its_own_names(monkeypatch, tmp_path):
+    (composite, mista, _), notas = _simulador_de_teste(monkeypatch, tmp_path, troca=True, hoje="2026-12-22")
+    assert composite.dia == pytest.approx(0.0) and composite.patrimonio == pytest.approx(10_000.0)
+    assert mista.dia_reais == pytest.approx(20 * 5.0) and mista.patrimonio == pytest.approx(10_100.0)
+    assert notas == []
+
+
+def test_a_12_3_that_has_not_traded_yet_is_said_to_be_the_composites_account(monkeypatch, tmp_path):
+    """The ledger gets the 21/12 trade only in an upkeep after the lake: a late one must not pass the Composite's
+    number off as the 12/3's."""
+    (composite, mista, _), notas = _simulador_de_teste(monkeypatch, tmp_path, troca=False, hoje="2026-12-22")
+    assert mista == composite
+    assert any("12/3" in nota and "21/12/2026" in nota for nota in notas)

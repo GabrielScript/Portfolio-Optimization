@@ -3,7 +3,7 @@ resultado_diario.py - The 20:00 report (the user, 2026-11-13: "me manda os resul
 Quant e do MetaTrader 5 pontualmente as 20h pelo email"): the pure part of ``scripts/resultado_diario.py``.
 
 The simulator closes the day only in the 22:30 upkeep (the lake's prices arrive at 21:45), so at 20:00 its Composite
-account is a preview: the replay of its ledger on the app's total-return prices up to the last session, with one more
+and 12/3 accounts are a preview: the replay of its ledger on the app's total-return prices up to the last session, with one more
 row for today at B3's official close (its quote service's closing-auction print; MT5's daily bars only fill a name
 B3 has no close for, DECISOES 383). A dividend going ex today is the only thing the preview misses. The MT5 demo book is read as it is (cash plus shares at today's
 close) and its value kept day by day. Email text is Portuguese, like the app.
@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from datetime import time
 
 import pandas as pd
+
+from core.mista import INICIO_NOVA
 
 LEILAO_DE_FECHAMENTO = time(18, 0)        # B3's closing call ends 18:00; its print is stamped 18:05 (core.cotacao_b3)
 
@@ -125,9 +127,13 @@ class LivroExtra:
 
 
 def mensagem(dia: pd.Timestamp, simulador: Linha, bova_dia: float, livro: Linha | None, notas: Sequence[str],
-             sem_livro: str = "", inicial_sim: float = 10_000.0, mista: LivroExtra | None = None) -> tuple[str, str]:
-    """Subject and body of the daily email; ``mista``: the 12/3's MT5 book, None before its first buy."""
+             sem_livro: str = "", inicial_sim: float = 10_000.0, mista: LivroExtra | None = None,
+             sim_mista: Linha | None = None) -> tuple[str, str]:
+    """Subject and body of the daily email; ``mista``: the 12/3's MT5 book, None before its first buy; ``sim_mista``: its
+    simulator account."""
     assunto = f"Aleph Quant {dia:%d/%m/%Y}: Composite {_reais(simulador.patrimonio)} ({_pct(simulador.dia)})"
+    if sim_mista is not None:
+        assunto += f", 12/3 {_reais(sim_mista.patrimonio)} ({_pct(sim_mista.dia)})"
     if livro is not None:
         assunto += f", MT5 {_reais(livro.patrimonio)} ({_pct(livro.dia)})"
     if mista is not None and mista.linha is not None:
@@ -138,6 +144,9 @@ def mensagem(dia: pd.Timestamp, simulador: Linha, bova_dia: float, livro: Linha 
               + f"\n  BOVA11 no dia: {_pct(bova_dia)}"
               + "\n  Prévia pelos fechamentos oficiais da B3; o número oficial do simulador sai na manutenção"
                 " das 22:30 (difere só se alguma ação ficou ex-dividendo hoje)."]
+    if sim_mista is not None:
+        blocos.append(_bloco(f"Simulador (12/3, 1% em Bitcoin, conta que saiu da Composite em {INICIO_NOVA:%d/%m/%Y})",
+                             sim_mista))
     if livro is not None:
         blocos.append(_bloco("MetaTrader 5 (conta demo da XP, Composite, R$ 100.000,00 de início)", livro))
     else:

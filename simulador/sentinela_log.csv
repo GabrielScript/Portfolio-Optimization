@@ -1011,3 +1011,4 @@ hora,ticker,etapa,veredito,acao,confianca,p,itens,descarte,texto,citacoes,entrad
 2026-12-29T09:20:08,UGPA3,varredura,sem_evento,,,,ibge-0b7c61a7cdb0,,"O único item novo é a taxa de desocupação do IBGE, dado macroeconômico geral sem relação direta com a operação da UGPA3. Nada compromete o valor da companhia.",[],903,768,266,0.00018215,
 2026-12-29T09:20:08,VBBR3,varredura_descartada,,,,,ibge-0b7c61a7cdb0,o número 5 do resumo não está nas citações,,,779,384,105,0.0001234,
 2026-12-29T09:20:08,VBBR3,varredura,sem_evento,,,,ibge-0b7c61a7cdb0,,"O único item novo é a divulgação do IBGE sobre a taxa de desocupação, dado macroeconômico ordinário sem impacto direto identificado nos negócios da companhia.","[{""id"": ""ibge-0b7c61a7cdb0"", ""trecho"": ""Taxa de desocupação, trimestre móvel (%), IBGE PNAD: 5 em set-out-nov 2026 (anterior: 5,1 em ago-set-out 2026)""}]",899,640,170,0.00014277,
+2026-12-29T19:20:15,,resumo,,,,,,,,,,,,,

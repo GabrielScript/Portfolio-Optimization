@@ -5,6 +5,9 @@ Since about 2026-11-02 an executable inside a project's ``.venv\Scripts`` cannot
 (path-based Windows block, DECISOES 282). The lake's own tasks run ``%LOCALAPPDATA%\b3lake\run_base.py`` with uv's
 base Python 3.14 and the lake venv's packages; this module uses that runner when both files exist, else the lake
 venv's ``python.exe`` (the old command, kept for a machine without the runner).
+
+``-E``: the tasks' launcher (``scripts/com_python_base.py``) exports the app's Python 3.12 packages in ``PYTHONPATH``,
+which the lake's Python 3.14 must not import (DECISOES 421).
 """
 
 from __future__ import annotations
@@ -23,5 +26,5 @@ def comando_do_lago(projeto: Path, *argumentos: str, local: Path | None = None, 
     roaming = Path(os.environ.get("APPDATA", Path.home())) if roaming is None else roaming
     runner, python = local / RUNNER, roaming / PYTHON_DO_UV
     if runner.exists() and python.exists():
-        return [str(python), str(runner), "b3lake.cli", *argumentos]
-    return [str(projeto / ".venv" / "Scripts" / "python.exe"), "-m", "b3lake.cli", *argumentos]
+        return [str(python), "-E", str(runner), "b3lake.cli", *argumentos]
+    return [str(projeto / ".venv" / "Scripts" / "python.exe"), "-E", "-m", "b3lake.cli", *argumentos]

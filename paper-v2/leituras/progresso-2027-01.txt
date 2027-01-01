@@ -1,0 +1,6 @@
+Paper-v2 de 19/10/2026 a 30/12/2026: 48 pregões, 1 registros; guarda: core/backtest.py; scripts/avaliar_regras_no_motor.py; scripts/paper_v2.py: imports do projeto; scripts/paper_v2.py: mes_da_carteira
+                                                      CAGR      MDD Saída final (R$) Custo por ano IR pago (R$) IR na saída (R$) P aritmético  P log Vol anual Vol de baixa
+Conservadora (15 nomes, pesos iguais, com regras)  -58,78%  -19,54%             8447         1,14%            0                0        0.755  0.783    35,06%       31,54%
+BOVA11                                             -65,10%  -21,66%             8183         0,40%            0                0            —      —    40,26%       36,02%
+Critério principal (pré-registro, decide só em 252 pregões): saída final da Conservadora >= a do BOVA11
+Critério secundário (adendo de 23/10/2026, decide só em 252 pregões): vol anual da Conservadora <= a do BOVA11
